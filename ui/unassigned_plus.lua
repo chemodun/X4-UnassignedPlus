@@ -195,14 +195,16 @@ end
 
 local debugLevel = "none"   -- "none" | "debug" | "trace"
 
+local function logError(msg)
+  UIError("UnassignedPlus: " .. msg)
+end
+
 local function debug(msg)
-  if debugLevel ~= "none" and type(DebugError) == "function" then
-    DebugError("UnassignedPlus: " .. msg)
-  end
+  if debugLevel ~= "none" then UIDebug("UnassignedPlus: " .. msg) end
 end
 
 local function trace(msg)
-  if debugLevel == "trace" then debug(msg) end
+  if debugLevel == "trace" then UITrace("UnassignedPlus: " .. msg) end
 end
 
 -- *** helpers ***
@@ -637,7 +639,7 @@ local function placeFirstTab()
   local cfg        = usp.menuMapConfig
   local categories = cfg and cfg.propertyCategories or nil
   if categories == nil then
-    debug("propertyCategories not found in menuMapConfig")
+    logError("propertyCategories not found in the configuration of the map")
     return
   end
 
@@ -1118,7 +1120,7 @@ local function Init()
 
   local menuMap = Helper.getMenu("MapMenu")
   if menuMap == nil or type(menuMap.registerCallback) ~= "function" then
-    debug("MapMenu not found — kuertee UI Extensions not loaded?")
+    logError("MapMenu without callbacks: UI Extensions and HUD is not loaded")
     return
   end
 

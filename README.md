@@ -31,6 +31,9 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Print Extension List**: Version 1.00 or higher by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659):
   - Available on Steam: [Print Extension List](https://steamcommunity.com/sharedfiles/filedetails/?id=3770927339)
   - Available on Nexus Mods: [Print Extension List](https://www.nexusmods.com/x4foundations/mods/2191)
+- **Lua Log API**: Version 1.01 or higher by [Chem O`Dun](https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659):
+  - Available on Steam: [Lua Log API](https://steamcommunity.com/sharedfiles/filedetails/?id=3823580916)
+  - Available on Nexus Mods: [Lua Log API](https://www.nexusmods.com/x4foundations/mods/2473)
 
 ## Installation
 
@@ -139,7 +142,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
   - Option to show ships in construction in the tabs whose filter they match
 - **Changed**
   - Three lists instead of one for the grouping, with up to three levels
-  - `Print Extension List` is required, `Options Helper` from version 1.30
+  - `Print Extension List` and `Lua Log API` are required, `Options Helper` from version 1.30
   - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
 - **Fixed**
   - Grouping by order: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
