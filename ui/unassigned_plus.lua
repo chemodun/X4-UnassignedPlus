@@ -72,11 +72,21 @@ local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build
 local SIZE_ORDER    = { "xs", "s", "m", "l", "xl" }
 
 local PURPOSE_ICONS = {
-  fight = "mapst_fs_fight", auxiliary = "ship_xl_auxiliary_01", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
-  salvage = "order_salvageroutine", build = "mapst_fs_build", neutral = "mapst_fs_other",
+  fight = "mapst_fs_fight", auxiliary = "mapst_usp_auxiliary", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
+  salvage = "mapst_usp_salvage", build = "mapst_fs_build", neutral = "mapst_fs_other",
+}
+-- Ship classes, own icons after the symbols of the map, with the class names of the game (page 20221).
+local CLASS_ICONS = {
+  { "mapst_usp_scout", 2001 }, { "mapst_usp_corvette", 3021 }, { "mapst_usp_frigate", 3011 }, { "mapst_usp_destroyer", 4001 },
+  { "mapst_usp_carrier", 5001 }, { "mapst_usp_freighter", 4011 }, { "mapst_usp_miner", 3041 }, { "mapst_usp_builder", 5021 },
+}
+-- Without a label; none of them is the icon of another tab of the game.
+local MORE_ICONS = {
+  "mapst_mission_guidance", "mapst_mission_main", "mapst_mission_guild", "mapst_mission_upkeep",
+  "mapst_standing_orders", "mapst_filtersystem", "mapst_ao_default_global", "mapst_ao_default_object",
 }
 local SIZE_ICONS = {
-  xs = "ship_xs_neutral_01", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
+  xs = "mapst_usp_xs", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
 }
 -- Order sort: alphabetical by order definition id (built dynamically at runtime).
 -- We sort order groups alphabetically by name since we can't predict all order IDs.
@@ -422,6 +432,8 @@ local function getIconOptions(tab)
   add(VANILLA_ICON, VANILLA_ICON, ReadText(1001, 8327))  -- "Unassigned Ships"
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
+  for _, class in ipairs(CLASS_ICONS) do add(class[1], class[1], ReadText(20221, class[2])) end
+  for _, icon in ipairs(MORE_ICONS) do add(icon, icon, "") end
   return options
 end
 

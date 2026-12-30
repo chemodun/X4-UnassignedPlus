@@ -61,7 +61,7 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 
 With the settings shown, the next row belongs to the tab itself:
 
-- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size.
+- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has icons for ship classes such as scout, frigate or carrier and some neutral ones.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter

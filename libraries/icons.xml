@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<diff>
+  <add sel="/icons">
+    <icon name="mapst_usp_auxiliary" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_auxiliary.tga" height="128" width="128"/>
+    <icon name="mapst_usp_builder" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_builder.tga" height="128" width="128"/>
+    <icon name="mapst_usp_carrier" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_carrier.tga" height="128" width="128"/>
+    <icon name="mapst_usp_corvette" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_corvette.tga" height="128" width="128"/>
+    <icon name="mapst_usp_destroyer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_destroyer.tga" height="128" width="128"/>
+    <icon name="mapst_usp_freighter" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_freighter.tga" height="128" width="128"/>
+    <icon name="mapst_usp_frigate" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_frigate.tga" height="128" width="128"/>
+    <icon name="mapst_usp_miner" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_miner.tga" height="128" width="128"/>
+    <icon name="mapst_usp_salvage" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_salvage.tga" height="128" width="128"/>
+    <icon name="mapst_usp_scout" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_scout.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs.tga" height="128" width="128"/>
+  </add>
+</diff>
