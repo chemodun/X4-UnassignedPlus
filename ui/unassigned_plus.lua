@@ -45,7 +45,10 @@ ffi.cdef[[
 
   bool        GetDefaultOrder(Order* result, UniverseID controllableid);
   GameVersion GetGameVersion(void);
+  uint32_t    GetNumOrders(UniverseID controllableid);
   bool        GetOrderDefinition(OrderDefinition* result, const char* orderdefid);
+  size_t      GetOrderQueueFirstLoopIdx(UniverseID controllableid, bool* isvalid);
+  uint32_t    GetOrders(Order* result, uint32_t resultlen, UniverseID controllableid);
   UniverseID  GetPlayerID(void);
 ]]
 
@@ -461,6 +464,30 @@ end
 
 -- *** per-object enrichment callback ***
 
+--- Group id and name of a ship with repeat orders, nil without. One kind of order in the loop is named.
+local function repeatOrderGroup(object64)
+  local hasLoop = ffi.new("bool[1]", 0)
+  C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
+  if not hasLoop[0] then return nil end
+  local repeatName = ReadText(1001, 11267)  -- "Repeat Orders"
+  local count = C.GetNumOrders(object64)
+  local buffer = ffi.new("Order[?]", count)
+  count = C.GetOrders(buffer, count, object64)
+  local orderDefId = nil
+  for i = 0, count - 1 do
+    if not buffer[i].istemporder then
+      local id = ffi.string(buffer[i].orderdef)
+      if orderDefId and orderDefId ~= id then return "repeat", repeatName end
+      orderDefId = id
+    end
+  end
+  local definition = ffi.new("OrderDefinition")
+  if orderDefId and C.GetOrderDefinition(definition, orderDefId) then
+    return "repeat:" .. orderDefId, repeatName .. ReadText(1001, 120) .. " " .. ffi.string(definition.name)
+  end
+  return "repeat", repeatName
+end
+
 --- Fired for every player object during the property-owned loop (before display).
 --- For ships, stores purpose/size/order/sector in usp.shipData so buildGroups
 --- can run in displayTabData without extra GetComponentData calls.
@@ -479,7 +506,10 @@ function usp.enrichShipData(infoTableData, entry, propertyMode)
 
   local orderid   = "wait"
   local orderName = ReadText(PAGE_ID, 140)  -- "Standby" fallback label
-  if C.GetDefaultOrder(orderBuffer, object64) then
+  local repeatId, repeatName = repeatOrderGroup(object64)
+  if repeatId then
+    orderid, orderName = repeatId, repeatName
+  elseif C.GetDefaultOrder(orderBuffer, object64) then
     local orderDefId = ffi.string(orderBuffer.orderdef)
     if orderDefId and orderDefId ~= "" then
       orderid = orderDefId

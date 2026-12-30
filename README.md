@@ -105,6 +105,8 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 - **Changed**
   - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
+- **Fixed**
+  - Grouping by order: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
 
 ### [8.00.02] - 2026-06-27
 
