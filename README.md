@@ -62,7 +62,7 @@ The first row belongs to the tab itself:
 
 ### Filter
 
-The second row has three lists: **Type**, **Size** and **Order**. A ship is shown when it matches all three. The **Order** list offers the orders your unassigned ships have right now.
+The second row has three lists: **Type**, **Size** and **Order**. A ship is shown when it matches all three; ships docked at it appear below it as in the original tab, whatever their own type or size. The **Order** list offers the orders your unassigned ships have right now.
 
 ### Grouping
 
@@ -117,7 +117,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 - **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with an order filter does not show them.
 - **Name prefix is found by**: **Separator** or **Regular expression**.
 - **Separator**: The prefix is the text of the ship name before the first separator. Default: " - " (space, dash, space).
-- **Regular expression**: The prefix is the first group in brackets, or the whole match without a group. For example `^(\w+) ` takes the first word, and `^\[(.*?)\]` the text in square brackets at the beginning. Supported are `.`, `[ ]`, `\d`, `\w`, `\s`, `\b`, `^`, `$`, `|`, `( )`, `(?: )`, `*`, `+`, `?`, `{m,n}`, their lazy forms, and `(?i)` at the beginning to ignore the case. An expression that is not valid is reported in the tab.
+- **Regular expression**: The prefix is the first group in brackets, or the whole match without a group. For example `^(\w+) ` takes the first word, and `^\[(.*?)\]` the text in square brackets at the beginning. Supported are `.`, `[ ]`, `\d`, `\w`, `\s`, `\b`, `^`, `$`, `|`, `( )`, `(?: )`, `*`, `+`, `?`, `{m,n}`, their lazy forms, and `(?i)` at the beginning to ignore the case of the letters A to Z. An expression that is not valid or takes too long is reported in the tab.
 - **Debug Level**: Writes details to the debug log, for a report to the author.
 
 ## Credits

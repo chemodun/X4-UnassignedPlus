@@ -24,6 +24,7 @@ ffi.cdef[[
   typedef struct {
     const char* id;
     const char* name;
+    const char* icon;
     const char* description;
     const char* category;
     const char* categoryname;
@@ -43,6 +44,7 @@ ffi.cdef[[
     bool        istemporder;
   } Order;
 
+  bool        FilterComponentByText(UniverseID componentid, uint32_t numtexts, const char** textarray, bool includecontainedobjects);
   bool        GetDefaultOrder(Order* result, UniverseID controllableid);
   GameVersion GetGameVersion(void);
   uint32_t    GetNumOrders(UniverseID controllableid);
@@ -58,6 +60,7 @@ local PAGE_ID  = 1972092421
 local MODE     = "UnassignedPlus"
 local TAB_ICON = "mapst_ol_unassigned"
 local MAX_TABS = 9
+local KEY_SEPARATOR = "\n"  -- in no ship or sector name
 local MAX_LEVELS = 3
 local ALL = "all"
 local NO_PREFIX = "\1none"
@@ -267,14 +270,15 @@ end
 --- Order id of a ship: its default order, or "repeat[:order]" for a ship with repeat orders.
 local function getOrderId(object64)
   local hasLoop = ffi.new("bool[1]", 0)
-  C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
+  local firstLoopIdx = C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
   if hasLoop[0] then
     local count = C.GetNumOrders(object64)
     local buffer = ffi.new("Order[?]", count)
     count = C.GetOrders(buffer, count, object64)
     local orderDefId = nil
     for i = 0, count - 1 do
-      if not buffer[i].istemporder then
+      -- Orders before the loop are done once; an immediate order inside it is a temporary one.
+      if not buffer[i].istemporder and buffer[i].queueidx >= firstLoopIdx then
         local id = ffi.string(buffer[i].orderdef)
         if orderDefId and orderDefId ~= id then return "repeat" end
         orderDefId = id
@@ -307,6 +311,7 @@ end
 --- Builds usp.prefixOf(name): the prefix, NO_PREFIX or BAD_PREFIX_RULE.
 local function setPrefixRule(options)
   local find
+  local known = {}
   if options.prefixMode == "regex" then
     local match, reason = UnassignedPlusRegex(options.prefixRegex)
     if not match then debug("regular expression refused: " .. tostring(reason)) end
@@ -316,6 +321,7 @@ local function setPrefixRule(options)
       if tooSlow then
         debug("regular expression takes too long for: " .. name)
         match = nil
+        for knownName in pairs(known) do known[knownName] = nil end
         return BAD_PREFIX_RULE
       end
       return prefix
@@ -327,7 +333,6 @@ local function setPrefixRule(options)
       return first and string.sub(name, 1, first - 1)
     end
   end
-  local known = {}
   usp.prefixOf = function(name)
     local prefix = known[name]
     if prefix == nil then
@@ -396,28 +401,46 @@ local function getShipData(ship)
   local entry = usp.entries[tostring(ship)]
   if not entry then return nil end
   if not entry.data then
-    entry.data = {
+    -- Order and prefix cost the most: read only when the tab asks for them.
+    entry.data = setmetatable({
       purpose    = PURPOSE_ICONS[entry.purpose] and entry.purpose or "neutral",
       size       = getShipSize(entry.classid),
-      orderId    = getOrderId(ConvertIDTo64Bit(entry.id)),
       sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
-      prefix     = usp.prefixOf(entry.name or ""),
-    }
+    }, { __index = function(data, key)
+      local value
+      if key == "orderId" then value = getOrderId(ConvertIDTo64Bit(entry.id)) end
+      if key == "prefix" then value = usp.prefixOf(entry.name or "") end
+      data[key] = value
+      return value
+    end })
   end
   return entry.data
 end
 
-local function passesFilter(tab, purpose, size, orderId)
-  return (tab.filterType == ALL or tab.filterType == purpose)
-    and (tab.filterSize == ALL or tab.filterSize == size)
-    and (tab.filterOrder == ALL or tab.filterOrder == orderId)
+local function passesFilter(tab, data)
+  return (tab.filterType == ALL or tab.filterType == data.purpose)
+    and (tab.filterSize == ALL or tab.filterSize == data.size)
+    and (tab.filterOrder == ALL or tab.filterOrder == data.orderId)
+end
+
+--- The map leaves out these rows itself; done here too, so that no empty group is shown.
+local function isShownByMap(ship)
+  local menu = usp.menuMap
+  local ship64 = ConvertStringTo64Bit(tostring(ship))
+  if #menu.searchtext > 0 and not Helper.textArrayHelper(menu.searchtext, function(count, texts) return C.FilterComponentByText(ship64, count, texts, true) end, "text") then
+    return false
+  end
+  if menu.mode == "orderparam_object" then return menu.checkForOrderParamObject(ship64) end
+  if menu.mode == "diplomaticactionparam_object" then return menu.checkForDiplomaticActionParamObject(ship64) end
+  if menu.mode == "selectComponent" then return menu.checkForSelectComponent(ship64) end
+  return true
 end
 
 local function filterShips(tab, ships)
   local passed = {}
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data and passesFilter(tab, data.purpose, data.size, data.orderId) then table.insert(passed, ship) end
+    if data and passesFilter(tab, data) and isShownByMap(ship) then table.insert(passed, ship) end
   end
   return passed
 end
@@ -443,7 +466,7 @@ local function filterConstructions(tab, constructions)
           if IsMacroClass(macro, "ship_" .. candidate) then size = candidate end
         end
       end
-      if passesFilter(tab, purpose, size, nil) then table.insert(passed, construction) end
+      if passesFilter(tab, { purpose = purpose, size = size }) then table.insert(passed, construction) end
     end
   end
   if #passed > 0 and passed[#passed].empty then table.remove(passed) end
@@ -490,7 +513,7 @@ end
 local function isChainVisible(keyParts, depth)
   if not usp.tab.collapsible then return true end
   for l = 1, depth do
-    local pk = table.concat(keyParts, "|", 1, l)
+    local pk = table.concat(keyParts, KEY_SEPARATOR, 1, l)
     if usp.tab.groupExpandState[pk] == false then return false end
   end
   return true
@@ -593,7 +616,7 @@ local function buildGroups(ships)
       end
     end
 
-    local key   = table.concat(keys,   "|")  -- use | to avoid clashing with dim separator
+    local key   = table.concat(keys,   KEY_SEPARATOR)
     local label = table.concat(labels, " / ")
 
     if not groupIndex[key] then
@@ -631,6 +654,17 @@ local function buildGroups(ships)
   end)
 
   return groups
+end
+
+--- Keys of all headers of the groups, with the upper levels when hierarchical.
+local function headerKeys(tab, groups)
+  local keys = {}
+  for _, group in ipairs(groups or {}) do
+    for level = tab.hierarchical and 1 or #group.keyParts, #group.keyParts do
+      keys[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] = true
+    end
+  end
+  return keys
 end
 
 -- *** tab registration ***
@@ -688,20 +722,15 @@ local function placeFirstTab()
   savedCfg["vanillaTabAlreadyHidden"] = (vanillaTabIdx == nil and usp.hiddenVanillaTab == nil) and 1 or 0
   SetNPCBlackboard(usp.playerId, "$unassignedPlusConfig", savedCfg)
 
-  if shouldHide then
-    -- If the vanilla tab is present and the user chose to hide it, remove it now.
-    -- Adjust the tracked insertion indices to account for the removed entry.
-    if vanillaTabIdx ~= nil then
-      usp.hiddenVanillaTab = categories[vanillaTabIdx]
-      if alreadyRegistered then
-        table.remove(categories, vanillaTabIdx)
-      else
-        categories[vanillaTabIdx] = newTabConfig
-      end
-      return
+  if shouldHide and vanillaTabIdx ~= nil then
+    usp.hiddenVanillaTab = categories[vanillaTabIdx]
+    if alreadyRegistered then
+      table.remove(categories, vanillaTabIdx)
+    else
+      categories[vanillaTabIdx] = newTabConfig
     end
   elseif alreadyRegistered and existingIdx then
-    if vanillaTabIdx == nil and usp.hiddenVanillaTab ~= nil then
+    if not shouldHide and vanillaTabIdx == nil and usp.hiddenVanillaTab ~= nil then
       table.insert(categories, existingIdx, usp.hiddenVanillaTab)
       usp.hiddenVanillaTab = nil
     end
@@ -712,7 +741,7 @@ local function placeFirstTab()
     end
     if idx then
       table.insert(categories, idx + 1, newTabConfig)
-      if vanillaTabIdx == nil and usp.hiddenVanillaTab ~= nil then
+      if not shouldHide and vanillaTabIdx == nil and usp.hiddenVanillaTab ~= nil then
         -- The vanilla tab was previously hidden by our mod, restore it now.
         table.insert(categories, idx + 1, usp.hiddenVanillaTab)
         usp.hiddenVanillaTab = nil
@@ -752,7 +781,7 @@ local function guardTabColumn()
   menu.buttonPropertySubMode = function(mode, col)
     -- 9.00 has a scroll icon before the tabs, 8.00 does not.
     local tabsWidth = menu.infoTableWidth - (menu.scrollIconSize and (menu.scrollIconSize + Helper.borderSize) or 0)
-    local lastColumn = math.floor(tabsWidth / (menu.sideBarWidth + Helper.borderSize))
+    local lastColumn = math.min(math.floor(tabsWidth / (menu.sideBarWidth + Helper.borderSize)), Helper.maxTableCols - 1)
     if col and col > lastColumn then col = nil end
     return buttonPropertySubMode(mode, col)
   end
@@ -810,6 +839,20 @@ function usp.collectShip(_, entry)
   }
 end
 
+--- A click on an unassigned ship on the map opens the vanilla tab: stay in ours when it shows the ship.
+function usp.selectTab(component64, newMode)
+  if newMode ~= "unassignedships" then return nil end
+  local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
+  local data = { purpose = PURPOSE_ICONS[purpose] and purpose or "neutral", size = getShipSize(classid), orderId = getOrderId(component64) }
+  local tab = activeTab()
+  if tab and passesFilter(tab, data) then return { newmode = tab.mode } end
+  if usp.hiddenVanillaTab == nil then return nil end
+  for _, other in ipairs(usp.tabs) do
+    if passesFilter(other, data) then return { newmode = other.mode } end
+  end
+  return { newmode = MODE }
+end
+
 -- *** display callback ***
 
 --- Fired at the end of createPropertyOwned, after the vanilla unassigned-ships
@@ -842,6 +885,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local function addDropDown(row, col, colSpan, options, startOption, active, onChange)
     row[col]:setColSpan(colSpan):createDropDown(options, { startOption = startOption, active = active, height = rowHeight }):setTextProperties({ fontsize = fontSize })
     row[col].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
+    row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate = false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
       onChange(id)
       applyChange()
@@ -858,8 +902,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   addDropDown(tabRow, 2, 1, getIconOptions(tab), (tab.icon ~= "") and tab.icon or "automatic", true, function(id) tab.icon = (id ~= "automatic") and id or "" end)
   tabRow[3]:setColSpan(totalCols - 4):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104) }):setText(tabName(tab), { fontsize = fontSize })
   tabRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
-  tabRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged)
-    if textchanged then tab.name = (text ~= automaticName(tab)) and text or "" end
+  tabRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
+    -- Escape hands over an empty text that is not confirmed.
+    if textchanged and (isconfirmed or text ~= "") then tab.name = (text ~= automaticName(tab)) and text or "" end
     applyChange()
   end
   tabRow[totalCols - 1]:createButton({ height = rowHeight, active = #usp.tabs < MAX_TABS, mouseOverText = ReadText(PAGE_ID, 105) }):setText("+", { halign = "center" })
@@ -889,8 +934,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         -- All groups collapsed: the new ones start collapsed too.
         if tab.collapsible and groups and #groups > 0 then
           tab.collapseAllOnNextRender = true
-          for _, group in ipairs(groups) do
-            if tab.groupExpandState[group.key] ~= false then tab.collapseAllOnNextRender = false end
+          for key in pairs(headerKeys(tab, groups)) do
+            if tab.groupExpandState[key] ~= false then tab.collapseAllOnNextRender = false end
           end
         end
         tab.groupingMode     = changeGrouping(tab.groupingMode, level, id)
@@ -934,22 +979,21 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   -- ── "Grouped" section header (only when grouping is active) ────────────────
   if usp.tab.groupingMode ~= "none" then
     if usp.tab.collapsible then
-      -- Determine whether all groups are currently expanded (none collapsed).
+      local keys = headerKeys(tab, groups)
+      if tab.collapseAllOnNextRender then
+        tab.collapseAllOnNextRender = false
+        for key in pairs(keys) do tab.groupExpandState[key] = false end
+      end
       local allExpanded = true
-      for _, v in pairs(usp.tab.groupExpandState) do
-        if v == false then allExpanded = false; break end
+      for key in pairs(keys) do
+        if tab.groupExpandState[key] == false then allExpanded = false; break end
       end
       local grow = ftable:addRow("usp_grouped_header", Helper.headerRowProperties)
       grow.properties.fixed = true
       grow[1]:createButton({ width = rowHeight }):setText(allExpanded and "-" or "+", { halign = "center" })
       grow[1].handlers.onClick = function()
         if allExpanded then
-          -- Collapse all: mark every known group key as collapsed.
-          if groups then
-            for _, group in ipairs(groups) do
-              usp.tab.groupExpandState[group.key] = false
-            end
-          end
+          for key in pairs(keys) do tab.groupExpandState[key] = false end
         else
           -- Expand all: clear every collapsed entry.
           usp.tab.groupExpandState = {}
@@ -963,26 +1007,24 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
   end
 
+  --- The section of the map; on 8.00 row by row, as its section starts with a header even without a name.
+  local function addShipSection(id, sectionShips)
+    if usp.isV9 or #sectionShips == 0 then
+      numDisplayed = usp.menuMap.createPropertySection(
+        instance, id, ftable, nil, sectionShips, noneText, nil, numDisplayed, nil, usp.menuMap.propertySorterType)
+      return
+    end
+    for _, ship in ipairs(sectionShips) do
+      numDisplayed = usp.menuMap.createPropertyRow(
+        instance, ftable, ship, 0, nil, nil, nil, numDisplayed, usp.menuMap.propertySorterType)
+    end
+  end
+
   -- ── Ship sections ──────────────────────────────────────────────────────────
   if usp.tab.groupingMode == "none" then
-    -- Flat list — identical to the vanilla unassigned ships tab.
-    numDisplayed = usp.menuMap.createPropertySection(
-      instance, "usp_ships_flat", ftable,
-      nil,
-      ships,
-      noneText,
-      nil, numDisplayed, nil, usp.menuMap.propertySorterType
-    )
+    addShipSection("usp_ships_flat", ships)
   else
     local numDims = #dims
-
-    -- If the previous mode had all groups collapsed, collapse the new groups too.
-    if usp.tab.collapseAllOnNextRender and groups then
-      usp.tab.collapseAllOnNextRender = false
-      for _, group in ipairs(groups) do
-        usp.tab.groupExpandState[group.key] = false
-      end
-    end
 
     -- Render one group-header row with optional +/- toggle button and left-aligned label.
     -- container: the table or rowGroup to add the row into.
@@ -1007,17 +1049,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
 
     -- Render ship rows with the given iteration depth for vanilla-style indentation.
-    -- iteration=0, container=nil: uses createPropertySection (flat mode, v8 hierarchical).
-    -- iteration=0, container set: v9 hierarchical — createPropertyRow into the rowGroup at depth 0.
+    -- iteration=0: v9 hierarchical — createPropertyRow into the rowGroup at depth 0.
     -- iteration>0: v8 hierarchical — createPropertyRow with space-indent, no container.
-    local function renderShipRows(container, groupShips, iteration, sectionId)
-      if iteration == 0 and container == nil then
-        return usp.menuMap.createPropertySection(
-          instance, sectionId, ftable,
-          nil, groupShips, noneText,
-          nil, numDisplayed, nil, usp.menuMap.propertySorterType
-        )
-      end
+    local function renderShipRows(container, groupShips, iteration)
       for _, ship in ipairs(groupShips) do
         if usp.isV9 then
           numDisplayed = usp.menuMap.createPropertyRow(
@@ -1043,7 +1077,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         local rowGroups = {}  -- v9: [level] = the rowGroup that owns the most-recently-seen group at that level
         for _, group in ipairs(groups) do
           for level = 1, numDims do
-            local partialKey = table.concat(group.keyParts, "|", 1, level)
+            local partialKey = table.concat(group.keyParts, KEY_SEPARATOR, 1, level)
             if currentPartials[level] ~= partialKey then
               currentPartials[level] = partialKey
               for l = level + 1, numDims do currentPartials[l] = nil end
@@ -1081,7 +1115,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           local shipIteration = usp.isV9 and 0 or numDims
           if isChainVisible(group.keyParts, numDims) then
             numDisplayed = renderShipRows(usp.isV9 and rowGroups[numDims] or nil,
-              group.ships, shipIteration, "usp_grp_" .. group.key)
+              group.ships, shipIteration)
           end
         end
       else
@@ -1091,11 +1125,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           local expanded = isGroupExpanded(groupKey)
           renderGroupHeader(ftable, groupKey, group.label, expanded)
           if expanded then
-            numDisplayed = usp.menuMap.createPropertySection(
-              instance, "usp_grp_" .. groupKey, ftable,
-              nil, group.ships, noneText,
-              nil, numDisplayed, nil, usp.menuMap.propertySorterType
-            )
+            addShipSection("usp_grp_" .. groupKey, group.ships)
           end
         end
       end
@@ -1136,6 +1166,9 @@ local function Init()
   menuMap.registerCallback(
     "createPropertyOwned_on_createPropertySection_unassignedships",
     usp.displayTabData)
+  menuMap.registerCallback(
+    "onRenderTargetSelect_on_propertyowned_newmode",
+    usp.selectTab)
 
   usp.setupTab()
   guardTabColumn()

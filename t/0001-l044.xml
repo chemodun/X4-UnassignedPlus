@@ -40,7 +40,7 @@
             <t id="140">Standby</t>
             <!-- name prefix group labels (141-142) -->
             <t id="141">No prefix</t>
-            <t id="142">The regular expression in the options is not valid</t>
+            <t id="142">The regular expression in the options is not valid or takes too long</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>

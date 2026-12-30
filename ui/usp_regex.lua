@@ -41,6 +41,8 @@ end
 local function alternatives(nodes)
   return function(state, i, continue)
     for _, node in ipairs(nodes) do
+      state.steps = state.steps + 1
+      if state.steps > MAX_STEPS then return nil end
       local last = node(state, i, continue)
       if last then return last end
     end
@@ -122,6 +124,7 @@ local function parse(chars, ignoreCase)
           to = chars[pos] or error("\\ at the end", 0)
           pos = pos + 1
         end
+        if #from == #to and from > to then error("range " .. from .. "-" .. to, 0) end
         tests[#tests + 1] = function(x)
           if #x ~= #from and #x ~= #to then return false end
           if x >= from and x <= to then return true end
@@ -223,21 +226,22 @@ local function parse(chars, ignoreCase)
 
   local root = parseAlternatives()
   if chars[pos] then error("unexpected " .. chars[pos], 0) end
-  return root
+  return root, groups
 end
 
 --- Returns function(text) -> first group, or the whole match without groups, or nil (plus true when it took too long); for a bad expression nil and the reason.
 function UnassignedPlusRegex(expression)
   local ignoreCase = expression:sub(1, 4) == "(?i)"
-  local ok, root = pcall(parse, toChars(ignoreCase and expression:sub(5) or expression), ignoreCase)
+  local ok, root, groups = pcall(parse, toChars(ignoreCase and expression:sub(5) or expression), ignoreCase)
   if not ok then return nil, root end
   return function(text)
     local state = { chars = toChars(text), captures = {}, steps = 0 }
     for i = 1, #state.chars + 1 do
-      local last = root(state, i, function(j) return j end)
+      local fine, last = pcall(root, state, i, function(j) return j end)
+      if not fine then return nil, true end
       if last then
-        local group = state.captures[1] or { i, last - 1 }
-        return table.concat(state.chars, "", group[1], group[2])
+        local group = state.captures[1] or (groups == 0) and { i, last - 1 }
+        return group and table.concat(state.chars, "", group[1], group[2]) or nil
       end
       if state.steps > MAX_STEPS then return nil, true end
     end
