@@ -1,11 +1,46 @@
 -- The ship symbols of the game as tab icons. usp_ships_vanilla.lua and usp_ships_swi.lua have the same form:
 --   extensionId  the mod the set belongs to; without it the set is the one of the plain game
 --   textPage     page of the names
+--   classes      per type of the game: { text id, tab icon, other text page than 20221 }
+--   symbolClasses  per size and symbol on the map: the class that replaces the type of the game
 --   sizes        per size: { icon without "mapst_usp_<size>_", text id, purpose, other text page }
 
 UnassignedPlusShipSets = UnassignedPlusShipSets or {}
 UnassignedPlusShipSets.vanilla = {
   textPage = 20221,
+  classes = {
+    personalvehicle = { 1001, "mapst_usp_xs_build" },
+    police = { 1011, "mapst_usp_xs_fight" },
+    xsdrone = { 1021, "mapst_usp_xs_drone_fight" },
+    escapepod = { 1031 },
+    lasertower = { 1041 },
+    distressdrone = { 1051 },
+    scout = { 2001, "mapst_usp_s_scout" },
+    fighter = { 2011, "mapst_usp_s_fight" },
+    heavyfighter = { 2021, "mapst_usp_s_heavyfighter" },
+    interceptor = { 2031, "mapst_usp_s_fight" },
+    courier = { 2041, "mapst_usp_s_trade" },
+    bomber = { 3001, "mapst_usp_s_heavyfighter" },
+    frigate = { 3011, "mapst_usp_m_frigate" },
+    corvette = { 3021, "mapst_usp_m_corvette" },
+    gunboat = { 5041, "mapst_usp_m_fight" },
+    transporter = { 3031, "mapst_usp_m_trade" },
+    miner = { 3041, "mapst_usp_m_mine" },
+    personnelcarrier = { 3051, "mapst_usp_m_trade" },
+    scavenger = { 3061, "mapst_usp_m_scavenger" },
+    envoy = { 5101, "mapst_usp_m_envoy" },
+    tug = { 5051, "mapst_usp_m_tug" },
+    destroyer = { 4001, "mapst_usp_l_destroyer" },
+    freighter = { 4011, "mapst_usp_l_trade" },
+    compactor = { 5061, "mapst_usp_l_compactor" },
+    explorer = { 5071, "mapst_usp_l_explorer" },
+    expeditionary = { 5091, "mapst_usp_l_expeditionary" },
+    carrier = { 5001, "mapst_usp_xl_carrier" },
+    resupplier = { 5011, "mapst_usp_xl_neutral" },
+    builder = { 5021, "mapst_usp_xl_build" },
+    battleship = { 5031, "mapst_usp_xl_battleship" },
+    miningrig = { 5081, "mapst_usp_xl_miningrig" },
+  },
   sizes = {
     { "xs", {
       { "fight", 1011 }, { "build", nil, "build" }, { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" },

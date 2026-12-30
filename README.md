@@ -1,17 +1,17 @@
 # Unassigned Plus
 
-Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Size and Behaviour and groups them by Type, Size, Behaviour, Sector or Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size and Behaviour and groups them by Type, Ship class, Size, Behaviour, Sector or Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 ## Features
 
 - **Unassigned Plus tab**: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 - **Several tabs**: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-- **Filter**: Every tab can show only ships of one **Type**, one **Size** and one **Behaviour**. The settings are folded into one line that says what the tab shows.
-- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Size**, **Behaviour**, **Sector**, **Name prefix**. Every group shows the number of its ships.
+- **Filter**: Every tab can show only ships of one **Type**, one **Ship class**, one **Size** and one **Behaviour**. The settings are folded into one line that says what the tab shows.
+- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Ship class**, **Size**, **Behaviour**, **Sector**, **Name prefix**. Every group shows the number of its ships.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Ship class, Behaviour, Sector and Name prefix groups are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -62,14 +62,18 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 
 With the settings shown, the next row belongs to the tab itself:
 
-- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it offers one for every ship symbol of that mod instead, for example an X-wing, a TIE fighter or a YT-1300.
+- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen ship class, else of the type, else of the size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it offers one for every ship symbol of that mod instead, for example an X-wing, a TIE fighter or a YT-1300.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter
 
-The filter has three lists: **Type**, **Size** and **Behaviour**. A ship is shown when it matches all three; ships docked at it appear below it as in the original tab, whatever their own type or size.
+The filter has four lists: **Type**, **Ship class**, **Size** and **Behaviour**. A ship is shown when it matches all four; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
 
-**Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now. The list offers what your unassigned ships of the chosen type and size have; when a new type or size has no ship with the chosen behaviour, it returns to All.
+**Ship class** is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer. With **Star Wars Interworlds** the bigger ships have the classes of that mod, found by their symbol on the map, for example Star Destroyer or Interdictor.
+
+**Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
+
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of behaviours also follows the chosen ship class. When you change the filter and no ship has the chosen class or behaviour any more, that list returns to All.
 
 ### Grouping
 
@@ -81,6 +85,7 @@ Available options:
 
 - **None** - no grouping; ships listed flat, same as vanilla.
 - **Type** - group by ship role: Fight, Trade, Mine, Salvage, Dismantling, Build, Auxiliary, Other, and Space Suit for your people in space.
+- **Ship class** - group by Corvette, Frigate, Destroyer and so on.
 - **Size** - group by hull class: XL, L, M, S, XS.
 - **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Sector** - group by the ship's current sector.
@@ -138,8 +143,9 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 - **Added**
   - Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
-  - Filter by type, size and behaviour
+  - Filter by type, ship class, size and behaviour
   - Number of ships in every group header
+  - Grouping by ship class
   - Grouping by name prefix, found by a separator or a regular expression
   - Option to show ships in construction in the tabs whose filter they match
 - **Changed**

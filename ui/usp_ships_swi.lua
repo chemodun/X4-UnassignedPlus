@@ -1,12 +1,47 @@
 -- The ship symbols of Star Wars Interworlds as tab icons. usp_ships_vanilla.lua and usp_ships_swi.lua have the same form:
 --   extensionId  the mod the set belongs to; without it the set is the one of the plain game
 --   textPage     page of the names
+--   classes      per type of the game: { text id, tab icon, other text page than 20221 }
+--   symbolClasses  per size and symbol on the map: the class that replaces the type of the game
 --   sizes        per size: { icon without "mapst_usp_<size>_", text id, purpose, other text page }
 
 UnassignedPlusShipSets = UnassignedPlusShipSets or {}
+
+local classes = {
+  frigate          = { 3011, "mapst_usp_l_sw_frigate" },
+  sw_patrolboat    = { 620010, "mapst_usp_m_sw_lancer", 999840 },
+  sw_yacht         = { 620020, "mapst_usp_m_sw_yacht3000", 999840 },
+  sw_cruiser       = { 620030, "mapst_usp_l_fight", 999840 },
+  sw_heavycruiser  = { 620040, "mapst_usp_l_fight", 999840 },
+  sw_escortcarrier = { 620050, "mapst_usp_l_carrier", 999840 },
+  sw_interdictor   = { 620120, "mapst_usp_l_sw_interdictor", 999840 },
+  sw_stardestroyer = { 620070, "mapst_usp_xl_fight", 999840 },
+  sw_battlecruiser = { 620080, "mapst_usp_xl_sw_xxl", 999840 },
+  sw_dreadnaught   = { 620090, "mapst_usp_xl_sw_ssd", 999840 },
+  sw_fleetcarrier  = { 620100, "mapst_usp_xl_carrier", 999840 },
+  sw_starcruiser   = { 620110, "mapst_usp_xl_fight", 999840 },
+}
+for class, entry in pairs(UnassignedPlusShipSets.vanilla.classes) do classes[class] = classes[class] or entry end
+
 UnassignedPlusShipSets.swi = {
   extensionId = "SW Interworlds",
   textPage = 999840,
+  classes = classes,
+  symbolClasses = {
+    m = {
+      ship_m_sw_patrol = "sw_patrolboat", ship_sw_firespray = "sw_patrolboat", ship_m_sw_lancer = "sw_patrolboat",
+      ship_m_sw_yacht = "sw_yacht", ship_m_sw_yacht3000 = "sw_yacht", ship_m_sw_nubian = "sw_yacht",
+    },
+    l = {
+      ship_l_sw_frigate = "frigate", ship_l_sw_cruiser = "sw_cruiser", ship_l_sw_heavycruiser = "sw_heavycruiser",
+      ship_l_sw_escortcarrier = "sw_escortcarrier", ship_l_sw_interdictor = "sw_interdictor",
+    },
+    xl = {
+      ship_xl_sw_destroyer = "destroyer", ship_xl_sw_stardestroyer = "sw_stardestroyer", ship_xl_sw_xxl = "sw_battlecruiser",
+      ship_xl_sw_xxxl = "sw_dreadnaught", ship_xxxl_ssd = "sw_dreadnaught", ship_xl_sw_fleetcarrier = "sw_fleetcarrier",
+      ship_xl_sw_starcruiser = "sw_starcruiser",
+    },
+  },
   sizes = {
     { "xs", {
       { "fight", 1011, nil, 20221 }, { "build", nil, "build" }, { "drone_fight", 1021, "fight", 20221 }, { "drone_trade", 1021, "trade", 20221 },

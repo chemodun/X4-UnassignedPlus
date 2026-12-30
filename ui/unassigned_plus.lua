@@ -142,6 +142,7 @@ local function newTab(id, source)
     icon                    = source.icon or "",
     filterType              = source.filterType or ALL,
     filterSize              = source.filterSize or ALL,
+    filterClass             = source.filterClass or ALL,
     filterOrder             = source.filterOrder or ALL,
     folded                  = source.folded == nil or source.folded == true or source.folded == 1,
     groupingMode            = limitLevels(source.groupingMode or "none"),
@@ -167,6 +168,7 @@ local function packTab(tab)
     icon         = tab.icon,
     filterType   = tab.filterType,
     filterSize   = tab.filterSize,
+    filterClass  = tab.filterClass,
     filterOrder  = tab.filterOrder,
     folded       = tab.folded and 1 or 0,
     groupingMode = tab.groupingMode,
@@ -243,6 +245,11 @@ local function indexOf(arr, val)
   return 99
 end
 
+-- Ship types with the same name in the game.
+local CLASS_ALIASES = { largeminer = "miner", smalldrone = "xsdrone" }
+-- Names of ship types that no ship set knows, as read from the ships.
+local unknownClassLabels = {}
+
 -- Lazily-initialised display labels so ReadText runs after the locale is loaded.
 local cachedPurposeLabels = nil
 local cachedSizeLabels    = nil
@@ -277,6 +284,44 @@ local function sizeLabels()
     }
   end
   return cachedSizeLabels
+end
+
+-- *** ship class ***
+
+--- The ship set of the mod that replaces the ships of the game, else the one of the game.
+local function getShipSet()
+  if not usp.shipSet then
+    usp.shipSet = UnassignedPlusShipSets.vanilla
+    local enabled = {}
+    for _, extension in ipairs(GetExtensionList()) do enabled[extension.id] = extension.enabled and not extension.error end
+    for _, set in pairs(UnassignedPlusShipSets) do
+      if set.extensionId and enabled[set.extensionId] then usp.shipSet = set end
+    end
+  end
+  return usp.shipSet
+end
+
+--- Class id of a ship: its type in the game, or the class a ship set gives to its symbol on the map.
+local function getClassId(shipType, icon, size)
+  local set = getShipSet()
+  local bySymbol = set.symbolClasses and set.symbolClasses[size]
+  return bySymbol and bySymbol[icon] or CLASS_ALIASES[shipType] or shipType
+end
+
+local function getShipClass(component, classid)
+  if Helper.isComponentClass(classid, "spacesuit") then return "spacesuit" end
+  local shipType, icon, typeName = GetComponentData(component, "shiptype", "icon", "shiptypename")
+  if not shipType or shipType == "" then return "" end
+  local class = getClassId(shipType, icon, getShipSize(classid))
+  if not getShipSet().classes[class] and typeName and typeName ~= "" then unknownClassLabels[class] = typeName end
+  return class
+end
+
+local function classLabel(class)
+  if class == "" then return ReadText(PAGE_ID, 125) end  -- "Other"
+  if class == "spacesuit" then return purposeLabels()[class] end
+  local entry = getShipSet().classes[class]
+  return entry and ReadText(entry[3] or 20221, entry[1]) or unknownClassLabels[class] or class
 end
 
 -- *** orders ***
@@ -382,6 +427,7 @@ end
 local function dimensionLabel(dim)
   if dim == "purpose" then return ReadText(1001, 6400) end   -- "Type"
   if dim == "size"    then return ReadText(1001, 8026) end   -- "Size"
+  if dim == "class"   then return ReadText(PAGE_ID, 120) end -- "Ship class"
   if dim == "order"   then return ReadText(1001, 8360) end   -- "Behaviour"
   if dim == "sector"  then return ReadText(1001, 11284) end  -- "Sector"
   return ReadText(PAGE_ID, 108)                              -- "Name prefix"
@@ -391,6 +437,7 @@ end
 local function filterText(tab)
   local parts = {}
   if tab.filterType  ~= ALL then table.insert(parts, purposeLabels()[tab.filterType] or tab.filterType) end
+  if tab.filterClass ~= ALL then table.insert(parts, classLabel(tab.filterClass)) end
   if tab.filterSize  ~= ALL then table.insert(parts, string.upper(tab.filterSize)) end
   if tab.filterOrder ~= ALL then table.insert(parts, orderLabel(tab.filterOrder)) end
   return (#parts > 0) and table.concat(parts, ", ") or nil
@@ -420,22 +467,14 @@ local function tabName(tab)
   return (tab.name ~= "") and tab.name or automaticName(tab)
 end
 
-local function tabIcon(tab)
-  if tab.icon ~= "" then return tab.icon end
-  return PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
+local function automaticIcon(tab)
+  local class = getShipSet().classes[tab.filterClass]
+  return class and class[2] or PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
 end
 
---- The ship set of the mod that replaces the ships of the game, else the one of the game.
-local function getShipSet()
-  if not usp.shipSet then
-    usp.shipSet = UnassignedPlusShipSets.vanilla
-    local enabled = {}
-    for _, extension in ipairs(GetExtensionList()) do enabled[extension.id] = extension.enabled and not extension.error end
-    for _, set in pairs(UnassignedPlusShipSets) do
-      if set.extensionId and enabled[set.extensionId] then usp.shipSet = set end
-    end
-  end
-  return usp.shipSet
+local function tabIcon(tab)
+  if tab.icon ~= "" then return tab.icon end
+  return automaticIcon(tab)
 end
 
 local function getIconOptions(tab)
@@ -443,7 +482,7 @@ local function getIconOptions(tab)
   local function add(id, icon, label)
     table.insert(options, { id = id, text = "\27[" .. icon .. "] " .. label, icon = "", displayremoveoption = false })
   end
-  add("automatic", PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON, ReadText(1001, 11650))  -- "Automatic"
+  add("automatic", automaticIcon(tab), ReadText(1001, 11650))  -- "Automatic"
   add(TAB_ICON, TAB_ICON, ReadText(PAGE_ID, 1))
   add(VANILLA_ICON, VANILLA_ICON, ReadText(1001, 8327))  -- "Unassigned Ships"
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
@@ -470,13 +509,14 @@ local function getShipData(ship)
   local entry = usp.entries[tostring(ship)]
   if not entry then return nil end
   if not entry.data then
-    -- Order and prefix cost the most: read only when the tab asks for them.
+    -- Read only when the tab asks for them.
     entry.data = setmetatable({
       purpose    = getShipPurpose(entry.classid, entry.purpose),
       size       = getShipSize(entry.classid),
       sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
     }, { __index = function(data, key)
       local value
+      if key == "class" then value = getShipClass(entry.id, entry.classid) end
       if key == "orderId" then value = getOrderId(ConvertIDTo64Bit(entry.id)) end
       if key == "prefix" then value = usp.prefixOf(entry.name or "") end
       data[key] = value
@@ -489,6 +529,7 @@ end
 local function passesFilter(tab, data)
   return (tab.filterType == ALL or tab.filterType == data.purpose)
     and (tab.filterSize == ALL or tab.filterSize == data.size)
+    and (tab.filterClass == ALL or tab.filterClass == data.class)
     and (tab.filterOrder == ALL or tab.filterOrder == data.orderId)
 end
 
@@ -526,16 +567,18 @@ local function filterConstructions(tab, constructions)
         local component = ConvertStringToLuaID(tostring(construction.component))
         macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
       end
-      -- Unknown type and size pass only without these filters.
-      local purpose, size
+      -- Unknown type, class and size pass only without these filters.
+      local purpose, class, size
       if macro and macro ~= "" then
         purpose = GetMacroData(macro, "primarypurpose")
         purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
         for _, candidate in ipairs(SIZE_ORDER) do
           if IsMacroClass(macro, "ship_" .. candidate) then size = candidate end
         end
+        local shipType, icon = GetMacroData(macro, "shiptype", "icon")
+        class = shipType and getClassId(shipType, icon, size)
       end
-      if passesFilter(tab, { purpose = purpose, size = size }) then table.insert(passed, construction) end
+      if passesFilter(tab, { purpose = purpose, class = class, size = size }) then table.insert(passed, construction) end
     end
   end
   if #passed > 0 and passed[#passed].empty then table.remove(passed) end
@@ -550,18 +593,25 @@ local function getFilterOptions(values, labels)
   return options
 end
 
---- Behaviours of the unassigned ships that pass the type and size filter, plus the chosen one.
-local function getOrderFilterOptions(tab, ships)
+--- The same filter without the parts named after the tab.
+local function widerFilter(tab, ...)
+  local filter = { filterType = tab.filterType, filterClass = tab.filterClass, filterSize = tab.filterSize, filterOrder = tab.filterOrder }
+  for _, key in ipairs({ ... }) do filter[key] = ALL end
+  return filter
+end
+
+--- The values that the ships passing the filter have, plus the chosen one, sorted by name.
+local function getUsedFilterOptions(filter, ships, field, chosen, getLabel)
   local labels, values = {}, {}
-  local function add(orderId)
-    if labels[orderId] then return end
-    labels[orderId] = orderLabel(orderId)
-    table.insert(values, orderId)
+  local function add(value)
+    if labels[value] then return end
+    labels[value] = getLabel(value)
+    table.insert(values, value)
   end
-  if tab.filterOrder ~= ALL then add(tab.filterOrder) end
+  if chosen ~= ALL then add(chosen) end
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data and passesFilter({ filterType = tab.filterType, filterSize = tab.filterSize, filterOrder = ALL }, data) then add(data.orderId) end
+    if data and passesFilter(filter, data) then add(data[field]) end
   end
   table.sort(values, function(a, b)
     if labels[a] ~= labels[b] then return labels[a] < labels[b] end
@@ -592,7 +642,7 @@ local function getGroupingOptions(dims, level)
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({ "purpose", "size", "order", "sector", "prefix" }) do
+  for _, dim in ipairs({ "purpose", "class", "size", "order", "sector", "prefix" }) do
     if not taken[dim] then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
@@ -600,13 +650,24 @@ local function getGroupingOptions(dims, level)
   return options
 end
 
-local function hasBehaviour(tab, ships)
-  if tab.filterOrder == ALL then return true end
+local function hasShip(filter, ships)
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data and passesFilter(tab, data) then return true end
+    if data and passesFilter(filter, data) then return true end
   end
   return false
+end
+
+--- After a change of the filter: a class or behaviour that no ship has any more is set back to all.
+local function dropUnusedFilters(tab, ships)
+  local changed = false
+  if tab.filterClass ~= ALL and not hasShip(widerFilter(tab, "filterOrder"), ships) then
+    tab.filterClass, changed = ALL, true
+  end
+  if tab.filterOrder ~= ALL and not hasShip(tab, ships) then
+    tab.filterOrder, changed = ALL, true
+  end
+  return changed
 end
 
 --- "none" at a level ends the grouping there; a later level with the same choice is dropped.
@@ -663,6 +724,12 @@ local function buildGroups(ships, dims)
           sizeIdx = #SIZE_ORDER + 1 - sizeIdx
         end
         table.insert(sorts,  sizeIdx)
+      elseif dim == "class" then
+        local dimKey = data.class
+        local label = classLabel(dimKey)
+        table.insert(keys,   dimKey)
+        table.insert(labels, label)
+        table.insert(sorts,  label)
       elseif dim == "order" then
         local dimKey = data.orderId
         orderLabels[dimKey] = orderLabels[dimKey] or orderLabel(dimKey)
@@ -953,7 +1020,7 @@ end
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
-  local data = { purpose = getShipPurpose(classid, purpose), size = getShipSize(classid), orderId = getOrderId(component64) }
+  local data = { purpose = getShipPurpose(classid, purpose), size = getShipSize(classid), class = getShipClass(component64, classid), orderId = getOrderId(component64) }
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab the map does not draw the panel again. It selects the ship after this call.
@@ -986,10 +1053,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   usp.tab = tab
   usp.anyCollapsed = false
 
-  if tab.checkOrder then
-    tab.checkOrder = false
-    if not hasBehaviour(tab, infoTableData.unassignedShips) then
-      tab.filterOrder = ALL
+  if tab.checkFilter then
+    tab.checkFilter = false
+    if dropUnusedFilters(tab, infoTableData.unassignedShips) then
       saveDisplayConfig()
       placeExtraTabs()
     end
@@ -1110,18 +1176,21 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       applyChange()
     end
 
-    -- *** Filter: type, size, behaviour ***
+    -- *** Filter: type, class and size, then behaviour with its long names ***
+    local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
-    local function addFilter(col, colSpan, dim, options, key, mouseOverText)
+    local orderRow = ftable:addRow("usp_order_row", { fixed = true })
+    local function addFilter(row, col, colSpan, dim, options, key, mouseOverText)
       local closedText = dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. ReadText(1001, 2963)  -- "All"
-      addDropDown(filterRow, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id)
+      addDropDown(row, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id)
         tab[key] = id
-        tab.checkOrder = dim ~= "order"
+        tab.checkFilter = dim ~= "order"
       end)
     end
-    addFilter(1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType")
-    addFilter(3, 2, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize")
-    addFilter(5, totalCols - 4, "order", getOrderFilterOptions(tab, infoTableData.unassignedShips), "filterOrder", ReadText(PAGE_ID, 119))
+    addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType")
+    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterOrder"), unassigned, "class", tab.filterClass, classLabel), "filterClass")
+    addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize")
+    addFilter(orderRow, 1, totalCols, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", ReadText(PAGE_ID, 119))
 
     -- *** Grouping: up to three levels ***
     local groupingRow = ftable:addRow("usp_grouping_row", { fixed = true })
