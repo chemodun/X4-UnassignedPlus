@@ -101,6 +101,11 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 ## Changelog
 
+### [8.00.03] - 2027-01-??
+
+- **Changed**
+  - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
+
 ### [8.00.02] - 2026-06-27
 
 - **Changed**
