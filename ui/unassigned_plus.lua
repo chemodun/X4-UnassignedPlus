@@ -935,10 +935,12 @@ local function isVanillaTabShown()
   return false
 end
 
+--- Waits while a list of the panel is open.
 local function redrawLater(seconds)
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
     local menu = usp.menuMap
-    if menu.shown and menu.infoTableMode == "propertyowned" and not menu.noupdate and activeTab() then menu.refreshInfoFrame() end
+    if not (menu.shown and menu.infoTableMode == "propertyowned" and activeTab()) then return end
+    if menu.noupdate then redrawLater(1) else menu.refreshInfoFrame() end
   end, false, getElapsedTime() + seconds)
 end
 
@@ -1046,6 +1048,14 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   -- *** Head: always one row ***
+  local canCollapse = tab.collapsible and groups ~= nil and #groups > 0
+  if canCollapse then
+    for key in pairs(counts) do
+      if tab.collapseAllOnNextRender then tab.groupExpandState[key] = false end
+      if tab.groupExpandState[key] == false then usp.anyCollapsed = true end
+    end
+    tab.collapseAllOnNextRender = false
+  end
   local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
   if usp.removingTab then
     tabRow[1]:setColSpan(2):createText(ReadText(PAGE_ID, 111), { fontsize = fontSize, color = Color["text_warning"] })
@@ -1055,7 +1065,6 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       usp.menuMap.refreshInfoFrame()
     end)
   else
-    local canCollapse = tab.collapsible and groups ~= nil and #groups > 0
     local rule = ruleText(tab)
     addIconButton(tabRow, 1, tab.folded and "widget_arrow_right_01" or "widget_arrow_down_01", ReadText(PAGE_ID, tab.folded and 109 or 112), function()
       tab.folded = not tab.folded
@@ -1063,15 +1072,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end)
     tabRow[2]:setColSpan(totalCols - (canCollapse and 4 or 3)):createText(rule, { fontsize = fontSize, mouseOverText = rule })
     if canCollapse then
-      if tab.collapseAllOnNextRender then
-        tab.collapseAllOnNextRender = false
-        for key in pairs(counts) do tab.groupExpandState[key] = false end
-      end
-      local allExpanded = true
-      for key in pairs(counts) do
-        if tab.groupExpandState[key] == false then allExpanded = false; break end
-      end
-      usp.anyCollapsed = not allExpanded
+      local allExpanded = not usp.anyCollapsed
       addIconButton(tabRow, totalCols - 2, allExpanded and "table_arrow_inv_up" or "table_arrow_inv_down", ReadText(PAGE_ID, allExpanded and 113 or 114), function()
         -- Only the groups shown: those hidden by a filter or a search keep their state.
         local state = nil
