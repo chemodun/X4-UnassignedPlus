@@ -1,17 +1,17 @@
 # Unassigned Plus
 
-Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Size and Order and groups them by Type, Size, Order, Sector or Name prefix, with optional collapsible groups and hierarchical nesting. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Size and Behaviour and groups them by Type, Size, Behaviour, Sector or Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 ## Features
 
 - **Unassigned Plus tab**: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 - **Several tabs**: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-- **Filter**: Every tab can show only ships of one **Type**, one **Size** and one **Order**.
-- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Size**, **Order**, **Sector**, **Name prefix**.
+- **Filter**: Every tab can show only ships of one **Type**, one **Size** and one **Behaviour**. The settings are folded into one line that says what the tab shows.
+- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Size**, **Behaviour**, **Sector**, **Name prefix**. Every group shows the number of its ships.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
-- **Hierarchical groups**: When multiple grouping dimensions are selected, enable the **Hierarchical** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
-- **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. A master expand/collapse button appears in the section header row. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other); Size groups are sorted largest-first; Order, Sector and Name prefix groups are sorted alphabetically.
+- **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
+- **Collapsible groups**: Enable the **Collapsible groups** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -52,21 +52,27 @@ Open the map, switch to the **Property Owned** panel, and click the **Unassigned
 
 ### Tabs
 
-The first row belongs to the tab itself:
+The first row says in one line what the tab shows, for example "Fight, L, Hold Position | Group by: Name prefix, Sector". The settings behind it are folded:
 
-- **-** / **+** at the left hides or shows the filter and grouping rows.
+- The arrow at the left shows or hides the settings of the tab.
+- The arrow at the right collapses or expands all groups, when they are collapsible.
+- **+** copies this tab and opens the copy, up to nine tabs.
+- **X** removes this tab after a question. The first tab stays.
+
+With the settings shown, the next row belongs to the tab itself:
+
 - The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size.
-- The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Unassigned Plus: Mine, Large (L)". Empty the field to return to that.
-- **+** at the right adds a copy of this tab and opens it, up to nine tabs.
-- **X** removes this tab. The first tab stays.
+- The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter
 
-The second row has three lists: **Type**, **Size** and **Order**. A ship is shown when it matches all three; ships docked at it appear below it as in the original tab, whatever their own type or size. The **Order** list offers the orders your unassigned ships have right now.
+The filter has three lists: **Type**, **Size** and **Behaviour**. A ship is shown when it matches all three; ships docked at it appear below it as in the original tab, whatever their own type or size.
+
+**Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now. The list offers what your unassigned ships of the chosen type and size have.
 
 ### Grouping
 
-The third row has the lists **Group by** and two times **Then by**.
+Below the filter are the lists **Group by** and two times **Then by**. Every group header shows the number of its ships.
 
 ![Grouping dropdown](docs/images/dropdown.png)
 
@@ -75,29 +81,23 @@ Available options:
 - **None** - no grouping; ships listed flat, same as vanilla.
 - **Type** - group by ship role: Fight, Trade, Mine, Salvage, Build, Auxiliary, Other.
 - **Size** - group by hull class: XL, L, M, S, XS.
-- **Order** - group by the ship's default order, or by its repeat orders.
+- **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Sector** - group by the ship's current sector.
-- **Name prefix** - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found.
+- **Name prefix** - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule.
 
 ![Grouping applied](docs/images/grouping.png)
 
-### Hierarchical checkbox
+### Collapsible groups
 
-Visible when any grouping is active. When checked, multi-dimension groups are rendered as a nested tree: the first dimension forms top-level group headers, each of which contains sub-headers for the second dimension, and so on. When unchecked, the combined label (e.g. "Fight / Small") is used as a single flat header.
-
-![Hierarchical view](docs/images/hierarchical.png)
-
-### Collapsible checkbox
-
-Visible when any grouping is active. When checked, each group header gains a **+/-** toggle button. The section header row also gains a master button to expand or collapse all groups at once. Groups start expanded; collapsed state is remembered until the grouping mode changes.
+Visible when any grouping is active. When checked, each group header gains a **+/-** toggle button, and the arrow at the right of the first row collapses or expands all groups at once. Groups start expanded; collapsed state is remembered until the grouping changes.
 
 ![Collapsible groups](docs/images/collapsible.png)
 
-#### Collapse all button
+### Nested groups
 
-When collapsible groups are enabled, a master toggle button appears in the section header row. Clicking it collapses or expands all groups at once.
+Visible with two or three grouping levels. When checked, the groups form a tree: the first level has the top headers, each of which contains headers of the second level, and so on. When unchecked, the combined label (e.g. "Fight / Small") is used as a single flat header.
 
-![Collapsed hierarchical groups](docs/images/collapse_all.png)
+![Nested groups](docs/images/hierarchical.png)
 
 ### Sorting
 
@@ -114,10 +114,10 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 - **Hide Original Unassigned Ships Tab**: When enabled, the vanilla Unassigned Ships tab is removed from the tab strip. Disabled automatically if the vanilla tab was already hidden by another mod.
 - **Save Tab configuration on change**: When enabled (default), all tabs with their settings are saved to the game save whenever they change and restored automatically on the next session.
-- **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with an order filter does not show them.
+- **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a behaviour filter does not show them.
 - **Name prefix is found by**: **Separator** or **Regular expression**.
 - **Separator**: The prefix is the text of the ship name before the first separator. Default: " - " (space, dash, space).
-- **Regular expression**: The prefix is the first group in brackets, or the whole match without a group. For example `^(\w+) ` takes the first word, and `^\[(.*?)\]` the text in square brackets at the beginning. Supported are `.`, `[ ]`, `\d`, `\w`, `\s`, `\b`, `^`, `$`, `|`, `( )`, `(?: )`, `*`, `+`, `?`, `{m,n}`, their lazy forms, and `(?i)` at the beginning to ignore the case of the letters A to Z. An expression that is not valid or takes too long is reported in the tab.
+- **Regular expression**: The prefix is the first group in brackets, or the whole match without a group. For example `^(\w+) ` takes the first word, and `^\[(.*?)\]` the text in square brackets at the beginning. Supported are `.`, `[ ]`, `\d`, `\w`, `\s`, `\b`, `^`, `$`, `|`, `( )`, `(?: )`, `*`, `+`, `?`, `{m,n}`, their lazy forms, and `(?i)` at the beginning to ignore the case of the letters A to Z. An expression that is not valid or takes too long is reported in the tab, which then shows its ships without this grouping.
 - **Debug Level**: Writes details to the debug log, for a report to the author.
 
 ## Credits
@@ -137,15 +137,21 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 - **Added**
   - Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
-  - Filter by type, size and order
+  - Filter by type, size and behaviour
+  - Number of ships in every group header
   - Grouping by name prefix, found by a separator or a regular expression
   - Option to show ships in construction in the tabs whose filter they match
 - **Changed**
+  - The settings of a tab are folded into one line that says what it shows
   - Three lists instead of one for the grouping, with up to three levels
+  - "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
   - `Print Extension List` and `Lua Log API` are required, `Options Helper` from version 1.30
   - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
 - **Fixed**
-  - Grouping by order: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
+  - Grouping by behaviour: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
+  - "Collapse all" also collapses the upper levels of nested groups
+  - Groups without a ship that matches the map search are no longer shown
+  - Game version 8.00: no empty row below each group header
 
 ### [8.00.02] - 2026-06-27
 

@@ -58,13 +58,13 @@ ffi.cdef[[
 
 local PAGE_ID  = 1972092421
 local MODE     = "UnassignedPlus"
-local TAB_ICON = "mapst_ol_unassigned"
+local TAB_ICON = "mapst_ol_ships"
+local VANILLA_ICON = "mapst_ol_unassigned"
 local MAX_TABS = 9
 local KEY_SEPARATOR = "\n"  -- in no ship or sector name
 local MAX_LEVELS = 3
 local ALL = "all"
 local NO_PREFIX = "\1none"
-local BAD_PREFIX_RULE = "\1bad"
 
 -- Canonical sort order for each dimension.
 local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral" }
@@ -137,7 +137,7 @@ local function newTab(id, source)
     filterType              = source.filterType or ALL,
     filterSize              = source.filterSize or ALL,
     filterOrder             = source.filterOrder or ALL,
-    folded                  = source.folded == true or source.folded == 1,
+    folded                  = source.folded == nil or source.folded == true or source.folded == 1,
     groupingMode            = limitLevels(source.groupingMode or "none"),
     hierarchical            = source.hierarchical == true or source.hierarchical == 1,
     collapsible             = source.collapsible == true or source.collapsible == 1,
@@ -308,21 +308,23 @@ end
 
 -- *** name prefix ***
 
---- Builds usp.prefixOf(name): the prefix, NO_PREFIX or BAD_PREFIX_RULE.
+--- Builds usp.prefixOf(name): the prefix or NO_PREFIX. A rule that does not work sets usp.prefixRuleFailed.
 local function setPrefixRule(options)
   local find
   local known = {}
+  usp.prefixRuleFailed = false
   if options.prefixMode == "regex" then
     local match, reason = UnassignedPlusRegex(options.prefixRegex)
-    if not match then debug("regular expression refused: " .. tostring(reason)) end
+    if not match then
+      debug("regular expression refused: " .. tostring(reason))
+      usp.prefixRuleFailed = true
+    end
     find = function(name)
-      if not match then return BAD_PREFIX_RULE end
+      if usp.prefixRuleFailed then return nil end
       local prefix, tooSlow = match(name)
       if tooSlow then
         debug("regular expression takes too long for: " .. name)
-        match = nil
-        for knownName in pairs(known) do known[knownName] = nil end
-        return BAD_PREFIX_RULE
+        usp.prefixRuleFailed = true
       end
       return prefix
     end
@@ -344,10 +346,9 @@ local function setPrefixRule(options)
   end
 end
 
-local function prefixLabel(prefix)
-  if prefix == NO_PREFIX then return ReadText(PAGE_ID, 141) end
-  if prefix == BAD_PREFIX_RULE then return ReadText(PAGE_ID, 142) end
-  return prefix
+local function prefixRuleText()
+  local isRegex = usp.options.prefixMode == "regex"
+  return ReadText(PAGE_ID, isRegex and 90006 or 90005) .. ReadText(1001, 120) .. " \"" .. (isRegex and usp.options.prefixRegex or usp.options.prefixSeparator) .. "\"\n" .. ReadText(PAGE_ID, 143)
 end
 
 local function readOptions()
@@ -364,14 +365,41 @@ end
 
 -- *** tab name and icon ***
 
---- Without a name of its own a tab is named after its filter.
-local function automaticName(tab)
+local function dimensionLabel(dim)
+  if dim == "purpose" then return ReadText(1001, 6400) end   -- "Type"
+  if dim == "size"    then return ReadText(1001, 8026) end   -- "Size"
+  if dim == "order"   then return ReadText(1001, 8360) end   -- "Behaviour"
+  if dim == "sector"  then return ReadText(1001, 11284) end  -- "Sector"
+  return ReadText(PAGE_ID, 108)                              -- "Name prefix"
+end
+
+--- The filter in words, or nil without one.
+local function filterText(tab)
   local parts = {}
   if tab.filterType  ~= ALL then table.insert(parts, purposeLabels()[tab.filterType] or tab.filterType) end
-  if tab.filterSize  ~= ALL then table.insert(parts, sizeLabels()[tab.filterSize] or tab.filterSize) end
+  if tab.filterSize  ~= ALL then table.insert(parts, string.upper(tab.filterSize)) end
   if tab.filterOrder ~= ALL then table.insert(parts, orderLabel(tab.filterOrder)) end
-  if #parts > 0 then return ReadText(PAGE_ID, 1) .. ReadText(1001, 120) .. " " .. table.concat(parts, ", ") end
-  return ReadText(PAGE_ID, 1) .. ((tab.id > 1) and (" " .. tab.id) or "")
+  return (#parts > 0) and table.concat(parts, ", ") or nil
+end
+
+--- What the tab shows, in one line: the filter, then the grouping.
+local function ruleText(tab)
+  local text = filterText(tab) or ReadText(PAGE_ID, 110)
+  local dims = splitMode(tab.groupingMode)
+  if #dims == 0 then return text end
+  for i, dim in ipairs(dims) do dims[i] = dimensionLabel(dim) end
+  return text .. " | " .. ReadText(PAGE_ID, 100) .. " " .. table.concat(dims, ", ")
+end
+
+--- Without a name of its own a tab is named after its filter, numbered when an earlier tab has the same.
+local function automaticName(tab)
+  local base = filterText(tab) or ReadText(PAGE_ID, 1)
+  local number = 1
+  for _, other in ipairs(usp.tabs) do
+    if other == tab then break end
+    if other.name == "" and (filterText(other) or ReadText(PAGE_ID, 1)) == base then number = number + 1 end
+  end
+  return base .. ((number > 1) and (" " .. number) or "")
 end
 
 local function tabName(tab)
@@ -390,6 +418,7 @@ local function getIconOptions(tab)
   end
   add("automatic", PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON, ReadText(1001, 11650))  -- "Automatic"
   add(TAB_ICON, TAB_ICON, ReadText(PAGE_ID, 1))
+  add(VANILLA_ICON, VANILLA_ICON, ReadText(1001, 8327))  -- "Unassigned Ships"
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
   return options
@@ -473,16 +502,15 @@ local function filterConstructions(tab, constructions)
   return passed
 end
 
-local function getFilterOptions(title, values, labels)
-  local prefix = title .. ReadText(1001, 120) .. " "
-  local options = { { id = ALL, text = prefix .. ReadText(1001, 2963), icon = "", displayremoveoption = false } }
+local function getFilterOptions(values, labels)
+  local options = { { id = ALL, text = ReadText(1001, 2963), icon = "", displayremoveoption = false } }
   for _, value in ipairs(values) do
-    table.insert(options, { id = value, text = prefix .. (labels[value] or value), icon = "", displayremoveoption = false })
+    table.insert(options, { id = value, text = labels[value] or value, icon = "", displayremoveoption = false })
   end
   return options
 end
 
---- Orders of the unassigned ships right now, plus the chosen one.
+--- Behaviours of the unassigned ships that pass the type and size filter, plus the chosen one.
 local function getOrderFilterOptions(tab, ships)
   local labels, values = {}, {}
   local function add(orderId)
@@ -493,13 +521,13 @@ local function getOrderFilterOptions(tab, ships)
   if tab.filterOrder ~= ALL then add(tab.filterOrder) end
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data then add(data.orderId) end
+    if data and passesFilter({ filterType = tab.filterType, filterSize = tab.filterSize, filterOrder = ALL }, data) then add(data.orderId) end
   end
   table.sort(values, function(a, b)
     if labels[a] ~= labels[b] then return labels[a] < labels[b] end
     return a < b
   end)
-  return getFilterOptions(ReadText(30611, 1304), values, labels)
+  return getFilterOptions(values, labels)
 end
 
 --- Whether a specific node (by its partial key) is expanded (not collapsed by user).
@@ -521,19 +549,12 @@ end
 
 --- Options of one grouping level: everything the levels before it have not taken.
 local function getGroupingOptions(dims, level)
-  local title = ReadText(PAGE_ID, (level == 1) and 100 or 107) .. " "
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
-  local options = { { id = "none", text = title .. ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({
-    { id = "purpose", label = ReadText(1001,  6400)  },  -- "Type"
-    { id = "size",    label = ReadText(1001,  8026)  },  -- "Size"
-    { id = "order",   label = ReadText(30611, 1304)  },  -- "Order"
-    { id = "sector",  label = ReadText(1001,  11284) },  -- "Sector"
-    { id = "prefix",  label = ReadText(PAGE_ID, 108) },  -- "Name prefix"
-  }) do
-    if not taken[dim.id] then
-      table.insert(options, { id = dim.id, text = title .. dim.label, icon = "", displayremoveoption = false })
+  local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
+  for _, dim in ipairs({ "purpose", "size", "order", "sector", "prefix" }) do
+    if not taken[dim] then
+      table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
   end
   return options
@@ -555,15 +576,13 @@ local function changeGrouping(mode, level, id)
 end
 
 --- Build a sorted list of { key, label, ships = {LuaID,...} }.
---- Returns nil when groupingMode is "none".
-local function buildGroups(ships)
-  local mode = usp.tab.groupingMode
-  if mode == "none" then return nil end
+--- Returns nil without a grouping.
+local function buildGroups(ships, dims)
+  if #dims == 0 then return nil end
 
   local purposeMap = purposeLabels()
   local sizeMap    = sizeLabels()
 
-  local dims = splitMode(mode)
   local orderLabels = {}
   local sorterType = usp.menuMap.propertySorterType
   local sectorInverse = (sorterType == "sectorinverse")
@@ -610,7 +629,7 @@ local function buildGroups(ships)
       elseif dim == "prefix" then
         local dimKey = data.prefix
         table.insert(keys,   dimKey)
-        table.insert(labels, prefixLabel(dimKey))
+        table.insert(labels, (dimKey == NO_PREFIX) and ReadText(PAGE_ID, 141) or dimKey)
         table.insert(sorts,  (dimKey == NO_PREFIX) and 1 or 0)
         table.insert(sorts,  dimKey)
       end
@@ -656,15 +675,16 @@ local function buildGroups(ships)
   return groups
 end
 
---- Keys of all headers of the groups, with the upper levels when hierarchical.
-local function headerKeys(tab, groups)
-  local keys = {}
+--- Ships per header key of the groups, with the upper levels when hierarchical.
+local function countHeaders(tab, groups)
+  local counts = {}
   for _, group in ipairs(groups or {}) do
     for level = tab.hierarchical and 1 or #group.keyParts, #group.keyParts do
-      keys[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] = true
+      local key = table.concat(group.keyParts, KEY_SEPARATOR, 1, level)
+      counts[key] = (counts[key] or 0) + #group.ships
     end
   end
-  return keys
+  return counts
 end
 
 -- *** tab registration ***
@@ -808,6 +828,7 @@ local function addTab()
     if tab == usp.tab then
       local copy = newTab(id, tab)
       copy.name = ""
+      copy.folded = false
       table.insert(usp.tabs, i + 1, copy)
       saveDisplayConfig()
       placeExtraTabs()
@@ -867,7 +888,17 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   usp.tab = tab
 
   local ships  = filterShips(tab, infoTableData.unassignedShips)
-  local groups = buildGroups(ships)
+  local dims   = splitMode(tab.groupingMode)
+  local shownDims = dims
+  local groups = buildGroups(ships, shownDims)
+  local prefixFailed = usp.prefixRuleFailed and string.find(tab.groupingMode, "prefix", 1, true) ~= nil
+  if prefixFailed then
+    shownDims = {}
+    for _, dim in ipairs(dims) do
+      if dim ~= "prefix" then table.insert(shownDims, dim) end
+    end
+    groups = buildGroups(ships, shownDims)
+  end
   trace(string.format("tab %s: %d of %d ships, %d groups", tab.mode, #ships, #infoTableData.unassignedShips, groups and #groups or 0))
   local maxIcons  = infoTableData.maxIcons
   local totalCols = 5 + maxIcons
@@ -875,8 +906,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local rowHeight = cfg.mapRowHeight  or 30
   local fontSize  = cfg.mapFontSize   or Helper.standardFontSize
   local noneText  = "-- " .. ReadText(1001, 34) .. " --"
-  local dims      = splitMode(tab.groupingMode)
-  local hierarchyLevels = tab.hierarchical and #dims or 0
+  local isNested  = tab.hierarchical and #shownDims > 1
+  local hierarchyLevels = isNested and #shownDims or 0
+  local counts    = countHeaders(tab, groups)
+  if usp.removingTab ~= tab then usp.removingTab = nil end
 
   local function applyChange()
     usp.menuMap.noupdate = false
@@ -884,8 +917,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     placeExtraTabs()
     usp.menuMap.refreshInfoFrame()
   end
-  local function addDropDown(row, col, colSpan, options, startOption, active, onChange)
-    row[col]:setColSpan(colSpan):createDropDown(options, { startOption = startOption, active = active, height = rowHeight }):setTextProperties({ fontsize = fontSize })
+  -- properties: more properties of the list, such as textOverride for the text of the closed list.
+  local function addDropDown(row, col, colSpan, options, startOption, properties, onChange)
+    properties.startOption, properties.height = startOption, rowHeight
+    row[col]:setColSpan(colSpan):createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
     row[col].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
     row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate = false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
@@ -893,26 +928,56 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       applyChange()
     end
   end
+  local function addButton(row, col, colSpan, text, mouseOverText, active, onClick)
+    row[col]:setColSpan(colSpan):createButton({ height = rowHeight, active = active, mouseOverText = mouseOverText }):setText(text, { halign = "center", fontsize = fontSize })
+    row[col].handlers.onClick = onClick
+  end
+  local function addIconButton(row, col, icon, mouseOverText, onClick)
+    row[col]:createButton({ height = rowHeight, mouseOverText = mouseOverText }):setIcon(icon)
+    row[col].handlers.onClick = onClick
+  end
 
-  -- *** Tab row: fold, icon, name, add, remove ***
+  -- *** Head: always one row ***
   local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
-  tabRow[1]:createButton({ width = rowHeight, height = rowHeight, mouseOverText = ReadText(PAGE_ID, 109) }):setText(tab.folded and "+" or "-", { halign = "center" })
-  tabRow[1].handlers.onClick = function()
-    tab.folded = not tab.folded
-    applyChange()
+  if usp.removingTab then
+    tabRow[1]:setColSpan(2):createText(ReadText(PAGE_ID, 111), { fontsize = fontSize, color = Color["text_warning"] })
+    addButton(tabRow, 3, 2, ReadText(1001, 7937), "", true, removeTab)  -- "Remove"
+    addButton(tabRow, 5, totalCols - 4, ReadText(1001, 64), "", true, function()  -- "Cancel"
+      usp.removingTab = nil
+      usp.menuMap.refreshInfoFrame()
+    end)
+  else
+    local canCollapse = tab.collapsible and groups ~= nil and #groups > 0
+    local rule = ruleText(tab)
+    addIconButton(tabRow, 1, tab.folded and "widget_arrow_right_01" or "widget_arrow_down_01", ReadText(PAGE_ID, tab.folded and 109 or 112), function()
+      tab.folded = not tab.folded
+      applyChange()
+    end)
+    tabRow[2]:setColSpan(totalCols - (canCollapse and 4 or 3)):createText(rule, { fontsize = fontSize, mouseOverText = rule })
+    if canCollapse then
+      if tab.collapseAllOnNextRender then
+        tab.collapseAllOnNextRender = false
+        for key in pairs(counts) do tab.groupExpandState[key] = false end
+      end
+      local allExpanded = true
+      for key in pairs(counts) do
+        if tab.groupExpandState[key] == false then allExpanded = false; break end
+      end
+      addIconButton(tabRow, totalCols - 2, allExpanded and "table_arrow_inv_up" or "table_arrow_inv_down", ReadText(PAGE_ID, allExpanded and 113 or 114), function()
+        tab.groupExpandState = {}
+        if allExpanded then
+          for key in pairs(counts) do tab.groupExpandState[key] = false end
+        end
+        usp.menuMap.refreshInfoFrame()
+      end)
+    end
+    local isFull = #usp.tabs >= MAX_TABS
+    addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
+    addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
+      usp.removingTab = tab
+      usp.menuMap.refreshInfoFrame()
+    end)
   end
-  addDropDown(tabRow, 2, 1, getIconOptions(tab), (tab.icon ~= "") and tab.icon or "automatic", true, function(id) tab.icon = (id ~= "automatic") and id or "" end)
-  tabRow[3]:setColSpan(totalCols - 4):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104) }):setText(tabName(tab), { fontsize = fontSize })
-  tabRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
-  tabRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
-    -- Escape hands over an empty text that is not confirmed.
-    if textchanged and (isconfirmed or text ~= "") then tab.name = (text ~= automaticName(tab)) and text or "" end
-    applyChange()
-  end
-  tabRow[totalCols - 1]:createButton({ height = rowHeight, active = #usp.tabs < MAX_TABS, mouseOverText = ReadText(PAGE_ID, 105) }):setText("+", { halign = "center" })
-  tabRow[totalCols - 1].handlers.onClick = addTab
-  tabRow[totalCols]:createButton({ height = rowHeight, active = tab.id > 1, mouseOverText = ReadText(PAGE_ID, 106) }):setText("X", { halign = "center" })
-  tabRow[totalCols].handlers.onClick = removeTab
 
   if usp.isV9 and hierarchyLevels > 0 then
     ftable.columndata[1].width = ftable.columndata[1].width + hierarchyLevels * Helper.standardContainerOffset
@@ -922,92 +987,67 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   if not tab.folded then
-    -- *** Filter: type, size, order ***
+    -- *** Icon and name ***
+    local nameRow = ftable:addRow("usp_name_row", { fixed = true })
+    addDropDown(nameRow, 1, 2, getIconOptions(tab), (tab.icon ~= "") and tab.icon or "automatic", { mouseOverText = ReadText(PAGE_ID, 117) }, function(id) tab.icon = (id ~= "automatic") and id or "" end)
+    nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
+    nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
+    nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
+      -- Escape hands over an empty text that is not confirmed.
+      if textchanged and (isconfirmed or text ~= "") then tab.name = (text ~= automaticName(tab)) and text or "" end
+      applyChange()
+    end
+
+    -- *** Filter: type, size, behaviour ***
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
-    addDropDown(filterRow, 1, 2, getFilterOptions(ReadText(1001, 6400), PURPOSE_ORDER, purposeLabels()), tab.filterType, true, function(id) tab.filterType = id end)
-    addDropDown(filterRow, 3, 2, getFilterOptions(ReadText(1001, 8026), SIZE_ORDER, sizeLabels()), tab.filterSize, true, function(id) tab.filterSize = id end)
-    addDropDown(filterRow, 5, totalCols - 4, getOrderFilterOptions(tab, infoTableData.unassignedShips), tab.filterOrder, true, function(id) tab.filterOrder = id end)
+    local function addFilter(col, colSpan, dim, options, key, mouseOverText)
+      local closedText = dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. ReadText(1001, 2963)  -- "All"
+      addDropDown(filterRow, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id) tab[key] = id end)
+    end
+    addFilter(1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType")
+    addFilter(3, 2, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize")
+    addFilter(5, totalCols - 4, "order", getOrderFilterOptions(tab, infoTableData.unassignedShips), "filterOrder", ReadText(PAGE_ID, 119))
 
     -- *** Grouping: up to three levels ***
     local groupingRow = ftable:addRow("usp_grouping_row", { fixed = true })
     for level, place in ipairs({ { 1, 2 }, { 3, 2 }, { 5, totalCols - 4 } }) do
-      local active = level <= #dims + 1
-      addDropDown(groupingRow, place[1], place[2], getGroupingOptions(dims, level), dims[level] or "none", active, function(id)
+      local dim = dims[level]
+      local title = ReadText(PAGE_ID, (level == 1) and 100 or 107) .. " " .. (dim and dimensionLabel(dim) or ReadText(1042, 10011))
+      local properties = { active = level <= #dims + 1, textOverride = (dim and level == 3) and dimensionLabel(dim) or title, mouseOverText = title }
+      if dim == "prefix" then properties.mouseOverText = title .. "\n" .. prefixRuleText() end
+      if dim == "order" then properties.mouseOverText = title .. "\n" .. ReadText(PAGE_ID, 119) end
+      addDropDown(groupingRow, place[1], place[2], getGroupingOptions(dims, level), dim or "none", properties, function(id)
         -- All groups collapsed: the new ones start collapsed too.
-        if tab.collapsible and groups and #groups > 0 then
-          tab.collapseAllOnNextRender = true
-          for key in pairs(headerKeys(tab, groups)) do
-            if tab.groupExpandState[key] ~= false then tab.collapseAllOnNextRender = false end
-          end
+        local allCollapsed = tab.collapsible and next(counts) ~= nil
+        for key in pairs(counts) do
+          if tab.groupExpandState[key] ~= false then allCollapsed = false end
         end
-        tab.groupingMode     = changeGrouping(tab.groupingMode, level, id)
-        if tab.groupingMode == "none" then tab.collapseAllOnNextRender = false end
-        tab.groupExpandState = {}
+        tab.groupingMode            = changeGrouping(tab.groupingMode, level, id)
+        tab.collapseAllOnNextRender = allCollapsed and tab.groupingMode ~= "none"
+        tab.groupExpandState        = {}
       end)
     end
-  end
 
-  -- *** Row 2: "Hierarchical" label + checkbox (only when grouping is active) ***
-  if usp.tab.groupingMode ~= "none" and not tab.folded then
-    local hierarchicalRow = ftable:addRow("usp_hierarchical_row", { fixed = true })
-    hierarchicalRow[1]:setColSpan(2):createText(
-      ReadText(PAGE_ID, 102),
-      { fontsize = fontSize }
-    )
-    hierarchicalRow[3]:createCheckBox(usp.tab.hierarchical, { height = rowHeight, width = rowHeight })
-    hierarchicalRow[3].handlers.onClick = function(_, checked)
-      usp.tab.hierarchical     = checked
-      usp.tab.groupExpandState = {}
-      saveDisplayConfig()
-      usp.menuMap.refreshInfoFrame()
-    end
-  end
-
-  -- *** Row 3: "Collapsible" label + checkbox (only when grouping is active) ***
-  if usp.tab.groupingMode ~= "none" and not tab.folded then
-    local collapsibleRow = ftable:addRow("usp_collapse_row", { fixed = true })
-    collapsibleRow[1]:setColSpan(2):createText(
-      ReadText(PAGE_ID, 101),
-      { fontsize = fontSize }
-    )
-    collapsibleRow[3]:createCheckBox(usp.tab.collapsible, { height = rowHeight, width = rowHeight })
-    collapsibleRow[3].handlers.onClick = function(_, checked)
-      usp.tab.collapsible      = checked
-      usp.tab.groupExpandState = {}
-      saveDisplayConfig()
-      usp.menuMap.refreshInfoFrame()
-    end
-  end
-
-  -- ── "Grouped" section header (only when grouping is active) ────────────────
-  if usp.tab.groupingMode ~= "none" then
-    if usp.tab.collapsible then
-      local keys = headerKeys(tab, groups)
-      if tab.collapseAllOnNextRender then
-        tab.collapseAllOnNextRender = false
-        for key in pairs(keys) do tab.groupExpandState[key] = false end
-      end
-      local allExpanded = true
-      for key in pairs(keys) do
-        if tab.groupExpandState[key] == false then allExpanded = false; break end
-      end
-      local grow = ftable:addRow("usp_grouped_header", Helper.headerRowProperties)
-      grow.properties.fixed = true
-      grow[1]:createButton({ width = rowHeight }):setText(allExpanded and "-" or "+", { halign = "center" })
-      grow[1].handlers.onClick = function()
-        if allExpanded then
-          for key in pairs(keys) do tab.groupExpandState[key] = false end
-        else
-          -- Expand all: clear every collapsed entry.
-          usp.tab.groupExpandState = {}
+    -- *** Collapsible and nested groups ***
+    if #dims > 0 then
+      local groupsRow = ftable:addRow("usp_groups_row", { fixed = true })
+      local function addCheckBox(col, x, textId, key)
+        groupsRow[col]:createCheckBox(tab[key], { height = rowHeight, width = rowHeight, x = x })
+        groupsRow[col].handlers.onClick = function(_, checked)
+          tab[key] = checked
+          tab.groupExpandState = {}
+          applyChange()
         end
-        usp.menuMap.refreshInfoFrame()
+        groupsRow[col + 1]:setColSpan((col == 1) and 1 or (totalCols - col)):createText(ReadText(PAGE_ID, textId), { fontsize = fontSize })
       end
-      grow[2]:setColSpan(totalCols - 1):createText(ReadText(PAGE_ID, 103), Helper.headerRowCenteredProperties)
-    else
-      local grow = ftable:addRow(false, Helper.headerRowProperties)
-      grow[1]:setColSpan(totalCols):createText(ReadText(PAGE_ID, 103), Helper.headerRowCenteredProperties)
+      addCheckBox(1, 0, 101, "collapsible")
+      if #dims > 1 then addCheckBox(3, groupsRow[3]:getColSpanWidth() - rowHeight, 102, "hierarchical") end
     end
+  end
+
+  if prefixFailed then
+    local warningRow = ftable:addRow(false, { fixed = true })
+    warningRow[1]:setColSpan(totalCols):createText(ReadText(PAGE_ID, 142), { fontsize = fontSize, color = Color["text_warning"], mouseOverText = prefixRuleText() })
   end
 
   --- The section of the map; on 8.00 row by row, as its section starts with a header even without a name.
@@ -1024,14 +1064,15 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   -- ── Ship sections ──────────────────────────────────────────────────────────
-  if usp.tab.groupingMode == "none" then
+  if #shownDims == 0 then
     addShipSection("usp_ships_flat", ships)
   else
-    local numDims = #dims
+    local numDims = #shownDims
 
     -- Render one group-header row with optional +/- toggle button and left-aligned label.
     -- container: the table or rowGroup to add the row into.
     local function renderGroupHeader(container, partialKey, label, isExpanded)
+      label = label .. " (" .. (counts[partialKey] or 0) .. ")"
       local headerRow
       if usp.tab.collapsible then
         headerRow = container:addRow("usp_hdr_" .. partialKey, Helper.headerRowProperties)
@@ -1070,7 +1111,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
 
     if groups and #groups > 0 then
-      if usp.tab.hierarchical and numDims > 1 then
+      if isNested then
         -- ── Hierarchical rendering: nested headers, one level per dimension ──
         -- Each level-N header is indented with (N-1) * 4 spaces, matching vanilla fleet depth.
         -- Collapsing a level-N header hides all deeper headers and ships below it.

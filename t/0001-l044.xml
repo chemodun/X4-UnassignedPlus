@@ -10,21 +10,30 @@
             <!-- dropdown label (100) -->
             <t id="100">Group by:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Order={30611,1304}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
-            <t id="101">Collapsible:</t>
+            <t id="101">Collapsible groups</t>
             <!-- hierarchical checkbox label (102) -->
-            <t id="102">Hierarchical:</t>
-            <!-- grouped section header (103) -->
-            <t id="103">Grouped</t>
+            <t id="102">Nested groups</t>
             <!-- tab row: name field, add button, remove button (104-106) -->
             <t id="104">Tab:</t>
-            <t id="105">Add a tab with the same settings</t>
+            <t id="105">Copy this tab and open the copy</t>
             <t id="106">Remove this tab</t>
-            <!-- grouping levels after the first, name prefix, fold button (107-109) -->
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
             <t id="107">Then by:</t>
             <t id="108">Name prefix</t>
-            <t id="109">Show or hide the filter and grouping of this tab</t>
+            <t id="109">Show the settings of this tab</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">All unassigned ships</t>
+            <t id="111">Remove this tab?</t>
+            <t id="112">Hide the settings of this tab</t>
+            <t id="113">Collapse all groups</t>
+            <t id="114">Expand all groups</t>
+            <t id="115">No more than %d tabs</t>
+            <t id="116">The first tab cannot be removed</t>
+            <t id="117">Icon of the tab. Automatic follows the filter: type first, then size.</t>
+            <t id="118">Name of the tab. Clear it to name the tab after its filter.</t>
+            <t id="119">Default behaviour or repeat orders of a ship. It may be doing something else right now.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>
@@ -38,9 +47,10 @@
 
             <!-- order fallback label (140) -->
             <t id="140">Standby</t>
-            <!-- name prefix group labels (141-142) -->
+            <!-- group label, warning and hint for the name prefix (141-143) -->
             <t id="141">No prefix</t>
-            <t id="142">The regular expression in the options is not valid or takes too long</t>
+            <t id="142">The regular expression for the name prefix does not work</t>
+            <t id="143">Set in Options Menu > Extension options > Unassigned Plus.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>
@@ -58,8 +68,8 @@
             <t id="90911">None</t>
             <t id="90912">Debug</t>
             <t id="90913">Trace</t>
-            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with an order filter does not show them.</t>
-            <t id="91005">The prefix is the text of the ship name before the first separator.</t>
+            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with a behaviour filter does not show them.</t>
+            <t id="91005">The prefix is the text of the ship name before the first separator. Spaces count.</t>
             <t id="91006">The prefix is the first group in brackets, or the whole match without a group.</t>
         </page>
     </add>
