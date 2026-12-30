@@ -17,6 +17,10 @@
             <t id="102">Hierarchical:</t>
             <!-- grouped section header (103) -->
             <t id="103">Grouped</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Tab:</t>
+            <t id="105">Add a tab with the same settings</t>
+            <t id="106">Remove this tab</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>

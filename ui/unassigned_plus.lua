@@ -57,6 +57,7 @@ ffi.cdef[[
 local PAGE_ID  = 1972092421
 local MODE     = "UnassignedPlus"
 local TAB_ICON = "mapst_ol_unassigned"
+local MAX_TABS = 9
 
 -- Canonical sort order for each dimension.
 local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral" }
@@ -73,18 +74,10 @@ local usp = {
   -- Set in Init once the player entity is available.
   playerId      = nil,
 
-  -- Current grouping selection (persists for the game session).
-  groupingMode  = "none",
-
-  -- When true, multi-dim groups are rendered as a nested tree of headers.
-  hierarchical     = false,
-  -- When true, +/- toggle buttons are shown on group headers.
-  collapsible      = false,
-  -- Per-group collapsed state: [key] = true means the group is collapsed.
-  -- Only meaningful when collapsible = true; cleared when checkbox changes.
-  groupExpandState = {},
-  -- When true, the next render collapses all groups (set when mode changes while all were collapsed).
-  collapseAllOnNextRender = false,
+  -- Our tabs in display order; [1] is the original one. Filled by loadDisplayConfig / addTab.
+  tabs          = {},
+  -- The tab being rendered; set from menu.propertyMode.
+  tab           = nil,
 
   -- When true, the current display config (groupingMode, hierarchical, collapsible)
   -- is persisted to the player blackboard so it survives map close / reload.
@@ -101,34 +94,70 @@ local usp = {
 
 -- *** config persistence ***
 
---- Save the current display config into the shared blackboard variable.
---- Only called when usp.saveConfig is true.
---- Boolean fields are stored as integers (1/0) because MD → Lua blackboard
---- converts booleans to integers on the Lua side.
+--- groupExpandState: [key] = false means collapsed; only used when collapsible.
+--- collapseAllOnNextRender: set when the mode changes while all groups were collapsed.
+local function newTab(id, source)
+  source = source or {}
+  return {
+    id                      = id,
+    mode                    = (id == 1) and MODE or (MODE .. "_" .. id),
+    name                    = source.name or "",
+    groupingMode            = source.groupingMode or "none",
+    hierarchical            = source.hierarchical == true or source.hierarchical == 1,
+    collapsible             = source.collapsible == true or source.collapsible == 1,
+    groupExpandState        = {},
+    collapseAllOnNextRender = false,
+  }
+end
+
+local function tabName(tab)
+  if tab.name ~= "" then return tab.name end
+  return ReadText(PAGE_ID, 1) .. ((tab.id > 1) and (" " .. tab.id) or "")
+end
+
+--- Our tab shown by the map right now, or nil.
+local function activeTab()
+  for _, tab in ipairs(usp.tabs) do
+    if tab.mode == usp.menuMap.propertyMode then return tab end
+  end
+end
+
+--- Booleans are stored as 1/0: MD -> Lua converts them to integers.
+local function packTab(tab)
+  return {
+    id           = tab.id,
+    name         = tab.name,
+    groupingMode = tab.groupingMode,
+    hierarchical = tab.hierarchical and 1 or 0,
+    collapsible  = tab.collapsible  and 1 or 0,
+  }
+end
+
+--- The first tab keeps the keys of 8.00.02, the others are in extraTabs.
 local function saveDisplayConfig()
   if not usp.saveConfig then return end
   local savedCfg = GetNPCBlackboard(usp.playerId, "$unassignedPlusConfig") or {}
-  -- Field names must be plain strings (no $); the engine strips/adds $ at the boundary.
-  savedCfg["groupingMode"]  = usp.groupingMode
-  savedCfg["hierarchical"]  = usp.hierarchical  and 1 or 0
-  savedCfg["collapsible"]   = usp.collapsible   and 1 or 0
-  savedCfg["saveConfig"]    = 1
+  local first = packTab(usp.tabs[1])
+  savedCfg["name"]         = first.name
+  savedCfg["groupingMode"] = first.groupingMode
+  savedCfg["hierarchical"] = first.hierarchical
+  savedCfg["collapsible"]  = first.collapsible
+  savedCfg["saveConfig"]   = 1
+  local extraTabs = {}
+  for i = 2, #usp.tabs do extraTabs[i - 1] = packTab(usp.tabs[i]) end
+  savedCfg["extraTabs"] = extraTabs
   SetNPCBlackboard(usp.playerId, "$unassignedPlusConfig", savedCfg)
 end
 
---- Load display config from the blackboard, if a previous session saved one.
---- Called from Init() after playerId is set.
 local function loadDisplayConfig()
-  local savedCfg = GetNPCBlackboard(usp.playerId, "$unassignedPlusConfig")
-  if savedCfg == nil then return end
-  -- Only restore if the user had saveConfig enabled last session.
-  -- nil = key never written = default true (restore); 0 = explicitly disabled.
-  if savedCfg["saveConfig"] == 0 then return end
-  if savedCfg["groupingMode"] then
-    usp.groupingMode = savedCfg["groupingMode"]
+  local savedCfg = GetNPCBlackboard(usp.playerId, "$unassignedPlusConfig") or {}
+  -- saveConfig: nil = never written = default on.
+  if savedCfg["saveConfig"] == 0 then savedCfg = {} end
+  usp.tabs = { newTab(1, savedCfg) }
+  for _, saved in ipairs(savedCfg["extraTabs"] or {}) do
+    if #usp.tabs < MAX_TABS then table.insert(usp.tabs, newTab(saved.id, saved)) end
   end
-  usp.hierarchical = savedCfg["hierarchical"] == 1
-  usp.collapsible  = savedCfg["collapsible"]  == 1
+  usp.tab = usp.tabs[1]
 end
 
 -- *** debug helpers ***
@@ -198,17 +227,17 @@ end
 
 --- Whether a specific node (by its partial key) is expanded (not collapsed by user).
 local function isGroupExpanded(partialKey)
-  if not usp.collapsible then return true end
-  return usp.groupExpandState[partialKey] ~= false
+  if not usp.tab.collapsible then return true end
+  return usp.tab.groupExpandState[partialKey] ~= false
 end
 
 --- Whether a group identified by keyParts[1..depth] is fully visible:
 --- all levels 1 through depth must be expanded.
 local function isChainVisible(keyParts, depth)
-  if not usp.collapsible then return true end
+  if not usp.tab.collapsible then return true end
   for l = 1, depth do
     local pk = table.concat(keyParts, "|", 1, l)
-    if usp.groupExpandState[pk] == false then return false end
+    if usp.tab.groupExpandState[pk] == false then return false end
   end
   return true
 end
@@ -279,7 +308,7 @@ end
 --- Looks up enrichment data from usp.shipData.
 --- Returns nil when groupingMode is "none".
 local function buildGroups(unassignedShips)
-  local mode = usp.groupingMode
+  local mode = usp.tab.groupingMode
   if mode == "none" then return nil end
 
   local purposeMap = purposeLabels()
@@ -376,7 +405,7 @@ end
 
 -- *** tab registration ***
 
-function usp.setupTab()
+local function placeFirstTab()
   local cfg        = usp.menuMapConfig
   local categories = cfg and cfg.propertyCategories or nil
   if categories == nil then
@@ -421,7 +450,7 @@ function usp.setupTab()
 
   local newTabConfig = {
     category = MODE,
-    name     = ReadText(PAGE_ID, 1),
+    name     = tabName(usp.tabs[1]),
     icon     = TAB_ICON,
   }
   -- Record whether the vanilla tab was already absent (hidden by another mod).
@@ -462,6 +491,84 @@ function usp.setupTab()
   end
 end
 
+--- Put the entries of the extra tabs right after the first one.
+local function placeExtraTabs()
+  local categories = usp.menuMapConfig.propertyCategories
+  if categories == nil then return end
+  for i = #categories, 1, -1 do
+    if string.find(categories[i].category, "^" .. MODE .. "_%d+$") then table.remove(categories, i) end
+  end
+  for i, cat in ipairs(categories) do
+    if cat.category == MODE then
+      cat.name = tabName(usp.tabs[1])
+      for j = 2, #usp.tabs do
+        table.insert(categories, i + j - 1, { category = usp.tabs[j].mode, name = tabName(usp.tabs[j]), icon = TAB_ICON })
+      end
+      break
+    end
+  end
+end
+
+function usp.setupTab()
+  placeFirstTab()
+  placeExtraTabs()
+end
+
+--- Scrolling to a tab of the second row asks for a column the first row lacks, which freezes the panel.
+local function guardTabColumn()
+  local menu = usp.menuMap
+  local buttonPropertySubMode = menu.buttonPropertySubMode
+  menu.buttonPropertySubMode = function(mode, col)
+    -- 9.00 has a scroll icon before the tabs, 8.00 does not.
+    local tabsWidth = menu.infoTableWidth - (menu.scrollIconSize and (menu.scrollIconSize + Helper.borderSize) or 0)
+    local lastColumn = math.floor(tabsWidth / (menu.sideBarWidth + Helper.borderSize))
+    if col and col > lastColumn then col = nil end
+    return buttonPropertySubMode(mode, col)
+  end
+end
+
+--- Open a tab of ours by its position in usp.tabs.
+local function showTab(index)
+  usp.menuMap.noupdate = false
+  for _, cat in ipairs(usp.menuMapConfig.propertyCategories) do
+    if cat.category == usp.tabs[index].mode then
+      usp.menuMap.buttonPropertySubMode(cat.category)
+      return
+    end
+  end
+end
+
+--- Add a copy of the shown tab right after it and open it.
+local function addTab()
+  if #usp.tabs >= MAX_TABS then return end
+  local used, id = {}, 2
+  for _, tab in ipairs(usp.tabs) do used[tab.id] = true end
+  while used[id] do id = id + 1 end
+  for i, tab in ipairs(usp.tabs) do
+    if tab == usp.tab then
+      local copy = newTab(id, tab)
+      copy.name = ""
+      table.insert(usp.tabs, i + 1, copy)
+      saveDisplayConfig()
+      placeExtraTabs()
+      showTab(i + 1)
+      return
+    end
+  end
+end
+
+local function removeTab()
+  for i = 2, #usp.tabs do
+    if usp.tabs[i] == usp.tab then
+      table.remove(usp.tabs, i)
+      saveDisplayConfig()
+      placeExtraTabs()
+      showTab(i - 1)
+      return
+    end
+  end
+end
+
 -- *** per-object enrichment callback ***
 
 --- Group id and name of a ship with repeat orders, nil without. One kind of order in the loop is named.
@@ -492,7 +599,8 @@ end
 --- For ships, stores purpose/size/order/sector in usp.shipData so buildGroups
 --- can run in displayTabData without extra GetComponentData calls.
 function usp.enrichShipData(infoTableData, entry, propertyMode)
-  if usp.groupingMode == "none" then return end
+  local tab = activeTab()
+  if tab == nil or tab.groupingMode == "none" then return end
   if not Helper.isComponentClass(entry.classid, "ship") then return end
 
   local purpose = entry.purpose
@@ -535,9 +643,11 @@ end
 --- section.  When MODE is active: renders the grouping dropdown followed by
 --- ship sections (one section per group, or a flat list when mode = "none").
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
-  if usp.menuMap.propertyMode ~= MODE then
+  local tab = activeTab()
+  if tab == nil then
     return { numdisplayed = numDisplayed }
   end
+  usp.tab = tab
 
   local maxIcons  = infoTableData.maxIcons
   local totalCols = 5 + maxIcons
@@ -545,8 +655,27 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local rowHeight = cfg.mapRowHeight  or 30
   local fontSize  = cfg.mapFontSize   or Helper.standardFontSize
   local noneText  = "-- " .. ReadText(1001, 34) .. " --"
-  local _, groupItemsCount = string.gsub(usp.groupingMode, "_", "")
-  local hierarchyLevels = usp.hierarchical and (groupItemsCount + 1) or 0
+  local _, groupItemsCount = string.gsub(usp.tab.groupingMode, "_", "")
+  local hierarchyLevels = usp.tab.hierarchical and (groupItemsCount + 1) or 0
+
+  -- *** Tab row: name, add, remove ***
+  local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
+  tabRow[1]:setColSpan(2):createText(ReadText(PAGE_ID, 104), { fontsize = fontSize })
+  tabRow[3]:setColSpan(totalCols - 4):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104) }):setText(tabName(tab), { fontsize = fontSize })
+  tabRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
+  tabRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged)
+    usp.menuMap.noupdate = false
+    if textchanged then
+      tab.name = text
+      saveDisplayConfig()
+      placeExtraTabs()
+    end
+    usp.menuMap.refreshInfoFrame()
+  end
+  tabRow[totalCols - 1]:createButton({ height = rowHeight, active = #usp.tabs < MAX_TABS, mouseOverText = ReadText(PAGE_ID, 105) }):setText("+", { halign = "center" })
+  tabRow[totalCols - 1].handlers.onClick = addTab
+  tabRow[totalCols]:createButton({ height = rowHeight, active = tab.id > 1, mouseOverText = ReadText(PAGE_ID, 106) }):setText("X", { halign = "center" })
+  tabRow[totalCols].handlers.onClick = removeTab
 
   -- *** Row 1: "Group by:" label + grouping dropdown ***
   local dropdownRow = ftable:addRow("usp_grouping_dropdown", { fixed = true })
@@ -563,7 +692,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   dropdownRow[3]:setColSpan(totalCols - 2):createDropDown(
     getGroupingOptions(),
     {
-      startOption = usp.groupingMode,
+      startOption = usp.tab.groupingMode,
       active      = true,
       height      = rowHeight,
     }
@@ -572,64 +701,64 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   dropdownRow[3].handlers.onDropDownConfirmed = function(_, id)
     usp.menuMap.noupdate = false
     -- If collapsible and every current group is collapsed, preserve that state after mode change.
-    if usp.collapsible then
+    if usp.tab.collapsible then
       local currentGroups = buildGroups(infoTableData.unassignedShips)
       if currentGroups and #currentGroups > 0 then
         local allCollapsed = true
         for _, group in ipairs(currentGroups) do
-          if usp.groupExpandState[group.key] ~= false then
+          if usp.tab.groupExpandState[group.key] ~= false then
             allCollapsed = false
             break
           end
         end
-        usp.collapseAllOnNextRender = allCollapsed
+        usp.tab.collapseAllOnNextRender = allCollapsed
       end
     end
-    usp.groupingMode     = id
-    usp.groupExpandState = {}
+    usp.tab.groupingMode     = id
+    usp.tab.groupExpandState = {}
     saveDisplayConfig()
     usp.menuMap.refreshInfoFrame()
   end
   dropdownRow[3].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
 
   -- *** Row 2: "Hierarchical" label + checkbox (only when grouping is active) ***
-  if usp.groupingMode ~= "none" then
+  if usp.tab.groupingMode ~= "none" then
     local hierarchicalRow = ftable:addRow("usp_hierarchical_row", { fixed = true })
     hierarchicalRow[1]:setColSpan(2):createText(
       ReadText(PAGE_ID, 102),
       { fontsize = fontSize }
     )
-    hierarchicalRow[3]:createCheckBox(usp.hierarchical, { height = rowHeight, width = rowHeight })
+    hierarchicalRow[3]:createCheckBox(usp.tab.hierarchical, { height = rowHeight, width = rowHeight })
     hierarchicalRow[3].handlers.onClick = function(_, checked)
-      usp.hierarchical     = checked
-      usp.groupExpandState = {}
+      usp.tab.hierarchical     = checked
+      usp.tab.groupExpandState = {}
       saveDisplayConfig()
       usp.menuMap.refreshInfoFrame()
     end
   end
 
   -- *** Row 3: "Collapsible" label + checkbox (only when grouping is active) ***
-  if usp.groupingMode ~= "none" then
+  if usp.tab.groupingMode ~= "none" then
     local collapsibleRow = ftable:addRow("usp_collapse_row", { fixed = true })
     collapsibleRow[1]:setColSpan(2):createText(
       ReadText(PAGE_ID, 101),
       { fontsize = fontSize }
     )
-    collapsibleRow[3]:createCheckBox(usp.collapsible, { height = rowHeight, width = rowHeight })
+    collapsibleRow[3]:createCheckBox(usp.tab.collapsible, { height = rowHeight, width = rowHeight })
     collapsibleRow[3].handlers.onClick = function(_, checked)
-      usp.collapsible      = checked
-      usp.groupExpandState = {}
+      usp.tab.collapsible      = checked
+      usp.tab.groupExpandState = {}
       saveDisplayConfig()
       usp.menuMap.refreshInfoFrame()
     end
   end
 
   -- ── "Grouped" section header (only when grouping is active) ────────────────
-  if usp.groupingMode ~= "none" then
-    if usp.collapsible then
+  if usp.tab.groupingMode ~= "none" then
+    if usp.tab.collapsible then
       -- Determine whether all groups are currently expanded (none collapsed).
       local allExpanded = true
-      for _, v in pairs(usp.groupExpandState) do
+      for _, v in pairs(usp.tab.groupExpandState) do
         if v == false then allExpanded = false; break end
       end
       local grow = ftable:addRow("usp_grouped_header", Helper.headerRowProperties)
@@ -641,12 +770,12 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           local groups = buildGroups(infoTableData.unassignedShips)
           if groups then
             for _, group in ipairs(groups) do
-              usp.groupExpandState[group.key] = false
+              usp.tab.groupExpandState[group.key] = false
             end
           end
         else
           -- Expand all: clear every collapsed entry.
-          usp.groupExpandState = {}
+          usp.tab.groupExpandState = {}
         end
         usp.menuMap.refreshInfoFrame()
       end
@@ -658,7 +787,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   -- ── Ship sections ──────────────────────────────────────────────────────────
-  if usp.groupingMode == "none" then
+  if usp.tab.groupingMode == "none" then
     -- Flat list — identical to the vanilla unassigned ships tab.
     numDisplayed = usp.menuMap.createPropertySection(
       instance, "usp_ships_flat", ftable,
@@ -670,13 +799,13 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   else
     local groups  = buildGroups(infoTableData.unassignedShips)
     local numDims = 0
-    for _ in string.gmatch(usp.groupingMode, "[^_]+") do numDims = numDims + 1 end
+    for _ in string.gmatch(usp.tab.groupingMode, "[^_]+") do numDims = numDims + 1 end
 
     -- If the previous mode had all groups collapsed, collapse the new groups too.
-    if usp.collapseAllOnNextRender and groups then
-      usp.collapseAllOnNextRender = false
+    if usp.tab.collapseAllOnNextRender and groups then
+      usp.tab.collapseAllOnNextRender = false
       for _, group in ipairs(groups) do
-        usp.groupExpandState[group.key] = false
+        usp.tab.groupExpandState[group.key] = false
       end
     end
 
@@ -684,14 +813,14 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     -- container: the table or rowGroup to add the row into.
     local function renderGroupHeader(container, partialKey, label, isExpanded)
       local headerRow
-      if usp.collapsible then
+      if usp.tab.collapsible then
         headerRow = container:addRow("usp_hdr_" .. partialKey, Helper.headerRowProperties)
         headerRow[1]:createButton({ width = rowHeight }):setText(isExpanded and "-" or "+", { halign = "center" })
         headerRow[1].handlers.onClick = function()
           if isExpanded then
-            usp.groupExpandState[partialKey] = false
+            usp.tab.groupExpandState[partialKey] = false
           else
-            usp.groupExpandState[partialKey] = nil
+            usp.tab.groupExpandState[partialKey] = nil
           end
           usp.menuMap.refreshInfoFrame()
         end
@@ -729,7 +858,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
 
     if groups and #groups > 0 then
-      if usp.hierarchical and numDims > 1 then
+      if usp.tab.hierarchical and numDims > 1 then
         -- ── Hierarchical rendering: nested headers, one level per dimension ──
         -- Each level-N header is indented with (N-1) * 4 spaces, matching vanilla fleet depth.
         -- Collapsing a level-N header hides all deeper headers and ships below it.
@@ -829,6 +958,7 @@ local function Init()
     usp.displayTabData)
 
   usp.setupTab()
+  guardTabColumn()
 
   RegisterEvent("UnassignedPlus.ConfigChanged", usp.setupTab)
 end
