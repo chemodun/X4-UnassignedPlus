@@ -63,6 +63,7 @@ local VANILLA_ICON = "mapst_ol_unassigned"
 local MAX_TABS = 9
 local KEY_SEPARATOR = "\n"  -- in no ship or sector name
 local MAX_LEVELS = 3
+local QUESTION_TIME = 15  -- seconds the question before a removal stays
 local ALL = "all"
 local NO_PREFIX = "\1none"
 
@@ -560,6 +561,15 @@ local function getGroupingOptions(dims, level)
   return options
 end
 
+local function hasBehaviour(tab, ships)
+  if tab.filterOrder == ALL then return true end
+  for _, ship in ipairs(ships) do
+    local data = getShipData(ship)
+    if data and passesFilter(tab, data) then return true end
+  end
+  return false
+end
+
 --- "none" at a level ends the grouping there; a later level with the same choice is dropped.
 local function changeGrouping(mode, level, id)
   local dims = {}
@@ -685,6 +695,20 @@ local function countHeaders(tab, groups)
     end
   end
   return counts
+end
+
+--- Expands the group of a ship with all levels above it.
+local function revealShip(tab, groups, component64)
+  for _, group in ipairs(groups or {}) do
+    for _, ship in ipairs(group.ships) do
+      if ConvertStringTo64Bit(tostring(ship)) == component64 then
+        for level = 1, #group.keyParts do
+          tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] = nil
+        end
+        return
+      end
+    end
+  end
 end
 
 -- *** tab registration ***
@@ -860,16 +884,34 @@ function usp.collectShip(_, entry)
   }
 end
 
+local function isVanillaTabShown()
+  for _, cat in ipairs(usp.menuMapConfig.propertyCategories or {}) do
+    if cat.category == "unassignedships" then return true end
+  end
+  return false
+end
+
+--- The map can come back to the original tab although it is hidden by now.
+function usp.leaveHiddenTab()
+  if usp.menuMap.propertyMode == "unassignedships" and not isVanillaTabShown() then usp.menuMap.propertyMode = MODE end
+end
+
 --- A click on an unassigned ship on the map opens the vanilla tab: stay in ours when it shows the ship.
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
   local data = { purpose = PURPOSE_ICONS[purpose] and purpose or "neutral", size = getShipSize(classid), orderId = getOrderId(component64) }
   local tab = activeTab()
-  if tab and passesFilter(tab, data) then return { newmode = tab.mode } end
-  for _, cat in ipairs(usp.menuMapConfig.propertyCategories) do
-    if cat.category == newMode then return nil end
+  if tab and passesFilter(tab, data) then
+    -- Without a change of the tab the map does not draw the panel again.
+    if tab.collapsible and next(tab.groupExpandState) ~= nil then
+      usp.shipToReveal = component64
+      usp.menuMap.refreshInfoFrame()
+    end
+    return { newmode = tab.mode }
   end
+  if isVanillaTabShown() then return nil end
+  usp.shipToReveal = component64
   for _, other in ipairs(usp.tabs) do
     if passesFilter(other, data) then return { newmode = other.mode } end
   end
@@ -882,12 +924,20 @@ end
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
-  if usp.removingTab ~= tab then usp.removingTab = nil end
+  if usp.removingTab and (usp.removingTab ~= tab or GetCurRealTime() > usp.removingUntil) then usp.removingTab = nil end
   if tab == nil then
     return { numdisplayed = numDisplayed }
   end
   usp.tab = tab
 
+  if tab.checkOrder then
+    tab.checkOrder = false
+    if not hasBehaviour(tab, infoTableData.unassignedShips) then
+      tab.filterOrder = ALL
+      saveDisplayConfig()
+      placeExtraTabs()
+    end
+  end
   local ships  = filterShips(tab, infoTableData.unassignedShips)
   local dims   = splitMode(tab.groupingMode)
   local shownDims = dims
@@ -910,6 +960,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local isNested  = tab.hierarchical and #shownDims > 1
   local hierarchyLevels = isNested and #shownDims or 0
   local counts    = countHeaders(tab, groups)
+  if usp.shipToReveal then
+    revealShip(tab, groups, usp.shipToReveal)
+    usp.shipToReveal = nil
+  end
 
   local function applyChange()
     usp.menuMap.noupdate = false
@@ -964,10 +1018,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         if tab.groupExpandState[key] == false then allExpanded = false; break end
       end
       addIconButton(tabRow, totalCols - 2, allExpanded and "table_arrow_inv_up" or "table_arrow_inv_down", ReadText(PAGE_ID, allExpanded and 113 or 114), function()
-        tab.groupExpandState = {}
-        if allExpanded then
-          for key in pairs(counts) do tab.groupExpandState[key] = false end
-        end
+        -- Only the groups shown: those hidden by a filter or a search keep their state.
+        local state = nil
+        if allExpanded then state = false end
+        for key in pairs(counts) do tab.groupExpandState[key] = state end
         usp.menuMap.refreshInfoFrame()
       end)
     end
@@ -975,6 +1029,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
     addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
       usp.removingTab = tab
+      usp.removingUntil = GetCurRealTime() + QUESTION_TIME
       usp.menuMap.refreshInfoFrame()
     end)
   end
@@ -1002,7 +1057,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local function addFilter(col, colSpan, dim, options, key, mouseOverText)
       local closedText = dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. ReadText(1001, 2963)  -- "All"
-      addDropDown(filterRow, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id) tab[key] = id end)
+      addDropDown(filterRow, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id)
+        tab[key] = id
+        tab.checkOrder = dim ~= "order"
+      end)
     end
     addFilter(1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType")
     addFilter(3, 2, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize")
@@ -1205,6 +1263,9 @@ local function Init()
   loadDisplayConfig()
 
   menuMap.registerCallback(
+    "createPropertyOwned_on_start",
+    usp.leaveHiddenTab)
+  menuMap.registerCallback(
     "createPropertyOwned_on_every_playerobject",
     usp.collectShip)
   menuMap.registerCallback(
@@ -1219,7 +1280,9 @@ local function Init()
 
   RegisterEvent("UnassignedPlus.ConfigChanged", function()
     readOptions()
+    local wasSaving = usp.saveConfig
     usp.setupTab()
+    if usp.saveConfig and not wasSaving then saveDisplayConfig() end
   end)
 end
 

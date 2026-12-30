@@ -124,7 +124,7 @@ local function parse(chars, ignoreCase)
           to = chars[pos] or error("\\ at the end", 0)
           pos = pos + 1
         end
-        if #from == #to and from > to then error("range " .. from .. "-" .. to, 0) end
+        if from > to then error("range " .. from .. "-" .. to, 0) end
         tests[#tests + 1] = function(x)
           if #x ~= #from and #x ~= #to then return false end
           if x >= from and x <= to then return true end
@@ -238,12 +238,11 @@ function UnassignedPlusRegex(expression)
     local state = { chars = toChars(text), captures = {}, steps = 0 }
     for i = 1, #state.chars + 1 do
       local fine, last = pcall(root, state, i, function(j) return j end)
-      if not fine then return nil, true end
+      if not fine or state.steps > MAX_STEPS then return nil, true end
       if last then
         local group = state.captures[1] or (groups == 0) and { i, last - 1 }
         return group and table.concat(state.chars, "", group[1], group[2]) or nil
       end
-      if state.steps > MAX_STEPS then return nil, true end
     end
   end
 end
