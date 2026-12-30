@@ -68,17 +68,32 @@ local ALL = "all"
 local NO_PREFIX = "\1none"
 
 -- Canonical sort order for each dimension.
-local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral" }
+local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral", "spacesuit" }
 local SIZE_ORDER    = { "xs", "s", "m", "l", "xl" }
 
 local PURPOSE_ICONS = {
-  fight = "mapst_fs_fight", auxiliary = "mapst_usp_auxiliary", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
-  salvage = "mapst_usp_salvage", build = "mapst_fs_build", neutral = "mapst_fs_other",
+  fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
+  salvage = "mapst_usp_m_tug", build = "mapst_fs_build", neutral = "mapst_fs_other", spacesuit = "pi_spacesuit",
 }
--- Ship classes, own icons after the symbols of the map, with the class names of the game (page 20221).
-local CLASS_ICONS = {
-  { "mapst_usp_scout", 2001 }, { "mapst_usp_corvette", 3021 }, { "mapst_usp_frigate", 3011 }, { "mapst_usp_destroyer", 4001 },
-  { "mapst_usp_carrier", 5001 }, { "mapst_usp_freighter", 4011 }, { "mapst_usp_miner", 3041 }, { "mapst_usp_builder", 5021 },
+-- Own icons after the ship symbols of the map: per size the icon, its text on page 20221 (ship types) and its purpose.
+local SHIP_ICONS = {
+  { "xs", { { "fight", 1011 }, { "build", nil, "build" }, { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" } } },
+  { "s", {
+    { "fight", 2011 }, { "heavyfighter", 2021 }, { "scout", 2001 }, { "trade", 2041 }, { "mine", 3041 }, { "neutral", nil, "neutral" }, { "racer" },
+    { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" }, { "drone_mine", 1021, "mine" },
+  } },
+  { "m", {
+    { "fight", 5041 }, { "corvette", 3021 }, { "frigate", 3011 }, { "trade", 3031 }, { "mine", 3041 }, { "scavenger", 3061 }, { "envoy", 5101 },
+    { "neutral", nil, "neutral" }, { "drone_trade", 1021, "trade" },
+  } },
+  { "l", {
+    { "fight", nil, "fight" }, { "destroyer", 4001 }, { "carrier", 5001 }, { "trade", 4011 }, { "mine", 3041 }, { "compactor", 5061 },
+    { "scavenger", 3061 }, { "explorer", 5071 }, { "expeditionary", 5091 }, { "neutral", nil, "neutral" },
+  } },
+  { "xl", {
+    { "fight", nil, "fight" }, { "battleship", 5031 }, { "destroyer", 4001 }, { "carrier", 5001 }, { "build", 5021 }, { "trade", 4011 },
+    { "mine", 3041 }, { "miningrig", 5081 },
+  } },
 }
 -- Without a label; none of them is the icon of another tab of the game.
 local MORE_ICONS = {
@@ -86,7 +101,7 @@ local MORE_ICONS = {
   "mapst_standing_orders", "mapst_filtersystem", "mapst_ao_default_global", "mapst_ao_default_object",
 }
 local SIZE_ICONS = {
-  xs = "mapst_usp_xs", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
+  xs = "mapst_usp_xs_neutral", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
 }
 -- Order sort: alphabetical by order definition id (built dynamically at runtime).
 -- We sort order groups alphabetically by name since we can't predict all order IDs.
@@ -227,11 +242,17 @@ end
 --- the vanilla pattern from menu_map.lua lines 9861-9875.
 local function getShipSize(classid)
   if not classid then return "s" end
+  if Helper.isComponentClass(classid, "spacesuit") then return "xs" end
   if Helper.isComponentClass(classid, "ship_xl") then return "xl"
   elseif Helper.isComponentClass(classid, "ship_l") then return "l"
   elseif Helper.isComponentClass(classid, "ship_m") then return "m"
   elseif Helper.isComponentClass(classid, "ship_xs") then return "xs"
   else return "s" end  -- ship_s (and any unknown)
+end
+
+local function getShipPurpose(classid, purpose)
+  if classid and Helper.isComponentClass(classid, "spacesuit") then return "spacesuit" end
+  return PURPOSE_ICONS[purpose] and purpose or "neutral"
 end
 
 --- Return the 1-based index of val in arr, or 99 when not found.
@@ -258,6 +279,7 @@ local function purposeLabels()
       salvage   = ReadText(20213, 1800),
       build     = ReadText(20213, 400),
       neutral   = ReadText(PAGE_ID, 125),   -- "Other" (no vanilla equivalent)
+      spacesuit = ReadText(20101, 101201),  -- "Space Suit"
     }
   end
   return cachedPurposeLabels
@@ -432,8 +454,18 @@ local function getIconOptions(tab)
   add(VANILLA_ICON, VANILLA_ICON, ReadText(1001, 8327))  -- "Unassigned Ships"
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
-  for _, class in ipairs(CLASS_ICONS) do add(class[1], class[1], ReadText(20221, class[2])) end
   for _, icon in ipairs(MORE_ICONS) do add(icon, icon, "") end
+  add("mapst_usp_squadleader", "mapst_usp_squadleader", "")
+  for _, group in ipairs(SHIP_ICONS) do
+    local size = group[1]
+    for _, ship in ipairs(group[2]) do
+      local icon, parts = "mapst_usp_" .. size .. "_" .. ship[1], {}
+      if ship[2] then table.insert(parts, ReadText(20221, ship[2])) end
+      if ship[3] then table.insert(parts, purposeLabels()[ship[3]]) end
+      table.insert(parts, string.upper(size))
+      add(icon, icon, table.concat(parts, ", "))
+    end
+  end
   return options
 end
 
@@ -445,7 +477,7 @@ local function getShipData(ship)
   if not entry.data then
     -- Order and prefix cost the most: read only when the tab asks for them.
     entry.data = setmetatable({
-      purpose    = PURPOSE_ICONS[entry.purpose] and entry.purpose or "neutral",
+      purpose    = getShipPurpose(entry.classid, entry.purpose),
       size       = getShipSize(entry.classid),
       sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
     }, { __index = function(data, key)
@@ -890,7 +922,7 @@ end
 
 --- Fired for every player object before the display, with what the map has already read of it.
 function usp.collectShip(_, entry)
-  if activeTab() == nil or not Helper.isComponentClass(entry.classid, "ship") then return end
+  if activeTab() == nil or not (Helper.isComponentClass(entry.classid, "ship") or Helper.isComponentClass(entry.classid, "spacesuit")) then return end
   usp.entries[tostring(entry.id)] = {
     id = entry.id, name = entry.name, classid = entry.classid, purpose = entry.purpose, sector = entry.sector,
   }
@@ -903,6 +935,13 @@ local function isVanillaTabShown()
   return false
 end
 
+local function redrawLater(seconds)
+  Helper.addDelayedOneTimeCallbackOnUpdate(function()
+    local menu = usp.menuMap
+    if menu.shown and menu.infoTableMode == "propertyowned" and not menu.noupdate and activeTab() then menu.refreshInfoFrame() end
+  end, false, getElapsedTime() + seconds)
+end
+
 --- The map can come back to the original tab although it is hidden by now.
 function usp.leaveHiddenTab()
   if usp.menuMap.propertyMode == "unassignedships" and not isVanillaTabShown() then usp.menuMap.propertyMode = MODE end
@@ -912,20 +951,22 @@ end
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
-  local data = { purpose = PURPOSE_ICONS[purpose] and purpose or "neutral", size = getShipSize(classid), orderId = getOrderId(component64) }
+  local data = { purpose = getShipPurpose(classid, purpose), size = getShipSize(classid), orderId = getOrderId(component64) }
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
-    -- Without a change of the tab the map does not draw the panel again.
-    if tab.collapsible and next(tab.groupExpandState) ~= nil then
+    -- Without a change of the tab the map does not draw the panel again. It selects the ship after this call.
+    if usp.anyCollapsed then
       usp.shipToReveal = component64
-      usp.menuMap.refreshInfoFrame()
+      redrawLater(0)
     end
     return { newmode = tab.mode }
   end
   if isVanillaTabShown() then return nil end
-  usp.shipToReveal = component64
   for _, other in ipairs(usp.tabs) do
-    if passesFilter(other, data) then return { newmode = other.mode } end
+    if passesFilter(other, data) then
+      usp.shipToReveal = component64
+      return { newmode = other.mode }
+    end
   end
   return { newmode = tab and tab.mode or MODE }
 end
@@ -936,11 +977,12 @@ end
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
-  if usp.removingTab and (usp.removingTab ~= tab or GetCurRealTime() > usp.removingUntil) then usp.removingTab = nil end
+  if usp.removingTab and (usp.removingTab ~= tab or getElapsedTime() > usp.removingUntil) then usp.removingTab = nil end
   if tab == nil then
     return { numdisplayed = numDisplayed }
   end
   usp.tab = tab
+  usp.anyCollapsed = false
 
   if tab.checkOrder then
     tab.checkOrder = false
@@ -1029,6 +1071,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       for key in pairs(counts) do
         if tab.groupExpandState[key] == false then allExpanded = false; break end
       end
+      usp.anyCollapsed = not allExpanded
       addIconButton(tabRow, totalCols - 2, allExpanded and "table_arrow_inv_up" or "table_arrow_inv_down", ReadText(PAGE_ID, allExpanded and 113 or 114), function()
         -- Only the groups shown: those hidden by a filter or a search keep their state.
         local state = nil
@@ -1041,7 +1084,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
     addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
       usp.removingTab = tab
-      usp.removingUntil = GetCurRealTime() + QUESTION_TIME
+      usp.removingUntil = getElapsedTime() + QUESTION_TIME
+      redrawLater(QUESTION_TIME + 0.1)
       usp.menuMap.refreshInfoFrame()
     end)
   end

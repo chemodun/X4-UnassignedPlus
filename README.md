@@ -11,7 +11,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other, Space Suit); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -57,18 +57,18 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 - The arrow at the left shows or hides the settings of the tab.
 - The arrow at the right collapses or expands all groups, when they are collapsible.
 - **+** copies this tab and opens the copy, up to nine tabs.
-- **X** removes this tab after a question. The first tab stays.
+- **X** removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
 
 With the settings shown, the next row belongs to the tab itself:
 
-- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has icons for ship classes such as scout, frigate or carrier and some neutral ones.
+- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter
 
 The filter has three lists: **Type**, **Size** and **Behaviour**. A ship is shown when it matches all three; ships docked at it appear below it as in the original tab, whatever their own type or size.
 
-**Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now. The list offers what your unassigned ships of the chosen type and size have.
+**Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now. The list offers what your unassigned ships of the chosen type and size have; when a new type or size has no ship with the chosen behaviour, it returns to All.
 
 ### Grouping
 
@@ -79,7 +79,7 @@ Below the filter are the lists **Group by** and two times **Then by**. Every gro
 Available options:
 
 - **None** - no grouping; ships listed flat, same as vanilla.
-- **Type** - group by ship role: Fight, Trade, Mine, Salvage, Build, Auxiliary, Other.
+- **Type** - group by ship role: Fight, Trade, Mine, Salvage, Build, Auxiliary, Other, and Space Suit for your people in space.
 - **Size** - group by hull class: XL, L, M, S, XS.
 - **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Sector** - group by the ship's current sector.

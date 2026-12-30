@@ -1,16 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <diff>
   <add sel="/icons">
-    <icon name="mapst_usp_auxiliary" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_auxiliary.tga" height="128" width="128"/>
-    <icon name="mapst_usp_builder" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_builder.tga" height="128" width="128"/>
-    <icon name="mapst_usp_carrier" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_carrier.tga" height="128" width="128"/>
-    <icon name="mapst_usp_corvette" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_corvette.tga" height="128" width="128"/>
-    <icon name="mapst_usp_destroyer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_destroyer.tga" height="128" width="128"/>
-    <icon name="mapst_usp_freighter" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_freighter.tga" height="128" width="128"/>
-    <icon name="mapst_usp_frigate" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_frigate.tga" height="128" width="128"/>
-    <icon name="mapst_usp_miner" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_miner.tga" height="128" width="128"/>
-    <icon name="mapst_usp_salvage" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_salvage.tga" height="128" width="128"/>
-    <icon name="mapst_usp_scout" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_scout.tga" height="128" width="128"/>
-    <icon name="mapst_usp_xs" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_carrier" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_carrier.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_compactor" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_compactor.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_destroyer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_destroyer.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_expeditionary" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_expeditionary.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_explorer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_explorer.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_mine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_mine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_neutral" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_neutral.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_scavenger" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_scavenger.tga" height="128" width="128"/>
+    <icon name="mapst_usp_l_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_l_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_corvette" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_corvette.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_drone_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_drone_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_envoy" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_envoy.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_frigate" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_frigate.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_mine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_mine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_neutral" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_neutral.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_scavenger" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_scavenger.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_m_tug" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_m_tug.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_drone_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_drone_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_drone_mine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_drone_mine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_drone_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_drone_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_heavyfighter" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_heavyfighter.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_mine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_mine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_neutral" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_neutral.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_racer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_racer.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_scout" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_scout.tga" height="128" width="128"/>
+    <icon name="mapst_usp_s_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_squadleader" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_squadleader.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_battleship" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_battleship.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_build" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_build.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_carrier" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_carrier.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_destroyer" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_destroyer.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_mine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_mine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_miningrig" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_miningrig.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_neutral" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_neutral.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xl_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs_build" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs_build.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs_drone_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs_drone_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs_drone_trade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs_drone_trade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs_fight" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs_fight.tga" height="128" width="128"/>
+    <icon name="mapst_usp_xs_neutral" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xs_neutral.tga" height="128" width="128"/>
   </add>
 </diff>
