@@ -10,7 +10,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Size**, **Behaviour**, **Sector**, **Name prefix**. Every group shows the number of its ships.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
-- **Collapsible groups**: Enable the **Collapsible groups** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
+- **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
 - **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
@@ -87,7 +87,7 @@ Available options:
 
 ![Grouping applied](docs/images/grouping.png)
 
-### Collapsible groups
+### Collapsible
 
 Visible when any grouping is active. When checked, each group header gains a **+/-** toggle button, and the arrow at the right of the first row collapses or expands all groups at once. Groups start expanded; collapsed state is remembered until the grouping changes.
 

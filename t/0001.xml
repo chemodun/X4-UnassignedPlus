@@ -11,7 +11,7 @@
             <!-- dropdown option labels are composed in Lua from vanilla texts:
                  Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
-            <t id="101">Collapsible groups</t>
+            <t id="101">Collapsible</t>
             <!-- hierarchical checkbox label (102) -->
             <t id="102">Nested groups</t>
             <!-- tab row: name field, add button, remove button (104-106) -->

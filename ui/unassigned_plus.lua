@@ -882,6 +882,7 @@ end
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
+  if usp.removingTab ~= tab then usp.removingTab = nil end
   if tab == nil then
     return { numdisplayed = numDisplayed }
   end
@@ -909,7 +910,6 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local isNested  = tab.hierarchical and #shownDims > 1
   local hierarchyLevels = isNested and #shownDims or 0
   local counts    = countHeaders(tab, groups)
-  if usp.removingTab ~= tab then usp.removingTab = nil end
 
   local function applyChange()
     usp.menuMap.noupdate = false
@@ -1041,7 +1041,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         groupsRow[col + 1]:setColSpan((col == 1) and 1 or (totalCols - col)):createText(ReadText(PAGE_ID, textId), { fontsize = fontSize })
       end
       addCheckBox(1, 0, 101, "collapsible")
-      if #dims > 1 then addCheckBox(3, groupsRow[3]:getColSpanWidth() - rowHeight, 102, "hierarchical") end
+      if #dims > 1 then addCheckBox(3, groupsRow[3]:getColSpanWidth() / Helper.uiScale - rowHeight, 102, "hierarchical") end
     end
   end
 
