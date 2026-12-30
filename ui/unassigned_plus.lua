@@ -846,11 +846,13 @@ function usp.selectTab(component64, newMode)
   local data = { purpose = PURPOSE_ICONS[purpose] and purpose or "neutral", size = getShipSize(classid), orderId = getOrderId(component64) }
   local tab = activeTab()
   if tab and passesFilter(tab, data) then return { newmode = tab.mode } end
-  if usp.hiddenVanillaTab == nil then return nil end
+  for _, cat in ipairs(usp.menuMapConfig.propertyCategories) do
+    if cat.category == newMode then return nil end
+  end
   for _, other in ipairs(usp.tabs) do
     if passesFilter(other, data) then return { newmode = other.mode } end
   end
-  return { newmode = MODE }
+  return { newmode = tab and tab.mode or MODE }
 end
 
 -- *** display callback ***
@@ -939,6 +941,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           end
         end
         tab.groupingMode     = changeGrouping(tab.groupingMode, level, id)
+        if tab.groupingMode == "none" then tab.collapseAllOnNextRender = false end
         tab.groupExpandState = {}
       end)
     end
