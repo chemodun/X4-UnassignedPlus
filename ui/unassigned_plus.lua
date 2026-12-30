@@ -430,7 +430,7 @@ local function getShipSet()
   if not usp.shipSet then
     usp.shipSet = UnassignedPlusShipSets.vanilla
     local enabled = {}
-    for _, extension in ipairs(GetExtensionList()) do enabled[extension.id] = extension.enabled end
+    for _, extension in ipairs(GetExtensionList()) do enabled[extension.id] = extension.enabled and not extension.error end
     for _, set in pairs(UnassignedPlusShipSets) do
       if set.extensionId and enabled[set.extensionId] then usp.shipSet = set end
     end
@@ -930,12 +930,17 @@ local function isVanillaTabShown()
   return false
 end
 
---- Waits while a list of the panel is open.
-local function redrawLater(seconds)
+--- Waits up to a minute while a list of the panel is open: 8.00 does not tell when a list is closed without a choice.
+local function redrawLater(seconds, attempts)
+  attempts = attempts or 60
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
     local menu = usp.menuMap
     if not (menu.shown and menu.infoTableMode == "propertyowned" and activeTab()) then return end
-    if menu.noupdate then redrawLater(1) else menu.refreshInfoFrame() end
+    if not menu.noupdate then
+      menu.refreshInfoFrame()
+    elseif attempts > 1 then
+      redrawLater(1, attempts - 1)
+    end
   end, false, getElapsedTime() + seconds)
 end
 
