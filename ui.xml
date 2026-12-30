@@ -5,6 +5,7 @@
         <dependency name="sn_mod_support_apis" />
         <dependency name="ego_detailmonitor" />
         <dependency name="kuertee_ui_extensions" />
+        <file name="ui/usp_regex.lua" />
         <file name="ui/unassigned_plus.lua" />
     </environment>
 </addon>

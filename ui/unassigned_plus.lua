@@ -1,8 +1,8 @@
 -- Unassigned Plus
 -- Adds an "Unassigned Plus" tab to the Property Owned map-menu panel,
 -- placed immediately after the vanilla "Unassigned Ships" tab.
--- A dropdown at the top of the tab lets the player auto-group their unassigned
--- ships into groups by Purpose, Size, Order, or combinations.
+-- Every tab has its own filter (type, size, order) and grouping; the player adds,
+-- names and removes further tabs in the tab itself.
 --
 -- The tab uses the same ship rows as the vanilla unassigned-ships view: it calls
 -- menu.createPropertySection for each group, so hull bars, action buttons, and
@@ -58,10 +58,22 @@ local PAGE_ID  = 1972092421
 local MODE     = "UnassignedPlus"
 local TAB_ICON = "mapst_ol_unassigned"
 local MAX_TABS = 9
+local MAX_LEVELS = 3
+local ALL = "all"
+local NO_PREFIX = "\1none"
+local BAD_PREFIX_RULE = "\1bad"
 
 -- Canonical sort order for each dimension.
 local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral" }
 local SIZE_ORDER    = { "xs", "s", "m", "l", "xl" }
+
+local PURPOSE_ICONS = {
+  fight = "mapst_fs_fight", auxiliary = "ship_xl_auxiliary_01", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
+  salvage = "order_salvageroutine", build = "mapst_fs_build", neutral = "mapst_fs_other",
+}
+local SIZE_ICONS = {
+  xs = "ship_xs_neutral_01", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
+}
 -- Order sort: alphabetical by order definition id (built dynamically at runtime).
 -- We sort order groups alphabetically by name since we can't predict all order IDs.
 
@@ -83,9 +95,11 @@ local usp = {
   -- is persisted to the player blackboard so it survives map close / reload.
   saveConfig    = true,
 
-  -- Per-ship enrichment data, keyed by tostring(luaId).
-  -- Populated by enrichShipData (on_every_playerobject); consumed by buildGroups.
-  shipData      = {},
+  -- Map entries of the player's ships, keyed by tostring(id); collected and used within one draw.
+  entries       = {},
+
+  -- Settings of the options page, read by readOptions.
+  options       = {},
 
   -- Vanilla "unassignedships" tab entry saved while it is hidden.
   -- nil means the tab is currently visible in propertyCategories.
@@ -93,6 +107,20 @@ local usp = {
 }
 
 -- *** config persistence ***
+
+local function splitMode(mode)
+  local dims = {}
+  if mode ~= "none" then
+    for dim in string.gmatch(mode, "[^_]+") do table.insert(dims, dim) end
+  end
+  return dims
+end
+
+--- 8.00.02 allowed four levels.
+local function limitLevels(mode)
+  local dims = splitMode(mode)
+  return (#dims > 0) and table.concat(dims, "_", 1, math.min(#dims, MAX_LEVELS)) or "none"
+end
 
 --- groupExpandState: [key] = false means collapsed; only used when collapsible.
 --- collapseAllOnNextRender: set when the mode changes while all groups were collapsed.
@@ -102,17 +130,17 @@ local function newTab(id, source)
     id                      = id,
     mode                    = (id == 1) and MODE or (MODE .. "_" .. id),
     name                    = source.name or "",
-    groupingMode            = source.groupingMode or "none",
+    icon                    = source.icon or "",
+    filterType              = source.filterType or ALL,
+    filterSize              = source.filterSize or ALL,
+    filterOrder             = source.filterOrder or ALL,
+    folded                  = source.folded == true or source.folded == 1,
+    groupingMode            = limitLevels(source.groupingMode or "none"),
     hierarchical            = source.hierarchical == true or source.hierarchical == 1,
     collapsible             = source.collapsible == true or source.collapsible == 1,
     groupExpandState        = {},
     collapseAllOnNextRender = false,
   }
-end
-
-local function tabName(tab)
-  if tab.name ~= "" then return tab.name end
-  return ReadText(PAGE_ID, 1) .. ((tab.id > 1) and (" " .. tab.id) or "")
 end
 
 --- Our tab shown by the map right now, or nil.
@@ -127,6 +155,11 @@ local function packTab(tab)
   return {
     id           = tab.id,
     name         = tab.name,
+    icon         = tab.icon,
+    filterType   = tab.filterType,
+    filterSize   = tab.filterSize,
+    filterOrder  = tab.filterOrder,
+    folded       = tab.folded and 1 or 0,
     groupingMode = tab.groupingMode,
     hierarchical = tab.hierarchical and 1 or 0,
     collapsible  = tab.collapsible  and 1 or 0,
@@ -137,11 +170,9 @@ end
 local function saveDisplayConfig()
   if not usp.saveConfig then return end
   local savedCfg = GetNPCBlackboard(usp.playerId, "$unassignedPlusConfig") or {}
-  local first = packTab(usp.tabs[1])
-  savedCfg["name"]         = first.name
-  savedCfg["groupingMode"] = first.groupingMode
-  savedCfg["hierarchical"] = first.hierarchical
-  savedCfg["collapsible"]  = first.collapsible
+  for key, value in pairs(packTab(usp.tabs[1])) do
+    if key ~= "id" then savedCfg[key] = value end
+  end
   savedCfg["saveConfig"]   = 1
   local extraTabs = {}
   for i = 2, #usp.tabs do extraTabs[i - 1] = packTab(usp.tabs[i]) end
@@ -162,12 +193,16 @@ end
 
 -- *** debug helpers ***
 
-local debugLevel = "none"   -- "none" | "debug"
+local debugLevel = "none"   -- "none" | "debug" | "trace"
 
 local function debug(msg)
   if debugLevel ~= "none" and type(DebugError) == "function" then
     DebugError("UnassignedPlus: " .. msg)
   end
+end
+
+local function trace(msg)
+  if debugLevel == "trace" then debug(msg) end
 end
 
 -- *** helpers ***
@@ -225,6 +260,223 @@ local function sizeLabels()
   return cachedSizeLabels
 end
 
+-- *** orders ***
+
+--- Order id of a ship: its default order, or "repeat[:order]" for a ship with repeat orders.
+local function getOrderId(object64)
+  local hasLoop = ffi.new("bool[1]", 0)
+  C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
+  if hasLoop[0] then
+    local count = C.GetNumOrders(object64)
+    local buffer = ffi.new("Order[?]", count)
+    count = C.GetOrders(buffer, count, object64)
+    local orderDefId = nil
+    for i = 0, count - 1 do
+      if not buffer[i].istemporder then
+        local id = ffi.string(buffer[i].orderdef)
+        if orderDefId and orderDefId ~= id then return "repeat" end
+        orderDefId = id
+      end
+    end
+    return orderDefId and ("repeat:" .. orderDefId) or "repeat"
+  end
+  local buffer = ffi.new("Order")
+  if C.GetDefaultOrder(buffer, object64) then
+    local id = ffi.string(buffer.orderdef)
+    if id ~= "" then return id end
+  end
+  return "wait"
+end
+
+local function orderLabel(orderId)
+  if orderId == "wait" then return ReadText(PAGE_ID, 140) end  -- "Standby"
+  local repeatName = ReadText(1001, 11267)  -- "Repeat Orders"
+  if orderId == "repeat" then return repeatName end
+  local repeated = string.match(orderId, "^repeat:(.+)$")
+  local id, name = repeated or orderId, nil
+  local definition = ffi.new("OrderDefinition")
+  if C.GetOrderDefinition(definition, id) then name = ffi.string(definition.name) end
+  if not name or name == "" then name = id end
+  return repeated and (repeatName .. ReadText(1001, 120) .. " " .. name) or name
+end
+
+-- *** name prefix ***
+
+--- Builds usp.prefixOf(name): the prefix, NO_PREFIX or BAD_PREFIX_RULE.
+local function setPrefixRule(options)
+  local find
+  if options.prefixMode == "regex" then
+    local match, reason = UnassignedPlusRegex(options.prefixRegex)
+    if not match then debug("regular expression refused: " .. tostring(reason)) end
+    find = function(name)
+      if not match then return BAD_PREFIX_RULE end
+      local prefix, tooSlow = match(name)
+      if tooSlow then
+        debug("regular expression takes too long for: " .. name)
+        match = nil
+        return BAD_PREFIX_RULE
+      end
+      return prefix
+    end
+  else
+    find = function(name)
+      if options.prefixSeparator == "" then return nil end
+      local first = string.find(name, options.prefixSeparator, 1, true)
+      return first and string.sub(name, 1, first - 1)
+    end
+  end
+  local known = {}
+  usp.prefixOf = function(name)
+    local prefix = known[name]
+    if prefix == nil then
+      prefix = string.match(find(name) or "", "^%s*(.-)%s*$")
+      if prefix == "" then prefix = NO_PREFIX end
+      known[name] = prefix
+    end
+    return prefix
+  end
+end
+
+local function prefixLabel(prefix)
+  if prefix == NO_PREFIX then return ReadText(PAGE_ID, 141) end
+  if prefix == BAD_PREFIX_RULE then return ReadText(PAGE_ID, 142) end
+  return prefix
+end
+
+local function readOptions()
+  local saved = GetNPCBlackboard(usp.playerId, "$unassignedPlusConfig") or {}
+  debugLevel = saved["debugLevel"] or "none"
+  usp.options = {
+    showConstruction = saved["showConstruction"] == 1 or saved["showConstruction"] == true,
+    prefixMode       = saved["prefixMode"] or "separator",
+    prefixSeparator  = saved["prefixSeparator"] or " - ",
+    prefixRegex      = saved["prefixRegex"] or "",
+  }
+  setPrefixRule(usp.options)
+end
+
+-- *** tab name and icon ***
+
+--- Without a name of its own a tab is named after its filter.
+local function automaticName(tab)
+  local parts = {}
+  if tab.filterType  ~= ALL then table.insert(parts, purposeLabels()[tab.filterType] or tab.filterType) end
+  if tab.filterSize  ~= ALL then table.insert(parts, sizeLabels()[tab.filterSize] or tab.filterSize) end
+  if tab.filterOrder ~= ALL then table.insert(parts, orderLabel(tab.filterOrder)) end
+  if #parts > 0 then return ReadText(PAGE_ID, 1) .. ReadText(1001, 120) .. " " .. table.concat(parts, ", ") end
+  return ReadText(PAGE_ID, 1) .. ((tab.id > 1) and (" " .. tab.id) or "")
+end
+
+local function tabName(tab)
+  return (tab.name ~= "") and tab.name or automaticName(tab)
+end
+
+local function tabIcon(tab)
+  if tab.icon ~= "" then return tab.icon end
+  return PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
+end
+
+local function getIconOptions(tab)
+  local options = {}
+  local function add(id, icon, label)
+    table.insert(options, { id = id, text = "\27[" .. icon .. "] " .. label, icon = "", displayremoveoption = false })
+  end
+  add("automatic", PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON, ReadText(1001, 11650))  -- "Automatic"
+  add(TAB_ICON, TAB_ICON, ReadText(PAGE_ID, 1))
+  for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
+  for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
+  return options
+end
+
+-- *** filter ***
+
+local function getShipData(ship)
+  local entry = usp.entries[tostring(ship)]
+  if not entry then return nil end
+  if not entry.data then
+    entry.data = {
+      purpose    = PURPOSE_ICONS[entry.purpose] and entry.purpose or "neutral",
+      size       = getShipSize(entry.classid),
+      orderId    = getOrderId(ConvertIDTo64Bit(entry.id)),
+      sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
+      prefix     = usp.prefixOf(entry.name or ""),
+    }
+  end
+  return entry.data
+end
+
+local function passesFilter(tab, purpose, size, orderId)
+  return (tab.filterType == ALL or tab.filterType == purpose)
+    and (tab.filterSize == ALL or tab.filterSize == size)
+    and (tab.filterOrder == ALL or tab.filterOrder == orderId)
+end
+
+local function filterShips(tab, ships)
+  local passed = {}
+  for _, ship in ipairs(ships) do
+    local data = getShipData(ship)
+    if data and passesFilter(tab, data.purpose, data.size, data.orderId) then table.insert(passed, ship) end
+  end
+  return passed
+end
+
+--- A ship in construction has no order yet: it passes only without an order filter.
+local function filterConstructions(tab, constructions)
+  local passed = {}
+  for _, construction in ipairs(constructions) do
+    if construction.empty then
+      if #passed > 0 and not passed[#passed].empty then table.insert(passed, construction) end
+    else
+      local macro = construction.macro
+      if (not macro or macro == "") and construction.component ~= 0 then
+        local component = ConvertStringToLuaID(tostring(construction.component))
+        macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
+      end
+      -- Unknown type and size pass only without these filters.
+      local purpose, size
+      if macro and macro ~= "" then
+        purpose = GetMacroData(macro, "primarypurpose")
+        purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
+        for _, candidate in ipairs(SIZE_ORDER) do
+          if IsMacroClass(macro, "ship_" .. candidate) then size = candidate end
+        end
+      end
+      if passesFilter(tab, purpose, size, nil) then table.insert(passed, construction) end
+    end
+  end
+  if #passed > 0 and passed[#passed].empty then table.remove(passed) end
+  return passed
+end
+
+local function getFilterOptions(title, values, labels)
+  local prefix = title .. ReadText(1001, 120) .. " "
+  local options = { { id = ALL, text = prefix .. ReadText(1001, 2963), icon = "", displayremoveoption = false } }
+  for _, value in ipairs(values) do
+    table.insert(options, { id = value, text = prefix .. (labels[value] or value), icon = "", displayremoveoption = false })
+  end
+  return options
+end
+
+--- Orders of the unassigned ships right now, plus the chosen one.
+local function getOrderFilterOptions(tab, ships)
+  local labels, values = {}, {}
+  local function add(orderId)
+    if labels[orderId] then return end
+    labels[orderId] = orderLabel(orderId)
+    table.insert(values, orderId)
+  end
+  if tab.filterOrder ~= ALL then add(tab.filterOrder) end
+  for _, ship in ipairs(ships) do
+    local data = getShipData(ship)
+    if data then add(data.orderId) end
+  end
+  table.sort(values, function(a, b)
+    if labels[a] ~= labels[b] then return labels[a] < labels[b] end
+    return a < b
+  end)
+  return getFilterOptions(ReadText(30611, 1304), values, labels)
+end
+
 --- Whether a specific node (by its partial key) is expanded (not collapsed by user).
 local function isGroupExpanded(partialKey)
   if not usp.tab.collapsible then return true end
@@ -242,83 +494,52 @@ local function isChainVisible(keyParts, depth)
   return true
 end
 
---- Build the dropdown options list (re-read every render pass so locale is correct).
-local function getGroupingOptions()
-  -- All labels from vanilla texts:
-  local dims = {
+--- Options of one grouping level: everything the levels before it have not taken.
+local function getGroupingOptions(dims, level)
+  local title = ReadText(PAGE_ID, (level == 1) and 100 or 107) .. " "
+  local taken = {}
+  for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
+  local options = { { id = "none", text = title .. ReadText(1042, 10011), icon = "", displayremoveoption = false } }
+  for _, dim in ipairs({
     { id = "purpose", label = ReadText(1001,  6400)  },  -- "Type"
     { id = "size",    label = ReadText(1001,  8026)  },  -- "Size"
     { id = "order",   label = ReadText(30611, 1304)  },  -- "Order"
     { id = "sector",  label = ReadText(1001,  11284) },  -- "Sector"
-  }
-  local noneLabel = ReadText(1042, 10011)  -- "None"
-
-  local options = {
-    { id = "none", text = noneLabel, icon = "", displayremoveoption = false },
-  }
-
-  -- Add all permutations of `chosen` (built so far) with `remaining` dims still to place.
-  local function addPerms(chosen, remaining)
-    if #remaining == 0 then
-      local ids, labels = {}, {}
-      for _, d in ipairs(chosen) do
-        table.insert(ids,    d.id)
-        table.insert(labels, d.label)
-      end
-      table.insert(options, {
-        id                  = table.concat(ids,    "_"),
-        text                = table.concat(labels, ", "),
-        icon                = "",
-        displayremoveoption = false,
-      })
-      return
-    end
-    for i = 1, #remaining do
-      local rest, nextDim = {}, remaining[i]
-      for j, v in ipairs(remaining) do if j ~= i then table.insert(rest, v) end end
-      local extendedChosen = {}
-      for _, v in ipairs(chosen) do table.insert(extendedChosen, v) end
-      table.insert(extendedChosen, nextDim)
-      addPerms(extendedChosen, rest)
+    { id = "prefix",  label = ReadText(PAGE_ID, 108) },  -- "Name prefix"
+  }) do
+    if not taken[dim.id] then
+      table.insert(options, { id = dim.id, text = title .. dim.label, icon = "", displayremoveoption = false })
     end
   end
-
-  -- For each subset size 1..4, enumerate subsets (preserving dim order) then permute.
-  local function addSubsets(size, startIdx, current)
-    if #current == size then
-      addPerms({}, current)
-      return
-    end
-    for i = startIdx, #dims do
-      local extendedSubset = {}
-      for _, v in ipairs(current) do table.insert(extendedSubset, v) end
-      table.insert(extendedSubset, dims[i])
-      addSubsets(size, i + 1, extendedSubset)
-    end
-  end
-
-  for size = 1, #dims do
-    addSubsets(size, 1, {})
-  end
-
   return options
 end
 
---- Build a sorted list of { key, label, ships = {LuaID,...} } from unassignedShips.
---- Looks up enrichment data from usp.shipData.
+--- "none" at a level ends the grouping there; a later level with the same choice is dropped.
+local function changeGrouping(mode, level, id)
+  local dims = {}
+  for i, dim in ipairs(splitMode(mode)) do
+    if i < level then
+      table.insert(dims, dim)
+    elseif i > level and id ~= "none" and dim ~= id then
+      table.insert(dims, dim)
+    end
+    if i == level and id ~= "none" then table.insert(dims, id) end
+  end
+  if #dims < level and id ~= "none" then table.insert(dims, id) end
+  return (#dims > 0) and table.concat(dims, "_") or "none"
+end
+
+--- Build a sorted list of { key, label, ships = {LuaID,...} }.
 --- Returns nil when groupingMode is "none".
-local function buildGroups(unassignedShips)
+local function buildGroups(ships)
   local mode = usp.tab.groupingMode
   if mode == "none" then return nil end
 
   local purposeMap = purposeLabels()
   local sizeMap    = sizeLabels()
 
-  -- Decode mode string into ordered dimension list, e.g. "purpose_size_order" → {"purpose","size","order"}
-  local dims = {}
-  for d in string.gmatch(mode, "[^_]+") do
-    table.insert(dims, d)
-  end
+  local dims = splitMode(mode)
+  local orderLabels = {}
   local sorterType = usp.menuMap.propertySorterType
   local sectorInverse = (sorterType == "sectorinverse")
   local sectorDimIdx  = nil  -- which sorts[] position holds the sector value
@@ -326,15 +547,15 @@ local function buildGroups(unassignedShips)
   local groups     = {}
   local groupIndex = {}
 
-  for _, object in ipairs(unassignedShips) do
-    local data = usp.shipData[tostring(object)]
-    if not data then goto continue end   -- enrichment missing; skip
+  for _, object in ipairs(ships) do
+    local data = getShipData(object)
+    if not data then goto continue end
 
     local keys   = {}
     local labels = {}
     local sorts  = {}
 
-    for dimIdx, dim in ipairs(dims) do
+    for _, dim in ipairs(dims) do
       if dim == "purpose" then
         local dimKey = data.purpose
         table.insert(keys,   dimKey)
@@ -350,16 +571,23 @@ local function buildGroups(unassignedShips)
         end
         table.insert(sorts,  sizeIdx)
       elseif dim == "order" then
-        local dimKey = data.orderid
+        local dimKey = data.orderId
+        orderLabels[dimKey] = orderLabels[dimKey] or orderLabel(dimKey)
         table.insert(keys,   dimKey)
-        table.insert(labels, data.orderName)
-        table.insert(sorts,  data.orderName)
+        table.insert(labels, orderLabels[dimKey])
+        table.insert(sorts,  orderLabels[dimKey])
       elseif dim == "sector" then
         local dimKey = data.sectorName
         table.insert(keys,   dimKey)
         table.insert(labels, dimKey)
         table.insert(sorts,  dimKey)
-        sectorDimIdx = dimIdx
+        sectorDimIdx = #sorts
+      elseif dim == "prefix" then
+        local dimKey = data.prefix
+        table.insert(keys,   dimKey)
+        table.insert(labels, prefixLabel(dimKey))
+        table.insert(sorts,  (dimKey == NO_PREFIX) and 1 or 0)
+        table.insert(sorts,  dimKey)
       end
     end
 
@@ -451,7 +679,7 @@ local function placeFirstTab()
   local newTabConfig = {
     category = MODE,
     name     = tabName(usp.tabs[1]),
-    icon     = TAB_ICON,
+    icon     = tabIcon(usp.tabs[1]),
   }
   -- Record whether the vanilla tab was already absent (hidden by another mod).
   -- The options checkbox reads this flag to decide whether to render itself as inactive.
@@ -501,8 +729,9 @@ local function placeExtraTabs()
   for i, cat in ipairs(categories) do
     if cat.category == MODE then
       cat.name = tabName(usp.tabs[1])
+      cat.icon = tabIcon(usp.tabs[1])
       for j = 2, #usp.tabs do
-        table.insert(categories, i + j - 1, { category = usp.tabs[j].mode, name = tabName(usp.tabs[j]), icon = TAB_ICON })
+        table.insert(categories, i + j - 1, { category = usp.tabs[j].mode, name = tabName(usp.tabs[j]), icon = tabIcon(usp.tabs[j]) })
       end
       break
     end
@@ -569,79 +798,20 @@ local function removeTab()
   end
 end
 
--- *** per-object enrichment callback ***
+-- *** per-object callback ***
 
---- Group id and name of a ship with repeat orders, nil without. One kind of order in the loop is named.
-local function repeatOrderGroup(object64)
-  local hasLoop = ffi.new("bool[1]", 0)
-  C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
-  if not hasLoop[0] then return nil end
-  local repeatName = ReadText(1001, 11267)  -- "Repeat Orders"
-  local count = C.GetNumOrders(object64)
-  local buffer = ffi.new("Order[?]", count)
-  count = C.GetOrders(buffer, count, object64)
-  local orderDefId = nil
-  for i = 0, count - 1 do
-    if not buffer[i].istemporder then
-      local id = ffi.string(buffer[i].orderdef)
-      if orderDefId and orderDefId ~= id then return "repeat", repeatName end
-      orderDefId = id
-    end
-  end
-  local definition = ffi.new("OrderDefinition")
-  if orderDefId and C.GetOrderDefinition(definition, orderDefId) then
-    return "repeat:" .. orderDefId, repeatName .. ReadText(1001, 120) .. " " .. ffi.string(definition.name)
-  end
-  return "repeat", repeatName
-end
-
---- Fired for every player object during the property-owned loop (before display).
---- For ships, stores purpose/size/order/sector in usp.shipData so buildGroups
---- can run in displayTabData without extra GetComponentData calls.
-function usp.enrichShipData(infoTableData, entry, propertyMode)
-  local tab = activeTab()
-  if tab == nil or tab.groupingMode == "none" then return end
-  if not Helper.isComponentClass(entry.classid, "ship") then return end
-
-  local purpose = entry.purpose
-  if not purpose or purpose == "" then purpose = "neutral" end
-  local sectorName = entry.sector
-  if not sectorName or sectorName == "" then sectorName = "?" end
-
-  local object64         = ConvertIDTo64Bit(entry.id)
-  local orderBuffer      = ffi.new("Order")
-  local orderDefBuffer   = ffi.new("OrderDefinition")
-
-  local orderid   = "wait"
-  local orderName = ReadText(PAGE_ID, 140)  -- "Standby" fallback label
-  local repeatId, repeatName = repeatOrderGroup(object64)
-  if repeatId then
-    orderid, orderName = repeatId, repeatName
-  elseif C.GetDefaultOrder(orderBuffer, object64) then
-    local orderDefId = ffi.string(orderBuffer.orderdef)
-    if orderDefId and orderDefId ~= "" then
-      orderid = orderDefId
-      if C.GetOrderDefinition(orderDefBuffer, orderDefId) then
-        local defName = ffi.string(orderDefBuffer.name)
-        if defName and defName ~= "" then orderName = defName end
-      end
-    end
-  end
-
-  usp.shipData[tostring(entry.id)] = {
-    purpose    = purpose,
-    size       = getShipSize(entry.classid),
-    orderid    = orderid,
-    orderName  = orderName,
-    sectorName = sectorName,
+--- Fired for every player object before the display, with what the map has already read of it.
+function usp.collectShip(_, entry)
+  if activeTab() == nil or not Helper.isComponentClass(entry.classid, "ship") then return end
+  usp.entries[tostring(entry.id)] = {
+    id = entry.id, name = entry.name, classid = entry.classid, purpose = entry.purpose, sector = entry.sector,
   }
 end
 
 -- *** display callback ***
 
 --- Fired at the end of createPropertyOwned, after the vanilla unassigned-ships
---- section.  When MODE is active: renders the grouping dropdown followed by
---- ship sections (one section per group, or a flat list when mode = "none").
+--- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
   if tab == nil then
@@ -649,80 +819,86 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
   usp.tab = tab
 
+  local ships  = filterShips(tab, infoTableData.unassignedShips)
+  local groups = buildGroups(ships)
+  trace(string.format("tab %s: %d of %d ships, %d groups", tab.mode, #ships, #infoTableData.unassignedShips, groups and #groups or 0))
   local maxIcons  = infoTableData.maxIcons
   local totalCols = 5 + maxIcons
   local cfg       = usp.menuMapConfig
   local rowHeight = cfg.mapRowHeight  or 30
   local fontSize  = cfg.mapFontSize   or Helper.standardFontSize
   local noneText  = "-- " .. ReadText(1001, 34) .. " --"
-  local _, groupItemsCount = string.gsub(usp.tab.groupingMode, "_", "")
-  local hierarchyLevels = usp.tab.hierarchical and (groupItemsCount + 1) or 0
+  local dims      = splitMode(tab.groupingMode)
+  local hierarchyLevels = tab.hierarchical and #dims or 0
 
-  -- *** Tab row: name, add, remove ***
+  local function applyChange()
+    usp.menuMap.noupdate = false
+    saveDisplayConfig()
+    placeExtraTabs()
+    usp.menuMap.refreshInfoFrame()
+  end
+  local function addDropDown(row, col, colSpan, options, startOption, active, onChange)
+    row[col]:setColSpan(colSpan):createDropDown(options, { startOption = startOption, active = active, height = rowHeight }):setTextProperties({ fontsize = fontSize })
+    row[col].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
+    row[col].handlers.onDropDownConfirmed = function(_, id)
+      onChange(id)
+      applyChange()
+    end
+  end
+
+  -- *** Tab row: fold, icon, name, add, remove ***
   local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
-  tabRow[1]:setColSpan(2):createText(ReadText(PAGE_ID, 104), { fontsize = fontSize })
+  tabRow[1]:createButton({ width = rowHeight, height = rowHeight, mouseOverText = ReadText(PAGE_ID, 109) }):setText(tab.folded and "+" or "-", { halign = "center" })
+  tabRow[1].handlers.onClick = function()
+    tab.folded = not tab.folded
+    applyChange()
+  end
+  addDropDown(tabRow, 2, 1, getIconOptions(tab), (tab.icon ~= "") and tab.icon or "automatic", true, function(id) tab.icon = (id ~= "automatic") and id or "" end)
   tabRow[3]:setColSpan(totalCols - 4):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104) }):setText(tabName(tab), { fontsize = fontSize })
   tabRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
   tabRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged)
-    usp.menuMap.noupdate = false
-    if textchanged then
-      tab.name = text
-      saveDisplayConfig()
-      placeExtraTabs()
-    end
-    usp.menuMap.refreshInfoFrame()
+    if textchanged then tab.name = (text ~= automaticName(tab)) and text or "" end
+    applyChange()
   end
   tabRow[totalCols - 1]:createButton({ height = rowHeight, active = #usp.tabs < MAX_TABS, mouseOverText = ReadText(PAGE_ID, 105) }):setText("+", { halign = "center" })
   tabRow[totalCols - 1].handlers.onClick = addTab
   tabRow[totalCols]:createButton({ height = rowHeight, active = tab.id > 1, mouseOverText = ReadText(PAGE_ID, 106) }):setText("X", { halign = "center" })
   tabRow[totalCols].handlers.onClick = removeTab
 
-  -- *** Row 1: "Group by:" label + grouping dropdown ***
-  local dropdownRow = ftable:addRow("usp_grouping_dropdown", { fixed = true })
   if usp.isV9 and hierarchyLevels > 0 then
     ftable.columndata[1].width = ftable.columndata[1].width + hierarchyLevels * Helper.standardContainerOffset
     ftable.columndata[#ftable.columndata].width = ftable.columndata[#ftable.columndata].width + hierarchyLevels * Helper.standardContainerOffset
     ftable.columndata[2].width = ftable.columndata[2].width - hierarchyLevels * Helper.standardContainerOffset
     ftable.columndata[3].width = ftable.columndata[3].width - hierarchyLevels * Helper.standardContainerOffset
   end
-  dropdownRow[1]:setColSpan(2):createText(
-    ReadText(PAGE_ID, 100),
-    { halign = "left", titleColor = Color["row_title"], fontsize = fontSize }
-  )
-  dropdownRow[3]:setColSpan(totalCols - 2):createDropDown(
-    getGroupingOptions(),
-    {
-      startOption = usp.tab.groupingMode,
-      active      = true,
-      height      = rowHeight,
-    }
-  ):setTextProperties({ fontsize = fontSize })
 
-  dropdownRow[3].handlers.onDropDownConfirmed = function(_, id)
-    usp.menuMap.noupdate = false
-    -- If collapsible and every current group is collapsed, preserve that state after mode change.
-    if usp.tab.collapsible then
-      local currentGroups = buildGroups(infoTableData.unassignedShips)
-      if currentGroups and #currentGroups > 0 then
-        local allCollapsed = true
-        for _, group in ipairs(currentGroups) do
-          if usp.tab.groupExpandState[group.key] ~= false then
-            allCollapsed = false
-            break
+  if not tab.folded then
+    -- *** Filter: type, size, order ***
+    local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
+    addDropDown(filterRow, 1, 2, getFilterOptions(ReadText(1001, 6400), PURPOSE_ORDER, purposeLabels()), tab.filterType, true, function(id) tab.filterType = id end)
+    addDropDown(filterRow, 3, 2, getFilterOptions(ReadText(1001, 8026), SIZE_ORDER, sizeLabels()), tab.filterSize, true, function(id) tab.filterSize = id end)
+    addDropDown(filterRow, 5, totalCols - 4, getOrderFilterOptions(tab, infoTableData.unassignedShips), tab.filterOrder, true, function(id) tab.filterOrder = id end)
+
+    -- *** Grouping: up to three levels ***
+    local groupingRow = ftable:addRow("usp_grouping_row", { fixed = true })
+    for level, place in ipairs({ { 1, 2 }, { 3, 2 }, { 5, totalCols - 4 } }) do
+      local active = level <= #dims + 1
+      addDropDown(groupingRow, place[1], place[2], getGroupingOptions(dims, level), dims[level] or "none", active, function(id)
+        -- All groups collapsed: the new ones start collapsed too.
+        if tab.collapsible and groups and #groups > 0 then
+          tab.collapseAllOnNextRender = true
+          for _, group in ipairs(groups) do
+            if tab.groupExpandState[group.key] ~= false then tab.collapseAllOnNextRender = false end
           end
         end
-        usp.tab.collapseAllOnNextRender = allCollapsed
-      end
+        tab.groupingMode     = changeGrouping(tab.groupingMode, level, id)
+        tab.groupExpandState = {}
+      end)
     end
-    usp.tab.groupingMode     = id
-    usp.tab.groupExpandState = {}
-    saveDisplayConfig()
-    usp.menuMap.refreshInfoFrame()
   end
-  dropdownRow[3].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
 
   -- *** Row 2: "Hierarchical" label + checkbox (only when grouping is active) ***
-  if usp.tab.groupingMode ~= "none" then
+  if usp.tab.groupingMode ~= "none" and not tab.folded then
     local hierarchicalRow = ftable:addRow("usp_hierarchical_row", { fixed = true })
     hierarchicalRow[1]:setColSpan(2):createText(
       ReadText(PAGE_ID, 102),
@@ -738,7 +914,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   -- *** Row 3: "Collapsible" label + checkbox (only when grouping is active) ***
-  if usp.tab.groupingMode ~= "none" then
+  if usp.tab.groupingMode ~= "none" and not tab.folded then
     local collapsibleRow = ftable:addRow("usp_collapse_row", { fixed = true })
     collapsibleRow[1]:setColSpan(2):createText(
       ReadText(PAGE_ID, 101),
@@ -767,7 +943,6 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       grow[1].handlers.onClick = function()
         if allExpanded then
           -- Collapse all: mark every known group key as collapsed.
-          local groups = buildGroups(infoTableData.unassignedShips)
           if groups then
             for _, group in ipairs(groups) do
               usp.tab.groupExpandState[group.key] = false
@@ -792,14 +967,12 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     numDisplayed = usp.menuMap.createPropertySection(
       instance, "usp_ships_flat", ftable,
       nil,
-      infoTableData.unassignedShips,
+      ships,
       noneText,
       nil, numDisplayed, nil, usp.menuMap.propertySorterType
     )
   else
-    local groups  = buildGroups(infoTableData.unassignedShips)
-    local numDims = 0
-    for _ in string.gmatch(usp.tab.groupingMode, "[^_]+") do numDims = numDims + 1 end
+    local numDims = #dims
 
     -- If the previous mode had all groups collapsed, collapse the new groups too.
     if usp.tab.collapseAllOnNextRender and groups then
@@ -835,15 +1008,15 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     -- iteration=0, container=nil: uses createPropertySection (flat mode, v8 hierarchical).
     -- iteration=0, container set: v9 hierarchical — createPropertyRow into the rowGroup at depth 0.
     -- iteration>0: v8 hierarchical — createPropertyRow with space-indent, no container.
-    local function renderShipRows(container, ships, iteration, sectionId)
+    local function renderShipRows(container, groupShips, iteration, sectionId)
       if iteration == 0 and container == nil then
         return usp.menuMap.createPropertySection(
           instance, sectionId, ftable,
-          nil, ships, noneText,
+          nil, groupShips, noneText,
           nil, numDisplayed, nil, usp.menuMap.propertySorterType
         )
       end
-      for _, ship in ipairs(ships) do
+      for _, ship in ipairs(groupShips) do
         if usp.isV9 then
           numDisplayed = usp.menuMap.createPropertyRow(
             instance, ftable, container, ship, iteration,
@@ -925,12 +1098,16 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         end
       end
     else
-      -- No unassigned ships at all.
       local emptyRow = ftable:addRow(false, {})
-      emptyRow[1]:setColSpan(totalCols):createText(ReadText(PAGE_ID, 1000))
+      emptyRow[1]:setColSpan(totalCols):createText(ReadText(PAGE_ID, (#infoTableData.unassignedShips > 0) and 1001 or 1000))
     end
   end
 
+  if usp.options.showConstruction then
+    usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, infoTableData.constructionShips))
+  end
+
+  usp.entries = {}
   return { numdisplayed = numDisplayed }
 end
 
@@ -948,11 +1125,12 @@ local function Init()
   usp.menuMap       = menuMap
   usp.menuMapConfig = menuMap.uix_getConfig() or {}
   usp.playerId      = ConvertStringTo64Bit(tostring(C.GetPlayerID()))
+  readOptions()
   loadDisplayConfig()
 
   menuMap.registerCallback(
     "createPropertyOwned_on_every_playerobject",
-    usp.enrichShipData)
+    usp.collectShip)
   menuMap.registerCallback(
     "createPropertyOwned_on_createPropertySection_unassignedships",
     usp.displayTabData)
@@ -960,7 +1138,10 @@ local function Init()
   usp.setupTab()
   guardTabColumn()
 
-  RegisterEvent("UnassignedPlus.ConfigChanged", usp.setupTab)
+  RegisterEvent("UnassignedPlus.ConfigChanged", function()
+    readOptions()
+    usp.setupTab()
+  end)
 end
 
 Register_OnLoad_Init(Init)

@@ -21,6 +21,10 @@
             <t id="104">Tab:</t>
             <t id="105">Add a tab with the same settings</t>
             <t id="106">Remove this tab</t>
+            <!-- grouping levels after the first, name prefix, fold button (107-109) -->
+            <t id="107">Then by:</t>
+            <t id="108">Name prefix</t>
+            <t id="109">Show or hide the filter and grouping of this tab</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>
@@ -34,13 +38,29 @@
 
             <!-- order fallback label (140) -->
             <t id="140">Standby</t>
+            <!-- name prefix group labels (141-142) -->
+            <t id="141">No prefix</t>
+            <t id="142">The regular expression in the options is not valid</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>
+            <t id="1001">No unassigned ship matches the filter</t>
 
             <!-- settings labels (90000+) -->
             <t id="90001">Hide Original Unassigned Ships Tab</t>
             <t id="90002">Save Tab configuration on change</t>
+            <t id="90003">Show ships in construction</t>
+            <t id="90004">Name prefix is found by</t>
+            <t id="90005">Separator</t>
+            <t id="90006">Regular expression</t>
+            <t id="90900">Debug</t>
+            <t id="90910">Debug Level</t>
+            <t id="90911">None</t>
+            <t id="90912">Debug</t>
+            <t id="90913">Trace</t>
+            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with an order filter does not show them.</t>
+            <t id="91005">The prefix is the text of the ship name before the first separator.</t>
+            <t id="91006">The prefix is the first group in brackets, or the whole match without a group.</t>
         </page>
     </add>
 </diff>
