@@ -68,32 +68,12 @@ local ALL = "all"
 local NO_PREFIX = "\1none"
 
 -- Canonical sort order for each dimension.
-local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "build", "neutral", "spacesuit" }
+local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "dismantling", "build", "neutral", "spacesuit" }
 local SIZE_ORDER    = { "xs", "s", "m", "l", "xl" }
 
 local PURPOSE_ICONS = {
   fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
-  salvage = "mapst_usp_m_tug", build = "mapst_fs_build", neutral = "mapst_fs_other", spacesuit = "pi_spacesuit",
-}
--- Own icons after the ship symbols of the map: per size the icon, its text on page 20221 (ship types) and its purpose.
-local SHIP_ICONS = {
-  { "xs", { { "fight", 1011 }, { "build", nil, "build" }, { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" } } },
-  { "s", {
-    { "fight", 2011 }, { "heavyfighter", 2021 }, { "scout", 2001 }, { "trade", 2041 }, { "mine", 3041 }, { "neutral", nil, "neutral" }, { "racer" },
-    { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" }, { "drone_mine", 1021, "mine" },
-  } },
-  { "m", {
-    { "fight", 5041 }, { "corvette", 3021 }, { "frigate", 3011 }, { "trade", 3031 }, { "mine", 3041 }, { "scavenger", 3061 }, { "envoy", 5101 },
-    { "neutral", nil, "neutral" }, { "drone_trade", 1021, "trade" },
-  } },
-  { "l", {
-    { "fight", nil, "fight" }, { "destroyer", 4001 }, { "carrier", 5001 }, { "trade", 4011 }, { "mine", 3041 }, { "compactor", 5061 },
-    { "scavenger", 3061 }, { "explorer", 5071 }, { "expeditionary", 5091 }, { "neutral", nil, "neutral" },
-  } },
-  { "xl", {
-    { "fight", nil, "fight" }, { "battleship", 5031 }, { "destroyer", 4001 }, { "carrier", 5001 }, { "build", 5021 }, { "trade", 4011 },
-    { "mine", 3041 }, { "miningrig", 5081 },
-  } },
+  salvage = "mapst_usp_m_tug", dismantling = "mapst_usp_l_compactor", build = "mapst_fs_build", neutral = "mapst_fs_other", spacesuit = "pi_spacesuit",
 }
 -- Without a label; none of them is the icon of another tab of the game.
 local MORE_ICONS = {
@@ -277,6 +257,7 @@ local function purposeLabels()
       trade     = ReadText(20213, 200),
       mine      = ReadText(20213, 500),
       salvage   = ReadText(20213, 1800),
+      dismantling = ReadText(20213, 1900),
       build     = ReadText(20213, 400),
       neutral   = ReadText(PAGE_ID, 125),   -- "Other" (no vanilla equivalent)
       spacesuit = ReadText(20101, 101201),  -- "Space Suit"
@@ -444,6 +425,19 @@ local function tabIcon(tab)
   return PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
 end
 
+--- The ship set of the mod that replaces the ships of the game, else the one of the game.
+local function getShipSet()
+  if not usp.shipSet then
+    usp.shipSet = UnassignedPlusShipSets.vanilla
+    local enabled = {}
+    for _, extension in ipairs(GetExtensionList()) do enabled[extension.id] = extension.enabled end
+    for _, set in pairs(UnassignedPlusShipSets) do
+      if set.extensionId and enabled[set.extensionId] then usp.shipSet = set end
+    end
+  end
+  return usp.shipSet
+end
+
 local function getIconOptions(tab)
   local options = {}
   local function add(id, icon, label)
@@ -456,11 +450,12 @@ local function getIconOptions(tab)
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
   for _, icon in ipairs(MORE_ICONS) do add(icon, icon, "") end
   add("mapst_usp_squadleader", "mapst_usp_squadleader", "")
-  for _, group in ipairs(SHIP_ICONS) do
-    local size = group[1]
-    for _, ship in ipairs(group[2]) do
+  local set = getShipSet()
+  for _, group in ipairs(set.sizes) do
+    local size, ships = group[1], group[2]
+    for _, ship in ipairs(ships) do
       local icon, parts = "mapst_usp_" .. size .. "_" .. ship[1], {}
-      if ship[2] then table.insert(parts, ReadText(20221, ship[2])) end
+      if ship[2] then table.insert(parts, (ReadText(ship[4] or set.textPage, ship[2]):gsub("%s+$", ""))) end
       if ship[3] then table.insert(parts, purposeLabels()[ship[3]]) end
       table.insert(parts, string.upper(size))
       add(icon, icon, table.concat(parts, ", "))

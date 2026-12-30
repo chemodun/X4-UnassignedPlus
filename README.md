@@ -11,7 +11,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other, Space Suit); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Behaviour, Sector and Name prefix groups are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -22,6 +22,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **X4: Foundations**: Version **8.00HF4** or higher and **UI Extensions and HUD**: Version **v8.0.4.x** or higher by [kuertee](https://next.nexusmods.com/profile/kuertee?gameId=2659):
   - Available on Nexus Mods: [UI Extensions and HUD](https://www.nexusmods.com/x4foundations/mods/552)
 - **X4: Foundations**: Version **9.00** or higher and **UI Extensions and HUD**: Version **v9.0.0.5** or higher by [kuertee](https://next.nexusmods.com/profile/kuertee?gameId=2659).
+  - With **Star Wars Interworlds** the version inside that mod is too old. Install the version for 8.00 and then [kuertee UI Extensions and HUD for SWI](https://www.nexusmods.com/x4foundations/mods/2134), which loads it after Star Wars Interworlds.
 - **Mod Support APIs**: Version 1.95 or higher by [SirNukes](https://next.nexusmods.com/profile/sirnukes?gameId=2659):
   - Available on Steam: [SirNukes Mod Support APIs](https://steamcommunity.com/sharedfiles/filedetails/?id=2042901274)
   - Available on Nexus Mods: [Mod Support APIs](https://www.nexusmods.com/x4foundations/mods/503).
@@ -61,7 +62,7 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 
 With the settings shown, the next row belongs to the tab itself:
 
-- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier.
+- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen type, else of the chosen size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it offers one for every ship symbol of that mod instead, for example an X-wing, a TIE fighter or a YT-1300.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter
@@ -79,7 +80,7 @@ Below the filter are the lists **Group by** and two times **Then by**. Every gro
 Available options:
 
 - **None** - no grouping; ships listed flat, same as vanilla.
-- **Type** - group by ship role: Fight, Trade, Mine, Salvage, Build, Auxiliary, Other, and Space Suit for your people in space.
+- **Type** - group by ship role: Fight, Trade, Mine, Salvage, Dismantling, Build, Auxiliary, Other, and Space Suit for your people in space.
 - **Size** - group by hull class: XL, L, M, S, XS.
 - **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Sector** - group by the ship's current sector.
