@@ -685,7 +685,8 @@ local function filterConstructions(tab, constructions)
           if IsMacroClass(macro, "ship_" .. candidate) then size = candidate end
         end
         class, symbol = GetMacroData(macro, "shiptype", "icon")
-        class = CLASS_ALIASES[class] or class
+        class = class and class ~= "" and (CLASS_ALIASES[class] or class) or UNKNOWN
+        symbol = symbol and symbol ~= "" and symbol or UNKNOWN
       end
       if passesFilter(tab, { purpose = purpose, class = class, symbol = symbol, size = size }) then table.insert(passed, construction) end
     end
