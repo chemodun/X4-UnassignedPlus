@@ -5,12 +5,12 @@
         <page id="1972092421" title="Nepřidělené Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Nepřidělené Plus</t>
-            <t id="2">Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti a chování a seskupuje nepřidělené lodě až ve třech úrovních, také podle sektoru nebo předpony názvu.</t>
+            <t id="2">Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti, chování a aktuálního příkazu a seskupuje nepřidělené lodě až ve třech úrovních, také podle sektoru nebo předpony názvu.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Seskupit podle:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Sbalitelné skupiny</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Předponu názvu určuje</t>
             <t id="90005">Oddělovač</t>
             <t id="90006">Délka</t>
+            <t id="90007">Zachovat názvy přejmenovaných karet</t>
             <t id="90900">Ladění</t>
             <t id="90910">Úroveň ladění</t>
             <t id="90911">Žádná</t>
             <t id="90912">Ladění</t>
             <t id="90913">Trasování</t>
-            <t id="91003">Lodě ve výstavbě se zobrazí na konci každé karty, jejímuž filtru odpovídají. Zatím nemají žádný příkaz, takže je karta s filtrem chování nezobrazí.</t>
+            <t id="91003">Lodě ve výstavbě se zobrazí na konci každé karty, jejímuž filtru odpovídají. Zatím nemají žádný příkaz, takže je karta s filtrem chování nebo aktuálního příkazu nezobrazí.</t>
             <t id="91005">Předponou je text názvu lodi před prvním oddělovačem. Název bez oddělovače předponu nemá. Mezery se počítají.</t>
             <t id="91006">Předponou je tento počet znaků na začátku názvu lodi. Při hodnotě 0 se předpony nepoužívají.</t>
+            <t id="91007">Karta, kterou jste přejmenovali, si při změně filtru ponechá svůj název. Bez této možnosti se pak pojmenuje podle nového filtru.</t>
         </page>
     </add>
 </diff>

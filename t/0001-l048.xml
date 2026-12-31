@@ -5,12 +5,12 @@
         <page id="1972092421" title="Nieprzydzielone Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Nieprzydzielone Plus</t>
-            <t id="2">Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru i zachowania oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według sektora lub prefiksu nazwy.</t>
+            <t id="2">Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru, zachowania i obecnego rozkazu oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według sektora lub prefiksu nazwy.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grupuj według:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Zwijane grupy</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Prefiks nazwy wyznacza</t>
             <t id="90005">Separator</t>
             <t id="90006">Długość</t>
+            <t id="90007">Zachowaj nazwy przemianowanych zakładek</t>
             <t id="90900">Debugowanie</t>
             <t id="90910">Poziom debugowania</t>
             <t id="90911">Brak</t>
             <t id="90912">Debugowanie</t>
             <t id="90913">Śledzenie</t>
-            <t id="91003">Statki w budowie pojawiają się na końcu każdej zakładki, do której filtra pasują. Nie mają jeszcze rozkazu, więc zakładka z filtrem zachowania ich nie pokazuje.</t>
+            <t id="91003">Statki w budowie pojawiają się na końcu każdej zakładki, do której filtra pasują. Nie mają jeszcze rozkazu, więc zakładka z filtrem zachowania lub obecnego rozkazu ich nie pokazuje.</t>
             <t id="91005">Prefiks to tekst nazwy statku przed pierwszym separatorem. Nazwa bez separatora nie ma prefiksu. Spacje się liczą.</t>
             <t id="91006">Prefiks to podana liczba znaków na początku nazwy statku. Przy wartości 0 nie ma prefiksów.</t>
+            <t id="91007">Przemianowana zakładka zachowuje swoją nazwę, gdy zmienisz jej filtr. Bez tej opcji przyjmuje wtedy nazwę od nowego filtra.</t>
         </page>
     </add>
 </diff>

@@ -48,8 +48,11 @@ ffi.cdef[[
   bool        FilterComponentByText(UniverseID componentid, uint32_t numtexts, const char** textarray, bool includecontainedobjects);
   bool        GetDefaultOrder(Order* result, UniverseID controllableid);
   GameVersion GetGameVersion(void);
+  uint32_t    GetNumOrderDefinitions(void);
   uint32_t    GetNumOrders(UniverseID controllableid);
   bool        GetOrderDefinition(OrderDefinition* result, const char* orderdefid);
+  uint32_t    GetOrderDefinitions(OrderDefinition* result, uint32_t resultlen);
+  size_t      GetOrderQueueCurrentIdx(UniverseID controllableid);
   size_t      GetOrderQueueFirstLoopIdx(UniverseID controllableid, bool* isvalid);
   uint32_t    GetOrders(Order* result, uint32_t resultlen, UniverseID controllableid);
   UniverseID  GetPlayerID(void);
@@ -167,6 +170,7 @@ local function newTab(id, source)
     filterClass             = source.filterClass or ALL,
     filterSymbol            = usp.hasSymbols() and source.filterSymbol or ALL,
     filterOrder             = source.filterOrder or ALL,
+    filterCurrent           = source.filterCurrent or ALL,
     folded                  = source.folded == nil or source.folded == true or source.folded == 1,
     groupingMode            = limitLevels(source.groupingMode or "none"),
     hierarchical            = source.hierarchical == true or source.hierarchical == 1,
@@ -194,6 +198,7 @@ local function packTab(tab)
     filterClass  = tab.filterClass,
     filterSymbol = tab.filterSymbol,
     filterOrder  = tab.filterOrder,
+    filterCurrent = tab.filterCurrent,
     folded       = tab.folded and 1 or 0,
     groupingMode = tab.groupingMode,
     hierarchical = tab.hierarchical and 1 or 0,
@@ -416,7 +421,13 @@ end
 
 -- *** orders ***
 
---- Order id of a ship: its default order, or "repeat[:order]" for a ship with repeat orders.
+local function getDefaultOrderId(object64)
+  local buffer = ffi.new("Order")
+  local id = C.GetDefaultOrder(buffer, object64) and ffi.string(buffer.orderdef) or ""
+  return (id ~= "") and id or "wait"
+end
+
+--- Behaviour of a ship: its default order, or "repeat[:order]" for a ship with repeat orders.
 local function getOrderId(object64)
   local hasLoop = ffi.new("bool[1]", 0)
   local firstLoopIdx = C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
@@ -435,12 +446,21 @@ local function getOrderId(object64)
     end
     return orderDefId and ("repeat:" .. orderDefId) or "repeat"
   end
-  local buffer = ffi.new("Order")
-  if C.GetDefaultOrder(buffer, object64) then
-    local id = ffi.string(buffer.orderdef)
-    if id ~= "" then return id end
+  return getDefaultOrderId(object64)
+end
+
+--- What the ship does right now, as the map shows it: the current order of its queue, else its default order.
+local function getCurrentOrderId(object64)
+  local count = C.GetNumOrders(object64)
+  local id = ""
+  if count > 0 then
+    local buffer = ffi.new("Order[?]", count)
+    count = C.GetOrders(buffer, count, object64)
+    local current = tonumber(C.GetOrderQueueCurrentIdx(object64))
+    if current >= 1 and current <= count then id = ffi.string(buffer[current - 1].orderdef) end
   end
-  return "wait"
+  if id == "" then id = getDefaultOrderId(object64) end
+  return UnassignedPlusShips.orderAliases[id] or id
 end
 
 local function orderLabel(orderId)
@@ -453,6 +473,41 @@ local function orderLabel(orderId)
   if C.GetOrderDefinition(definition, id) then name = ffi.string(definition.name) end
   if not name or name == "" then name = id end
   return repeated and (repeatName .. ReadText(1001, 120) .. " " .. name) or name
+end
+
+--- Our tab icon for the icon of an order, or false.
+local function getOrderIcon(orderIcon)
+  local icon = "mapst_usp_" .. (UnassignedPlusShips.orderIconAliases[orderIcon] or orderIcon)
+  return C.IsIconValid(icon) and icon or false
+end
+
+local orderTabIcons = {}
+local function orderTabIcon(orderId)
+  if orderTabIcons[orderId] == nil then
+    local orderIcon = (orderId == "wait") and "order_wait" or "order_repeat"
+    local definition = ffi.new("OrderDefinition")
+    if C.GetOrderDefinition(definition, (string.gsub(orderId, "^repeat:", ""))) then orderIcon = ffi.string(definition.icon) end
+    orderTabIcons[orderId] = getOrderIcon(orderIcon)
+  end
+  return orderTabIcons[orderId]
+end
+
+local orderIconList = nil
+--- Every icon drawn for an order of the game: { icon, name of the order }, by name.
+local function getOrderIconList()
+  if not orderIconList then
+    orderIconList = { { "mapst_usp_order_repeat", ReadText(1001, 11267) } }  -- "Repeat Orders"
+    local count = C.GetNumOrderDefinitions()
+    local buffer = ffi.new("OrderDefinition[?]", count)
+    count = C.GetOrderDefinitions(buffer, count)
+    for i = 0, count - 1 do
+      local orderIcon = ffi.string(buffer[i].icon)
+      local icon = not UnassignedPlusShips.orderIconAliases[orderIcon] and getOrderIcon(orderIcon)
+      if icon then table.insert(orderIconList, { icon, ffi.string(buffer[i].name) }) end
+    end
+    table.sort(orderIconList, function(a, b) return a[2] < b[2] end)
+  end
+  return orderIconList
 end
 
 -- *** name prefix ***
@@ -491,6 +546,7 @@ local function readOptions()
     prefixMode       = saved["prefixMode"] or "length",
     prefixLength     = math.floor(tonumber(saved["prefixLength"]) or 0),
     prefixSeparator  = saved["prefixSeparator"] or " - ",
+    keepTabNames     = saved["keepTabNames"] ~= 0 and saved["keepTabNames"] ~= false,
   }
   setPrefixRule(usp.options)
 end
@@ -503,6 +559,7 @@ local function dimensionLabel(dim)
   if dim == "class"   then return ReadText(PAGE_ID, 120) end -- "Ship class"
   if dim == "symbol"  then return ReadText(PAGE_ID, 121) end -- "Map symbol"
   if dim == "order"   then return ReadText(1001, 8360) end   -- "Behaviour"
+  if dim == "current" then return ReadText(1001, 8392) end   -- "Current Order"
   if dim == "sector"  then return ReadText(1001, 11284) end  -- "Sector"
   return ReadText(PAGE_ID, 108)                              -- "Name prefix"
 end
@@ -525,6 +582,7 @@ local function filterText(tab, forName)
   add(tab.filterSymbol, forName and symbolName or symbolText)
   add(tab.filterSize, string.upper)
   add(tab.filterOrder, orderLabel)
+  add(tab.filterCurrent, orderLabel)
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
 
@@ -554,9 +612,15 @@ end
 
 --- Of the first filter with exactly one item that has an icon.
 local function automaticIcon(tab)
-  local symbol = getChoices(tab.filterSymbol)
   local class = UnassignedPlusShips.classes[tab.filterClass]
-  return #symbol.list == 1 and symbolTabIcon(tab.filterSymbol) or class and class[2] or PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
+  return #getChoices(tab.filterSymbol).list == 1 and symbolTabIcon(tab.filterSymbol)
+    or class and class[2]
+    or tab.filterClass == "spacesuit" and PURPOSE_ICONS.spacesuit
+    or PURPOSE_ICONS[tab.filterType]
+    or #getChoices(tab.filterCurrent).list == 1 and orderTabIcon(tab.filterCurrent)
+    or #getChoices(tab.filterOrder).list == 1 and orderTabIcon(tab.filterOrder)
+    or SIZE_ICONS[tab.filterSize]
+    or TAB_ICON
 end
 
 local function tabIcon(tab)
@@ -566,25 +630,28 @@ end
 
 -- *** filter ***
 
+--- The values of a ship for filter and grouping. Class, symbol, orders and prefix are read only when asked for.
+local function newShipData(entry)
+  return setmetatable({
+    purpose    = getShipPurpose(entry.classid, entry.purpose),
+    size       = getShipSize(entry.classid),
+    sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
+  }, { __index = function(data, key)
+    local value
+    if key == "class" then value = getShipClass(entry.id, entry.classid) end
+    if key == "symbol" then value = getShipSymbol(entry.id, entry.classid) end
+    if key == "orderId" then value = getOrderId(entry.id64 or ConvertIDTo64Bit(entry.id)) end
+    if key == "currentId" then value = getCurrentOrderId(entry.id64 or ConvertIDTo64Bit(entry.id)) end
+    if key == "prefix" then value = usp.prefixOf(entry.name or "") end
+    data[key] = value
+    return value
+  end })
+end
+
 local function getShipData(ship)
   local entry = usp.entries[tostring(ship)]
   if not entry then return nil end
-  if not entry.data then
-    -- Read only when the tab asks for them.
-    entry.data = setmetatable({
-      purpose    = getShipPurpose(entry.classid, entry.purpose),
-      size       = getShipSize(entry.classid),
-      sectorName = (entry.sector and entry.sector ~= "") and entry.sector or "?",
-    }, { __index = function(data, key)
-      local value
-      if key == "class" then value = getShipClass(entry.id, entry.classid) end
-      if key == "symbol" then value = getShipSymbol(entry.id, entry.classid) end
-      if key == "orderId" then value = getOrderId(ConvertIDTo64Bit(entry.id)) end
-      if key == "prefix" then value = usp.prefixOf(entry.name or "") end
-      data[key] = value
-      return value
-    end })
-  end
+  entry.data = entry.data or newShipData(entry)
   return entry.data
 end
 
@@ -602,6 +669,7 @@ local function getIconOptions(tab, ships)
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
   for _, more in ipairs(MORE_ICONS) do add(more[1], more[1], ReadText(1001, more[2])) end
+  for _, order in ipairs(getOrderIconList()) do add(order[1], order[1], order[2]) end
   local sizeIcons = {}  -- list, and label per icon
   for _, group in ipairs(UnassignedPlusShips.sizes) do
     local size, types = group[1], group[2]
@@ -641,6 +709,7 @@ local function passesFilter(tab, data)
     and (tab.filterClass == ALL or getChoices(tab.filterClass).set[data.class])
     and (tab.filterSymbol == ALL or getChoices(tab.filterSymbol).set[data.symbol])
     and (tab.filterOrder == ALL or getChoices(tab.filterOrder).set[data.orderId])
+    and (tab.filterCurrent == ALL or getChoices(tab.filterCurrent).set[data.currentId])
 end
 
 --- The map leaves out these rows itself; done here too, so that no empty group is shown.
@@ -708,6 +777,7 @@ end
 local function widerFilter(tab, ...)
   local filter = {
     filterType = tab.filterType, filterClass = tab.filterClass, filterSymbol = tab.filterSymbol, filterSize = tab.filterSize, filterOrder = tab.filterOrder,
+    filterCurrent = tab.filterCurrent,
   }
   for _, key in ipairs({ ... }) do filter[key] = ALL end
   return filter
@@ -755,7 +825,7 @@ local function getGroupingOptions(dims, level)
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "sector", "prefix" }) do
+  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "sector", "prefix" }) do
     if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) and (dim ~= "prefix" or usp.hasPrefixes) then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
@@ -771,17 +841,20 @@ local function hasShip(filter, ships)
   return false
 end
 
---- After a change of the filter: classes, symbols or behaviours are set back to all when no ship has any of them.
+--- After a change of the filter: classes, symbols, behaviours or current orders are set back to all when no ship has any of them.
 local function dropUnusedFilters(tab, ships)
   local changed = false
-  if tab.filterClass ~= ALL and not hasShip(widerFilter(tab, "filterSymbol", "filterOrder"), ships) then
+  if tab.filterClass ~= ALL and not hasShip(widerFilter(tab, "filterSymbol", "filterOrder", "filterCurrent"), ships) then
     tab.filterClass, changed = ALL, true
   end
-  if tab.filterSymbol ~= ALL and not hasShip(widerFilter(tab, "filterOrder"), ships) then
+  if tab.filterSymbol ~= ALL and not hasShip(widerFilter(tab, "filterOrder", "filterCurrent"), ships) then
     tab.filterSymbol, changed = ALL, true
   end
-  if tab.filterOrder ~= ALL and not hasShip(tab, ships) then
+  if tab.filterOrder ~= ALL and not hasShip(widerFilter(tab, "filterCurrent"), ships) then
     tab.filterOrder, changed = ALL, true
+  end
+  if tab.filterCurrent ~= ALL and not hasShip(tab, ships) then
+    tab.filterCurrent, changed = ALL, true
   end
   return changed
 end
@@ -846,17 +919,19 @@ local function buildGroups(ships, dims)
         table.insert(keys,   dimKey)
         table.insert(labels, label)
         table.insert(sorts,  label)
+        table.insert(sorts,  dimKey)
       elseif dim == "symbol" then
         local dimKey = data.symbol
         table.insert(keys,   dimKey)
         table.insert(labels, symbolText(dimKey))
         table.insert(sorts,  symbolSortText(dimKey))
-      elseif dim == "order" then
-        local dimKey = data.orderId
+      elseif dim == "order" or dim == "current" then
+        local dimKey = (dim == "order") and data.orderId or data.currentId
         orderLabels[dimKey] = orderLabels[dimKey] or orderLabel(dimKey)
         table.insert(keys,   dimKey)
         table.insert(labels, orderLabels[dimKey])
         table.insert(sorts,  orderLabels[dimKey])
+        table.insert(sorts,  dimKey)  -- two orders can have the same name
       elseif dim == "sector" then
         local dimKey = data.sectorName
         table.insert(keys,   dimKey)
@@ -1156,8 +1231,7 @@ end
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
-  local data = { purpose = getShipPurpose(classid, purpose), size = getShipSize(classid), class = getShipClass(component64, classid), orderId = getOrderId(component64) }
-  data.symbol = usp.hasSymbols() and getShipSymbol(component64, classid) or nil
+  local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only some versions of the map draw the panel again; they do it first. The ship is selected after this call.
@@ -1318,11 +1392,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         return
       end
       -- Escape hands over an empty text that is not confirmed.
-      if isconfirmed or text ~= "" then tab.name = (text ~= automaticName(tab)) and text or "" end
+      if isconfirmed or text ~= "" then tab.name = text end
       applyChange()
     end
 
-    -- *** Filter: type, class and size, then the symbol, if used, and behaviour with its long names ***
+    -- *** Filter: type, class and size, then behaviour and current order with their long names, then the symbol, if used ***
     local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local orderRow = ftable:addRow("usp_order_row", { fixed = true })
@@ -1340,6 +1414,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         if newFilter == filter then return false end
         tab[key] = newFilter
         tab.checkFilter = true
+        if not usp.options.keepTabNames then tab.name = "" end
       end)
       if #choices.list > 1 then
         local font = Helper.standardFont
@@ -1351,14 +1426,14 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       row[col].properties.textOverride = text
     end
     addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType", purposeLabel)
-    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterSymbol", "filterOrder"), unassigned, "class", tab.filterClass, classLabel), "filterClass", classLabel)
+    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterSymbol", "filterOrder", "filterCurrent"), unassigned, "class", tab.filterClass, classLabel), "filterClass", classLabel)
     addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize", string.upper)
-    local orderCol = 1
+    addFilter(orderRow, 1, 2, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder", "filterCurrent"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
+    addFilter(orderRow, 3, totalCols - 2, "current", getUsedFilterOptions(widerFilter(tab, "filterCurrent"), unassigned, "currentId", tab.filterCurrent, orderLabel), "filterCurrent", orderLabel)
     if usp.hasSymbols() then
-      orderCol = 3
-      addFilter(orderRow, 1, 2, "symbol", getUsedFilterOptions(widerFilter(tab, "filterSymbol", "filterOrder"), unassigned, "symbol", tab.filterSymbol, symbolSortText, symbolText), "filterSymbol", symbolText)
+      local symbolRow = ftable:addRow("usp_symbol_row", { fixed = true })
+      addFilter(symbolRow, 1, totalCols, "symbol", getUsedFilterOptions(widerFilter(tab, "filterSymbol", "filterOrder", "filterCurrent"), unassigned, "symbol", tab.filterSymbol, symbolSortText, symbolText), "filterSymbol", symbolText)
     end
-    addFilter(orderRow, orderCol, totalCols - orderCol + 1, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
 
     -- *** Grouping: up to three levels ***
     local groupingRow = ftable:addRow("usp_grouping_row", { fixed = true })

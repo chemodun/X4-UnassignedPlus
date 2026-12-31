@@ -127,5 +127,62 @@
     <icon name="mapst_usp_s_sw_z95" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_s_sw_z95.tga" height="128" width="128"/>
     <icon name="mapst_usp_xl_sw_ssd" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_sw_ssd.tga" height="128" width="128"/>
     <icon name="mapst_usp_xl_sw_xxl" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_xl_sw_xxl.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_assist" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_assist.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_attack" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_attack.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_attackinrange" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_attackinrange.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_board" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_board.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_collect" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_collect.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_collectdropsinradius" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_collectdropsinradius.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_collectlockbox" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_collectlockbox.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_crewexchange" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_crewexchange.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_deployobjectatposition" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_deployobjectatposition.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_deployobjectsatgates" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_deployobjectsatgates.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_depositinventory" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_depositinventory.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_dockandwait" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_dockandwait.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_dockat" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_dockat.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_escort" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_escort.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_explore" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_explore.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_exploreupdate" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_exploreupdate.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_findbuildtasks" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_findbuildtasks.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_flee" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_flee.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_follow" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_follow.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_getsupplies" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_getsupplies.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_miningroutine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_miningroutine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_miningroutine_advanced" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_miningroutine_advanced.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_miningroutine_basic" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_miningroutine_basic.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_miningroutine_expert" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_miningroutine_expert.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_movewait" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_movewait.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_patrol" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_patrol.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_plunder" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_plunder.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_prospect" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_prospect.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_protectposition" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_protectposition.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_recallsubordinates" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_recallsubordinates.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_recon" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_recon.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_recycledefault" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_recycledefault.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_repair" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_repair.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_repeat" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_repeat.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_rescueinrange" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_rescueinrange.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_rescueship" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_rescueship.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_restocksubordinates" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_restocksubordinates.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_resupply" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_resupply.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_salvagecollect" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_salvagecollect.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_salvagecrush" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_salvagecrush.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_salvagedeliver_notrade" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_salvagedeliver_notrade.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_salvageinradius" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_salvageinradius.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_salvageroutine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_salvageroutine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_singlebuy" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_singlebuy.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_singlesell" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_singlesell.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_supplyfleet" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_supplyfleet.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_tacticalorder" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_tacticalorder.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_tradeexchange" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_tradeexchange.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_tradeperform" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_tradeperform.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_traderoutine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_traderoutine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_traderoutine_advanced" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_traderoutine_advanced.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_traderoutine_basic" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_traderoutine_basic.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_transferworkersroutine" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_transferworkersroutine.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_undock" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_undock.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_visitstations" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_visitstations.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_wait" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_wait.tga" height="128" width="128"/>
+    <icon name="mapst_usp_order_waitforsignal" texture="extensions\unassigned_plus\assets\textures\ui\map_sidebar_tabs\mapst_usp_order_waitforsignal.tga" height="128" width="128"/>
   </add>
 </diff>

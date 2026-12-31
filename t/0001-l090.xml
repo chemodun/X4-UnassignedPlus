@@ -5,12 +5,12 @@
         <page id="1972092421" title="Atanmamış Artı" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Atanmamış Artı</t>
-            <t id="2">Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut ve davranışa göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; sektöre veya ad ön ekine göre gruplama da mümkündür.</t>
+            <t id="2">Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut, davranış ve mevcut emre göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; sektöre veya ad ön ekine göre gruplama da mümkündür.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grupla:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Daraltılabilir</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Ad ön ekini belirleme yöntemi</t>
             <t id="90005">Ayırıcı</t>
             <t id="90006">Uzunluk</t>
+            <t id="90007">Yeniden adlandırılan sekmelerin adlarını koru</t>
             <t id="90900">Hata Ayıklama</t>
             <t id="90910">Hata Ayıklama Seviyesi</t>
             <t id="90911">Yok</t>
             <t id="90912">Hata Ayıklama</t>
             <t id="90913">İzleme</t>
-            <t id="91003">Yapım aşamasındaki gemiler, filtresine uydukları her sekmenin sonunda görünür. Henüz emirleri olmadığı için davranış filtresi olan bir sekme onları göstermez.</t>
+            <t id="91003">Yapım aşamasındaki gemiler, filtresine uydukları her sekmenin sonunda görünür. Henüz emirleri olmadığı için davranış veya mevcut emir filtresi olan bir sekme onları göstermez.</t>
             <t id="91005">Ön ek, gemi adının ilk ayırıcıdan önceki kısmıdır. Ayırıcı içermeyen bir adın ön eki yoktur. Boşluklar da sayılır.</t>
             <t id="91006">Ön ek, gemi adının başındaki bu sayıda karakterdir. 0 değerinde ön ek kullanılmaz.</t>
+            <t id="91007">Yeniden adlandırdığın bir sekme, filtresini değiştirdiğinde adını korur. Bu seçenek kapalıysa sekme adını yeni filtresinden alır.</t>
         </page>
     </add>
 </diff>

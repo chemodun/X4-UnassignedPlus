@@ -30,6 +30,9 @@
         <do_if value="$config.$saveConfig? == false">
           <set_value name="$config.$saveConfig" exact="true" />
         </do_if>
+        <do_if value="$config.$keepTabNames? == false">
+          <set_value name="$config.$keepTabNames" exact="true" />
+        </do_if>
         <do_if value="$config.$showConstruction? == false">
           <set_value name="$config.$showConstruction" exact="false" />
         </do_if>
@@ -88,6 +91,15 @@
           <param name="text" value="{1972092421, 90002}" />
           <param name="data" value="$config" />
           <param name="handle" value="Handle_Checkbox_Changed" />
+        </run_actions>
+        <run_actions ref="md.Options_Helper.Add_Checkbox">
+          <param name="id" value="'keepTabNames'" />
+          <param name="col" value="1" />
+          <param name="textColSpan" value="11" />
+          <param name="text" value="{1972092421, 90007}" />
+          <param name="data" value="$config" />
+          <param name="handle" value="Handle_Checkbox_Changed" />
+          <param name="mouseOverText" value="{1972092421, 91007}" />
         </run_actions>
         <run_actions ref="md.Options_Helper.Add_Checkbox">
           <param name="id" value="'showConstruction'" />

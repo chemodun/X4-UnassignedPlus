@@ -5,12 +5,12 @@
         <page id="1972092421" title="Não Atribuídos Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Não Atribuídos Plus</t>
-            <t id="2">Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho e comportamento, e agrupa as naves sem função em até três níveis, também por setor ou prefixo do nome.</t>
+            <t id="2">Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho, comportamento e ordem atual, e agrupa as naves sem função em até três níveis, também por setor ou prefixo do nome.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Agrupar por:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Grupos recolhíveis</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Prefixo do nome determinado por</t>
             <t id="90005">Separador</t>
             <t id="90006">Comprimento</t>
+            <t id="90007">Manter o nome das abas renomeadas</t>
             <t id="90900">Depuração</t>
             <t id="90910">Nível de depuração</t>
             <t id="90911">Nenhum</t>
             <t id="90912">Depuração</t>
             <t id="90913">Rastreamento</t>
-            <t id="91003">As naves em construção aparecem no fim de cada aba a cujo filtro correspondem. Elas ainda não têm ordens, por isso uma aba com filtro de comportamento não as mostra.</t>
+            <t id="91003">As naves em construção aparecem no fim de cada aba a cujo filtro correspondem. Elas ainda não têm ordens, por isso uma aba com filtro de comportamento ou de ordem atual não as mostra.</t>
             <t id="91005">O prefixo é o texto do nome da nave antes do primeiro separador. Um nome sem o separador não tem prefixo. Espaços contam.</t>
             <t id="91006">O prefixo é este número de caracteres no início do nome da nave. Com 0 não há prefixos.</t>
+            <t id="91007">Uma aba que você renomeou mantém o nome quando você altera o filtro dela. Sem esta opção, ela recebe então o nome do novo filtro.</t>
         </page>
     </add>
 </diff>

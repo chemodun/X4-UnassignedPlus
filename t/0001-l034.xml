@@ -5,12 +5,12 @@
         <page id="1972092421" title="No Asignados Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">No Asignados Plus</t>
-            <t id="2">Añade pestañas de No Asignados Plus al menú Mis propiedades del mapa. Cada pestaña tiene su propio filtro por tipo, clase de nave, tamaño y comportamiento, y agrupa las naves sin asignar en hasta tres niveles, también por sector o por prefijo del nombre.</t>
+            <t id="2">Añade pestañas de No Asignados Plus al menú Mis propiedades del mapa. Cada pestaña tiene su propio filtro por tipo, clase de nave, tamaño, comportamiento y orden actual, y agrupa las naves sin asignar en hasta tres niveles, también por sector o por prefijo del nombre.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Agrupar por:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Grupos contraíbles</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Prefijo del nombre determinado por</t>
             <t id="90005">Separador</t>
             <t id="90006">Longitud</t>
+            <t id="90007">Conservar el nombre de las pestañas renombradas</t>
             <t id="90900">Depuración</t>
             <t id="90910">Nivel de depuración</t>
             <t id="90911">Ninguno</t>
             <t id="90912">Depuración</t>
             <t id="90913">Rastreo</t>
-            <t id="91003">Las naves en construcción aparecen al final de cada pestaña con cuyo filtro coinciden. Aún no tienen órdenes, así que una pestaña con filtro de comportamiento no las muestra.</t>
+            <t id="91003">Las naves en construcción aparecen al final de cada pestaña con cuyo filtro coinciden. Aún no tienen órdenes, así que una pestaña con filtro de comportamiento o de orden actual no las muestra.</t>
             <t id="91005">El prefijo es el texto del nombre de la nave que va antes del primer separador. Un nombre sin separador no tiene prefijo. Los espacios cuentan.</t>
             <t id="91006">El prefijo es este número de caracteres al principio del nombre de la nave. Con 0 no hay prefijos.</t>
+            <t id="91007">Una pestaña que has renombrado conserva su nombre cuando cambias su filtro. Sin esta opción, toma entonces el nombre del nuevo filtro.</t>
         </page>
     </add>
 </diff>

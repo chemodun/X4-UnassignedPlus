@@ -4,12 +4,12 @@
         <page id="1972092421" title="Unassigned Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Unassigned Plus</t>
-            <t id="2">Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size and behaviour, and groups the unassigned ships in up to three levels, also by sector or name prefix.</t>
+            <t id="2">Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour and current order, and groups the unassigned ships in up to three levels, also by sector or name prefix.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Group by:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Collapsible</t>
             <!-- hierarchical checkbox label (102) -->
@@ -64,14 +64,16 @@
             <t id="90004">Name prefix is found by</t>
             <t id="90005">Separator</t>
             <t id="90006">Length</t>
+            <t id="90007">Keep the names of renamed tabs</t>
             <t id="90900">Debug</t>
             <t id="90910">Debug Level</t>
             <t id="90911">None</t>
             <t id="90912">Debug</t>
             <t id="90913">Trace</t>
-            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with a behaviour filter does not show them.</t>
+            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with a filter for behaviour or current order does not show them.</t>
             <t id="91005">The prefix is the text of the ship name before the first separator. A name without the separator has no prefix. Spaces count.</t>
             <t id="91006">The prefix is this number of characters at the beginning of the ship name. With 0 there are no prefixes.</t>
+            <t id="91007">A tab you have renamed keeps its name when you change its filter. Without this option it is then named after the new filter.</t>
         </page>
     </add>
 </diff>

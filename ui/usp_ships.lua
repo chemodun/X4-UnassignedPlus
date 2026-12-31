@@ -1,11 +1,26 @@
 -- Names and tab icons for the ships of the game.
 --   classes  per type of the game: { text id, tab icon }
+--   orderAliases      current orders with the same name in the game
+--   orderIconAliases  icons of orders that share one of our tab icons (mapst_usp_order_...)
 --   sizes    per size: { icon without "mapst_usp_<size>_", text id, purpose }
 
 UnassignedPlusShips = {
   textPage = 20221,
   -- Mods whose symbols on the map tell more about a ship than its class and size.
   symbolExtensions = { ["SW Interworlds"] = true },
+  orderAliases = {
+    Attack_Player = "Attack", CrewExchangePassive = "CrewExchange", MoveFlightbehaviour = "MoveGeneric", MoveRaceCheckpoints = "MoveGeneric",
+    RecycleDefault = "Recycle", SalvageDeliver_NoTrade = "SalvageDeliver", TradeExchangeNonShip = "TradeExchange", TradeExchangePassive = "TradeExchange",
+  },
+  orderIconAliases = {
+    order_attack_player = "order_attack", order_playerattack = "order_attack", order_collectdeployables = "order_collect", order_crewexchangepassive = "order_crewexchange",
+    order_deploystaticdefensestrategy = "order_deployobjectatposition", order_deploytostation = "order_deployobjectatposition", order_equip = "order_repair",
+    order_middleman = "order_traderoutine", order_miningcollect = "order_miningroutine", order_miningplayer = "order_miningroutine", order_movedie = "order_explore",
+    order_moveflightbehaviour = "order_movewait", order_movegeneric = "order_movewait", order_moveracecheckpoints = "order_movewait", order_movetoobject = "order_movewait",
+    order_movetoplanet = "order_movewait", order_player_docktotrade = "order_dockat", order_police = "order_patrol", order_protectship = "order_protectposition",
+    order_protectstation = "order_protectposition", order_recycle = "order_recycledefault", order_salvagedeliver = "order_salvagedeliver_notrade",
+    order_tradeexchangenonship = "order_tradeexchange", order_tradeexchangepassive = "order_tradeexchange", order_transferworkers = "order_transferworkersroutine",
+  },
   classes = {
     personalvehicle = { 1001, "mapst_usp_xs_build" },
     police = { 1011, "mapst_usp_xs_fight" },

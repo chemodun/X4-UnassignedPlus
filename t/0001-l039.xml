@@ -5,12 +5,12 @@
         <page id="1972092421" title="Non Assegnato Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Non Assegnato Plus</t>
-            <t id="2">Aggiunge schede Non Assegnato Plus al menu Proprietà Possedute della mappa. Ogni scheda ha un proprio filtro per tipo, classe di nave, dimensione e comportamento, e raggruppa le navi non assegnate su un massimo di tre livelli, anche per settore o per prefisso del nome.</t>
+            <t id="2">Aggiunge schede Non Assegnato Plus al menu Proprietà Possedute della mappa. Ogni scheda ha un proprio filtro per tipo, classe di nave, dimensione, comportamento e ordine attuale, e raggruppa le navi non assegnate su un massimo di tre livelli, anche per settore o per prefisso del nome.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Raggruppa per:</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Gruppi comprimibili</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Prefisso del nome determinato da</t>
             <t id="90005">Separatore</t>
             <t id="90006">Lunghezza</t>
+            <t id="90007">Mantieni il nome delle schede rinominate</t>
             <t id="90900">Debug</t>
             <t id="90910">Livello di debug</t>
             <t id="90911">Nessuno</t>
             <t id="90912">Debug</t>
             <t id="90913">Traccia</t>
-            <t id="91003">Le navi in costruzione appaiono in fondo a ogni scheda al cui filtro corrispondono. Non hanno ancora ordini, quindi una scheda con un filtro sul comportamento non le mostra.</t>
+            <t id="91003">Le navi in costruzione appaiono in fondo a ogni scheda al cui filtro corrispondono. Non hanno ancora ordini, quindi una scheda con un filtro sul comportamento o sull'ordine attuale non le mostra.</t>
             <t id="91005">Il prefisso è il testo del nome della nave prima del primo separatore. Un nome senza separatore non ha prefisso. Gli spazi contano.</t>
             <t id="91006">Il prefisso è formato da questo numero di caratteri all'inizio del nome della nave. Con 0 non ci sono prefissi.</t>
+            <t id="91007">Una scheda che hai rinominato mantiene il suo nome quando ne cambi il filtro. Senza questa opzione prende allora il nome del nuovo filtro.</t>
         </page>
     </add>
 </diff>

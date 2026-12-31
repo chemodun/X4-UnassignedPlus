@@ -5,12 +5,12 @@
         <page id="1972092421" title="Non Assigné Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Non Assigné Plus</t>
-            <t id="2">Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille et comportement, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par secteur ou par préfixe du nom.</t>
+            <t id="2">Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille, comportement et ordre actuel, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par secteur ou par préfixe du nom.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grouper par :</t>
             <!-- dropdown option labels are composed in Lua from vanilla texts:
-                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  Current Order={1001,8392}  None={1042,10011} -->
             <!-- collapsible checkbox label (101) -->
             <t id="101">Groupes réductibles</t>
             <!-- hierarchical checkbox label (102) -->
@@ -65,14 +65,16 @@
             <t id="90004">Préfixe du nom déterminé par</t>
             <t id="90005">Séparateur</t>
             <t id="90006">Longueur</t>
+            <t id="90007">Conserver le nom des onglets renommés</t>
             <t id="90900">Débogage</t>
             <t id="90910">Niveau de débogage</t>
             <t id="90911">Aucun</t>
             <t id="90912">Débogage</t>
             <t id="90913">Trace</t>
-            <t id="91003">Les vaisseaux en construction apparaissent à la fin de chaque onglet dont le filtre leur correspond. Ils n'ont pas encore d'ordre : un onglet avec un filtre de comportement ne les affiche donc pas.</t>
+            <t id="91003">Les vaisseaux en construction apparaissent à la fin de chaque onglet dont le filtre leur correspond. Ils n'ont pas encore d'ordre : un onglet avec un filtre de comportement ou d'ordre actuel ne les affiche donc pas.</t>
             <t id="91005">Le préfixe est le texte du nom du vaisseau qui précède le premier séparateur. Un nom sans séparateur n'a pas de préfixe. Les espaces comptent.</t>
             <t id="91006">Le préfixe est formé de ce nombre de caractères au début du nom du vaisseau. Avec 0, il n'y a pas de préfixe.</t>
+            <t id="91007">Un onglet que vous avez renommé conserve son nom lorsque vous modifiez son filtre. Sans cette option, il prend alors le nom du nouveau filtre.</t>
         </page>
     </add>
 </diff>
