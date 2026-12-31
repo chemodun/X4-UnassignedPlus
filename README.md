@@ -90,7 +90,7 @@ The filter has eight lists: **Type**, **Ship class**, **Size**, **Behaviour**, *
 
 **Current order** is what the ship is doing right now, for example Attack or Dock, also when that belongs to its behaviour. It changes all the time, so ships come and go in such a tab.
 
-**Sector** is where the ship is now, and **Sector owner** the faction that owns that sector, or "Ownerless".
+**Sector** is where the ship is now, and **Sector owner** the faction that owns that sector, or "Ownerless". If the story renames a sector, a tab filtered by it can show the old name until one of your ships is there or you load the game again.
 
 **Owner relation** is what the owner of that sector is to you, in the levels the game itself shows for a faction: Ally, Friend, Neutral, Enemy or Hostile. Every ship is in exactly one of them. Your own sectors are an entry of their own. Sectors without an owner count as Neutral, or as "Ownerless" when you choose that in the options. For example, "Enemy + Hostile" shows every ship in dangerous space.
 
