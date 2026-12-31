@@ -79,10 +79,11 @@ local PURPOSE_ICONS = {
   fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
   salvage = "mapst_usp_m_tug", dismantling = "mapst_usp_l_compactor", build = "mapst_fs_build", neutral = "mapst_fs_other", spacesuit = "pi_spacesuit",
 }
--- Without a label; none of them is the icon of another tab of the game.
+-- Icon, and text on page 1001; none of them is the icon of another tab of the game.
 local MORE_ICONS = {
-  "mapst_mission_guidance", "mapst_mission_main", "mapst_mission_guild", "mapst_mission_upkeep",
-  "mapst_standing_orders", "mapst_filtersystem", "mapst_ao_default_global", "mapst_ao_default_object",
+  { "mapst_mission_guidance", 3329 }, { "mapst_mission_main", 3341 }, { "mapst_mission_guild", 3333 }, { "mapst_mission_upkeep", 3305 },
+  { "mapst_standing_orders", 8396 }, { "mapst_filtersystem", 3227 }, { "mapst_ao_default_global", 9171 }, { "mapst_ao_default_object", 8320 },
+  { "mapst_usp_squadleader", 1112 },
 }
 local SIZE_ICONS = {
   xs = "mapst_usp_xs_neutral", s = "mapst_ol_ship_s", m = "mapst_ol_ship_m", l = "mapst_ol_ship_l", xl = "mapst_ol_ship_xl",
@@ -320,6 +321,7 @@ local function purposeLabels()
       dismantling = ReadText(20213, 1900),
       build     = ReadText(20213, 400),
       neutral   = ReadText(PAGE_ID, 125),   -- "Other" (no vanilla equivalent)
+      racing    = ReadText(20213, 2000),
       spacesuit = ReadText(20101, 101201),  -- "Space Suit"
     }
   end
@@ -599,8 +601,7 @@ local function getIconOptions(tab, ships)
   add(VANILLA_ICON, VANILLA_ICON, ReadText(1001, 8327))  -- "Unassigned Ships"
   for _, purpose in ipairs(PURPOSE_ORDER) do add(PURPOSE_ICONS[purpose], PURPOSE_ICONS[purpose], purposeLabels()[purpose]) end
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
-  for _, icon in ipairs(MORE_ICONS) do add(icon, icon, "") end
-  add("mapst_usp_squadleader", "mapst_usp_squadleader", "")
+  for _, more in ipairs(MORE_ICONS) do add(more[1], more[1], ReadText(1001, more[2])) end
   local sizeIcons = {}  -- list, and label per icon
   for _, group in ipairs(UnassignedPlusShips.sizes) do
     local size, types = group[1], group[2]
@@ -625,11 +626,11 @@ local function getIconOptions(tab, ships)
     table.sort(symbols, function(a, b) return symbolSortText(a) < symbolSortText(b) end)
     for _, symbol in ipairs(symbols) do
       local icon = symbolTabIcon(symbol)
-      if icon then add(icon, icon, sizeIcons[icon] or "") end
+      if icon then add(icon, icon, sizeIcons[icon] or symbolName(symbol)) end
     end
   end
   for _, icon in ipairs(sizeIcons) do add(icon, icon, sizeIcons[icon]) end
-  if tab.icon ~= "" then add(tab.icon, tab.icon, "") end
+  if tab.icon ~= "" then add(tab.icon, tab.icon, tab.icon) end
   return options
 end
 

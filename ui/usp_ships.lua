@@ -44,7 +44,7 @@ UnassignedPlusShips = {
       { "fight", 1011 }, { "build", nil, "build" }, { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" },
     } },
     { "s", {
-      { "fight", 2011 }, { "heavyfighter", 2021 }, { "scout", 2001 }, { "trade", 2041 }, { "mine", 3041 }, { "neutral", nil, "neutral" }, { "racer" },
+      { "fight", 2011 }, { "heavyfighter", 2021 }, { "scout", 2001 }, { "trade", 2041 }, { "mine", 3041 }, { "neutral", nil, "neutral" }, { "racer", nil, "racing" },
       { "drone_fight", 1021, "fight" }, { "drone_trade", 1021, "trade" }, { "drone_mine", 1021, "mine" },
     } },
     { "m", {
