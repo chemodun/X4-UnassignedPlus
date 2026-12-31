@@ -62,12 +62,12 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 
 With the settings shown, the next row belongs to the tab itself:
 
-- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
+- The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
 ### Filter
 
-The filter has four lists: **Type**, **Ship class**, **Size** and **Behaviour**. A ship is shown when it matches all of them; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+The filter has four lists: **Type**, **Ship class**, **Size** and **Behaviour**. In each list you can choose **several entries**: a click adds an entry and gives it a tick, another click takes it out, and **All** clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
 
 **Ship class** is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
 
@@ -75,7 +75,7 @@ The filter has four lists: **Type**, **Ship class**, **Size** and **Behaviour**.
 
 **Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
 
-The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, and the list of behaviours follows all the others. When you change the filter and no ship has the chosen class, symbol or behaviour any more, that list returns to All.
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, and the list of behaviours follows all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All.
 
 ### Grouping
 
@@ -146,7 +146,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 - **Added**
   - Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
-  - Filter by type, ship class, size and behaviour
+  - Filter by type, ship class, size and behaviour, with several entries in each list
   - Number of ships in every group header
   - Grouping by ship class
   - Star Wars Interworlds: filter and grouping by map symbol

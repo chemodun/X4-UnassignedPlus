@@ -67,6 +67,9 @@ local MAX_LEVELS = 3
 local QUESTION_TIME = 15  -- seconds the question before a removal stays
 local ALL = "all"
 local NO_PREFIX = "\1none"
+local UNKNOWN = "unknown"  -- a ship without a class or symbol
+local CHOICE_SEPARATOR = "|"  -- several items chosen in one filter; in no type, class, symbol or order id
+local TICK = "\27[widget_tick_01] "
 
 -- Canonical sort order for each dimension.
 local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "dismantling", "build", "neutral", "spacesuit" }
@@ -243,6 +246,33 @@ local function getShipPurpose(classid, purpose)
   return PURPOSE_ICONS[purpose] and purpose or "neutral"
 end
 
+local knownChoices = {}
+--- The items chosen in a filter as list and set; nothing for ALL.
+local function getChoices(filter)
+  local choices = knownChoices[filter]
+  if not choices then
+    choices = { list = {}, set = {} }
+    if filter ~= ALL then
+      for id in string.gmatch(filter, "[^" .. CHOICE_SEPARATOR .. "]+") do
+        choices.set[id] = true
+        table.insert(choices.list, id)
+      end
+    end
+    knownChoices[filter] = choices
+  end
+  return choices
+end
+
+--- Adds an item to a filter or takes it out, in the order of the options; without any item it is ALL.
+local function toggleChoice(filter, id, options)
+  if id == ALL then return ALL end
+  local chosen, ids = getChoices(filter).set, {}
+  for _, option in ipairs(options) do
+    if option.id ~= ALL and (chosen[option.id] == true) ~= (option.id == id) then table.insert(ids, option.id) end
+  end
+  return (#ids > 0) and table.concat(ids, CHOICE_SEPARATOR) or ALL
+end
+
 --- Return the 1-based index of val in arr, or 99 when not found.
 local function indexOf(arr, val)
   for i, v in ipairs(arr) do
@@ -282,6 +312,10 @@ local function purposeLabels()
   return cachedPurposeLabels
 end
 
+local function purposeLabel(purpose)
+  return purposeLabels()[purpose] or purpose
+end
+
 local function sizeLabels()
   if not cachedSizeLabels then
     cachedSizeLabels = {
@@ -311,14 +345,14 @@ end
 local function getShipClass(component, classid)
   if Helper.isComponentClass(classid, "spacesuit") then return "spacesuit" end
   local shipType, typeName = GetComponentData(component, "shiptype", "shiptypename")
-  if not shipType or shipType == "" then return "" end
+  if not shipType or shipType == "" then return UNKNOWN end
   local class = CLASS_ALIASES[shipType] or shipType
   if not UnassignedPlusShips.classes[class] and typeName and typeName ~= "" then unknownClassLabels[class] = typeName end
   return class
 end
 
 local function classLabel(class)
-  if class == "" then return ReadText(PAGE_ID, 125) end  -- "Other"
+  if class == UNKNOWN then return ReadText(PAGE_ID, 125) end  -- "Other"
   if class == "spacesuit" then return purposeLabels()[class] end
   local entry = UnassignedPlusShips.classes[class]
   return entry and ReadText(UnassignedPlusShips.textPage, entry[1]) or unknownClassLabels[class] or class
@@ -328,7 +362,8 @@ end
 
 local function getShipSymbol(component, classid)
   if Helper.isComponentClass(classid, "spacesuit") then return "spacesuit" end
-  local symbol = GetComponentData(component, "icon") or ""
+  local symbol = GetComponentData(component, "icon")
+  if not symbol or symbol == "" then return UNKNOWN end
   if not symbolSortTexts[symbol] then symbolSortTexts[symbol] = (#SIZE_ORDER - indexOf(SIZE_ORDER, getShipSize(classid))) .. symbol end
   return symbol
 end
@@ -354,12 +389,12 @@ end
 
 --- The name of the icon as it is in the game files.
 local function symbolName(symbol)
-  return (symbol == "" or symbol == "spacesuit") and classLabel(symbol) or symbol
+  return (symbol == UNKNOWN or symbol == "spacesuit") and classLabel(symbol) or symbol
 end
 
 --- The symbol as a picture within a text, then its name.
 local function symbolText(symbol)
-  if symbol == "" then return symbolName(symbol) end
+  if symbol == UNKNOWN then return symbolName(symbol) end
   return "\27[" .. ((symbol == "spacesuit") and PURPOSE_ICONS.spacesuit or symbol) .. "] " .. symbolName(symbol)
 end
 
@@ -473,14 +508,24 @@ local function dimensionLabel(dim)
   return ReadText(PAGE_ID, 108)                              -- "Name prefix"
 end
 
+--- The items chosen in a filter in words.
+local function choicesText(filter, getLabel)
+  local labels = {}
+  for i, id in ipairs(getChoices(filter).list) do labels[i] = getLabel(id) end
+  return table.concat(labels, " + ")
+end
+
 --- The filter in words, or nil without one. The name field cannot show a picture.
 local function filterText(tab, forName)
   local parts = {}
-  if tab.filterType  ~= ALL then table.insert(parts, purposeLabels()[tab.filterType] or tab.filterType) end
-  if tab.filterClass ~= ALL then table.insert(parts, classLabel(tab.filterClass)) end
-  if tab.filterSymbol ~= ALL then table.insert(parts, (forName and symbolName or symbolText)(tab.filterSymbol)) end
-  if tab.filterSize  ~= ALL then table.insert(parts, string.upper(tab.filterSize)) end
-  if tab.filterOrder ~= ALL then table.insert(parts, orderLabel(tab.filterOrder)) end
+  local function add(filter, getLabel)
+    if filter ~= ALL then table.insert(parts, choicesText(filter, getLabel)) end
+  end
+  add(tab.filterType, purposeLabel)
+  add(tab.filterClass, classLabel)
+  add(tab.filterSymbol, forName and symbolName or symbolText)
+  add(tab.filterSize, string.upper)
+  add(tab.filterOrder, orderLabel)
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
 
@@ -508,9 +553,11 @@ local function tabName(tab)
   return (tab.name ~= "") and tab.name or automaticName(tab)
 end
 
+--- Of the first filter with exactly one item that has an icon.
 local function automaticIcon(tab)
+  local symbol = getChoices(tab.filterSymbol)
   local class = UnassignedPlusShips.classes[tab.filterClass]
-  return tab.filterSymbol ~= ALL and symbolTabIcon(tab.filterSymbol) or class and class[2] or PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
+  return #symbol.list == 1 and symbolTabIcon(tab.filterSymbol) or class and class[2] or PURPOSE_ICONS[tab.filterType] or SIZE_ICONS[tab.filterSize] or TAB_ICON
 end
 
 local function tabIcon(tab)
@@ -561,7 +608,7 @@ local function getIconOptions(tab, ships)
     local symbols = {}
     for _, ship in ipairs(ships) do
       local data = getShipData(ship)
-      if data and data.symbol ~= "" and not known[data.symbol] then
+      if data and data.symbol ~= UNKNOWN and not known[data.symbol] then
         known[data.symbol] = true
         table.insert(symbols, data.symbol)
       end
@@ -586,12 +633,13 @@ local function getIconOptions(tab, ships)
   return options
 end
 
+--- Any of the items chosen in one filter, but every filter.
 local function passesFilter(tab, data)
-  return (tab.filterType == ALL or tab.filterType == data.purpose)
-    and (tab.filterSize == ALL or tab.filterSize == data.size)
-    and (tab.filterClass == ALL or tab.filterClass == data.class)
-    and (tab.filterSymbol == ALL or tab.filterSymbol == data.symbol)
-    and (tab.filterOrder == ALL or tab.filterOrder == data.orderId)
+  return (tab.filterType == ALL or getChoices(tab.filterType).set[data.purpose])
+    and (tab.filterSize == ALL or getChoices(tab.filterSize).set[data.size])
+    and (tab.filterClass == ALL or getChoices(tab.filterClass).set[data.class])
+    and (tab.filterSymbol == ALL or getChoices(tab.filterSymbol).set[data.symbol])
+    and (tab.filterOrder == ALL or getChoices(tab.filterOrder).set[data.orderId])
 end
 
 --- The map leaves out these rows itself; done here too, so that no empty group is shown.
@@ -663,7 +711,7 @@ local function widerFilter(tab, ...)
   return filter
 end
 
---- The values that the ships passing the filter have, plus the chosen one, sorted by name.
+--- The values that the ships passing the filter have, plus the chosen ones, sorted by name.
 local function getUsedFilterOptions(filter, ships, field, chosen, getLabel, getText)
   local labels, values = {}, {}
   local function add(value)
@@ -671,7 +719,7 @@ local function getUsedFilterOptions(filter, ships, field, chosen, getLabel, getT
     labels[value] = getLabel(value)
     table.insert(values, value)
   end
-  if chosen ~= ALL then add(chosen) end
+  for _, value in ipairs(getChoices(chosen).list) do add(value) end
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
     if data and passesFilter(filter, data) then add(data[field]) end
@@ -721,7 +769,7 @@ local function hasShip(filter, ships)
   return false
 end
 
---- After a change of the filter: a class, symbol or behaviour that no ship has any more is set back to all.
+--- After a change of the filter: classes, symbols or behaviours are set back to all when no ship has any of them.
 local function dropUnusedFilters(tab, ships)
   local changed = false
   if tab.filterClass ~= ALL and not hasShip(widerFilter(tab, "filterSymbol", "filterOrder"), ships) then
@@ -1252,22 +1300,37 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local orderRow = ftable:addRow("usp_order_row", { fixed = true })
-    local function addFilter(row, col, colSpan, dim, options, key, mouseOverText)
-      local closedText = dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. ReadText(1001, 2963)  -- "All"
-      addDropDown(row, col, colSpan, options, tab[key], { textOverride = (tab[key] == ALL) and closedText or "", mouseOverText = mouseOverText or dimensionLabel(dim) }, function(id)
-        tab[key] = id
+    -- A click on an item switches it on or off.
+    local function addFilter(row, col, colSpan, dim, options, key, getLabel, mouseOverText)
+      local filter, dimLabel = tab[key], dimensionLabel(dim) .. ReadText(1001, 120) .. " "
+      local choices = getChoices(filter)
+      for _, option in ipairs(options) do
+        if choices.set[option.id] then option.text = TICK .. option.text end
+      end
+      local text = (filter == ALL) and (dimLabel .. ReadText(1001, 2963)) or choicesText(filter, getLabel)  -- "All"
+      local mouseOver = dimLabel .. ((filter == ALL) and ReadText(1001, 2963) or text) .. "\n" .. ReadText(PAGE_ID, 122)
+      addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
+        tab[key] = toggleChoice(filter, id, options)
         tab.checkFilter = dim ~= "order"
       end)
+      if #choices.list > 1 then
+        local font = Helper.standardFont
+        local scaledSize = Helper.scaleFont(font, fontSize)
+        if TruncateText(text, font, scaledSize, row[col]:getColSpanWidth() - 2 * Helper.scaleY(rowHeight)) ~= text then
+          text = getLabel(choices.list[1]) .. " +" .. (#choices.list - 1)
+        end
+      end
+      row[col].properties.textOverride = text
     end
-    addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType")
-    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterSymbol", "filterOrder"), unassigned, "class", tab.filterClass, classLabel), "filterClass")
-    addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize")
+    addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType", purposeLabel)
+    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterSymbol", "filterOrder"), unassigned, "class", tab.filterClass, classLabel), "filterClass", classLabel)
+    addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize", string.upper)
     local orderCol = 1
     if usp.hasSymbols() then
       orderCol = 3
-      addFilter(orderRow, 1, 2, "symbol", getUsedFilterOptions(widerFilter(tab, "filterSymbol", "filterOrder"), unassigned, "symbol", tab.filterSymbol, symbolSortText, symbolText), "filterSymbol")
+      addFilter(orderRow, 1, 2, "symbol", getUsedFilterOptions(widerFilter(tab, "filterSymbol", "filterOrder"), unassigned, "symbol", tab.filterSymbol, symbolSortText, symbolText), "filterSymbol", symbolText)
     end
-    addFilter(orderRow, orderCol, totalCols - orderCol + 1, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", ReadText(PAGE_ID, 119))
+    addFilter(orderRow, orderCol, totalCols - orderCol + 1, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
 
     -- *** Grouping: up to three levels ***
     local groupingRow = ftable:addRow("usp_grouping_row", { fixed = true })

@@ -36,6 +36,7 @@
             <t id="119">Default behaviour or repeat orders of a ship. It may be doing something else right now.</t>
             <t id="120">Ship class</t>
             <t id="121">Map symbol</t>
+            <t id="122">Click an entry to add it or to take it out.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>
