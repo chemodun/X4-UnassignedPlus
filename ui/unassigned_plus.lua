@@ -110,6 +110,8 @@ local usp = {
 
   -- Map entries of the player's ships, keyed by tostring(id); collected and used within one draw.
   entries       = {},
+  -- Ships left out by a collapsed group in the last draw, keyed by tostring(64-bit id).
+  hiddenShips   = {},
 
   -- Settings of the options page, read by readOptions.
   options       = {},
@@ -456,7 +458,6 @@ end
 --- Builds usp.prefixOf(name): the prefix or NO_PREFIX. Length 0 or an empty separator: no prefixes at all.
 local function setPrefixRule(options)
   local find
-  local known = {}
   if options.prefixMode == "separator" then
     usp.hasPrefixes = options.prefixSeparator ~= ""
     find = function(name)
@@ -470,13 +471,8 @@ local function setPrefixRule(options)
     find = function(name) return string.match(name, pattern) end
   end
   usp.prefixOf = function(name)
-    local prefix = known[name]
-    if prefix == nil then
-      prefix = string.match(find(name) or "", "^%s*(.-)%s*$")
-      if prefix == "" then prefix = NO_PREFIX end
-      known[name] = prefix
-    end
-    return prefix
+    local prefix = string.match(find(name) or "", "^%s*(.-)%s*$")
+    return (prefix ~= "") and prefix or NO_PREFIX
   end
 end
 
@@ -1163,10 +1159,10 @@ function usp.selectTab(component64, newMode)
   data.symbol = usp.hasSymbols() and getShipSymbol(component64, classid) or nil
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
-    -- Without a change of the tab the map does not draw the panel again. It selects the ship after this call.
-    if usp.anyCollapsed then
+    -- Without a change of the tab only some versions of the map draw the panel again; they do it first. The ship is selected after this call.
+    if usp.hiddenShips[tostring(component64)] then
       usp.shipToReveal = component64
-      redrawLater(0)
+      redrawLater(0.1, function() return usp.shipToReveal == component64 end)
     end
     return { newmode = tab.mode }
   end
@@ -1192,6 +1188,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
   usp.tab = tab
   usp.anyCollapsed = false
+  usp.hiddenShips = {}
 
   if tab.checkFilter then
     tab.checkFilter = false
@@ -1225,14 +1222,18 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     usp.menuMap.refreshInfoFrame()
   end
   -- properties: more properties of the list, such as textOverride for the text of the closed list.
+  -- onChange returns false when nothing has changed: no redraw then.
   local function addDropDown(row, col, colSpan, options, startOption, properties, onChange)
     properties.startOption, properties.height = startOption, rowHeight
     row[col]:setColSpan(colSpan):createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
     row[col].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
     row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate = false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
-      onChange(id)
-      applyChange()
+      if onChange(id) == false then
+        usp.menuMap.noupdate = false
+      else
+        applyChange()
+      end
     end
   end
   local function addButton(row, col, colSpan, text, mouseOverText, active, onClick)
@@ -1299,12 +1300,20 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   if not tab.folded then
     -- *** Icon and name ***
     local nameRow = ftable:addRow("usp_name_row", { fixed = true })
-    addDropDown(nameRow, 1, 2, getIconOptions(tab, infoTableData.unassignedShips), (tab.icon ~= "") and tab.icon or "automatic", { mouseOverText = ReadText(PAGE_ID, 117) }, function(id) tab.icon = (id ~= "automatic") and id or "" end)
+    addDropDown(nameRow, 1, 2, getIconOptions(tab, infoTableData.unassignedShips), (tab.icon ~= "") and tab.icon or "automatic", { mouseOverText = ReadText(PAGE_ID, 117) }, function(id)
+      local icon = (id ~= "automatic") and id or ""
+      if icon == tab.icon then return false end
+      tab.icon = icon
+    end)
     nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
+      if not textchanged then
+        usp.menuMap.noupdate = false
+        return
+      end
       -- Escape hands over an empty text that is not confirmed.
-      if textchanged and (isconfirmed or text ~= "") then tab.name = (text ~= automaticName(tab)) and text or "" end
+      if isconfirmed or text ~= "" then tab.name = (text ~= automaticName(tab)) and text or "" end
       applyChange()
     end
 
@@ -1322,7 +1331,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       local text = (filter == ALL) and (dimLabel .. ReadText(1001, 2963)) or choicesText(filter, getLabel)  -- "All"
       local mouseOver = dimLabel .. ((filter == ALL) and ReadText(1001, 2963) or text) .. "\n" .. ReadText(PAGE_ID, 122)
       addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
-        tab[key] = toggleChoice(filter, id, options)
+        local newFilter = toggleChoice(filter, id, options)
+        if newFilter == filter then return false end
+        tab[key] = newFilter
         tab.checkFilter = true
       end)
       if #choices.list > 1 then
@@ -1353,6 +1364,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       if dim == "prefix" then properties.mouseOverText = title .. "\n" .. prefixRuleText() end
       if dim == "order" then properties.mouseOverText = title .. "\n" .. ReadText(PAGE_ID, 119) end
       addDropDown(groupingRow, place[1], place[2], getGroupingOptions(dims, level), dim or "none", properties, function(id)
+        if id == (dim or "none") then return false end
         -- All groups collapsed: the new ones start collapsed too.
         local allCollapsed = tab.collapsible and next(counts) ~= nil
         for key in pairs(counts) do
@@ -1399,6 +1411,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addShipSection("usp_ships_flat", ships)
   else
     local numDims = #dims
+
+    local function hideShips(groupShips)
+      for _, ship in ipairs(groupShips) do usp.hiddenShips[tostring(ConvertStringTo64Bit(tostring(ship)))] = true end
+    end
 
     -- Render one group-header row with optional +/- toggle button and left-aligned label.
     -- container: the table or rowGroup to add the row into.
@@ -1491,6 +1507,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           if isChainVisible(group.keyParts, numDims) then
             numDisplayed = renderShipRows(usp.isV9 and rowGroups[numDims] or nil,
               group.ships, shipIteration)
+          else
+            hideShips(group.ships)
           end
         end
       else
@@ -1501,6 +1519,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
           renderGroupHeader(ftable, groupKey, group.label, expanded)
           if expanded then
             addShipSection("usp_grp_" .. groupKey, group.ships)
+          else
+            hideShips(group.ships)
           end
         end
       end
