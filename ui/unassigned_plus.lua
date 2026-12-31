@@ -1533,17 +1533,21 @@ end
 -- *** display callback ***
 
 --- What the button for all can fold: groups by header key and ships with a "+" of the game by component key. nil without any.
-local function readUnfold(tab, groupKeys, ships, infoTableData)
+--- groups: only those that can be collapsed. Open is what can be seen: the headers of the top level, without any the ships.
+local function readUnfold(tab, groups, groupKeys, ships, infoTableData)
   local carriers, anyOpen = {}, false
-  for key in pairs(groupKeys) do anyOpen = anyOpen or tab.groupExpandState[key] ~= false end
+  for _, group in ipairs(groups) do
+    local topKey = table.concat(group.keyParts, KEY_SEPARATOR, 1, tab.hierarchical and 1 or #group.keyParts)
+    anyOpen = anyOpen or tab.groupExpandState[topKey] ~= false
+  end
   for _, ship in ipairs(ships) do
     local key = tostring(ship)
-    if #(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0) then
+    if (#(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0)) and isShownByMap(ship) then
       table.insert(carriers, key)
-      anyOpen = anyOpen or usp.menuMap.isPropertyExtended(key)
+      anyOpen = anyOpen or #groups == 0 and usp.menuMap.isPropertyExtended(key)
     end
   end
-  if #carriers == 0 and next(groupKeys) == nil then return nil end
+  if #carriers == 0 and #groups == 0 then return nil end
   return { tab = tab, groupKeys = groupKeys, carriers = carriers, anyOpen = anyOpen }
 end
 
@@ -1663,7 +1667,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     for key in pairs(counts) do tab.groupExpandState[key] = false end
     tab.collapseAllOnNextRender = false
   end
-  usp.unfold = readUnfold(tab, canCollapse and counts or {}, ships, infoTableData)
+  usp.unfold = readUnfold(tab, canCollapse and groups or {}, canCollapse and counts or {}, ships, infoTableData)
   if not usp.isV9 then  -- 8.00 leaves the line with the name of the tab to the list
     local nameRow = ftable:addRow(false, { fixed = true, bgColor = Color["row_background_blue"] })
     nameRow[1]:setColSpan(totalCols):createText(tabName(tab), Helper.headerRowCenteredProperties)
@@ -1818,7 +1822,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
 
   --- The section of the map; on 8.00 row by row, as its section starts with a header even without a name.
   local function addShipSection(id, sectionShips)
-    if usp.isV9 or #sectionShips == 0 then
+    if #sectionShips == 0 and not usp.isV9 then  -- the section of 8.00 would add a title without text
+      ftable:addRow(false, {})[2]:setColSpan(totalCols - 1):createText(noneText)
+      return
+    end
+    if usp.isV9 then
       numDisplayed = usp.menuMap.createPropertySection(
         instance, id, ftable, nil, sectionShips, noneText, nil, numDisplayed, nil, usp.menuMap.propertySorterType)
       return
