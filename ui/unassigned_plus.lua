@@ -601,21 +601,14 @@ local function getOwnerRelation(owner)
   return UNKNOWN
 end
 
-local sectorLabels = { [UNKNOWN] = "?" }  -- by macro
-
 --- Of the sector an object is in.
 local function getSectorData(object)
   local sector = GetComponentData(object, "sectorid")
   local key = tostring(sector)
   local data = usp.sectors[key]
   if not data then
-    local macro, owner, name
-    if sector then macro, owner, name = GetComponentData(sector, "macro", "owner", "name") end
-    if macro and name and name ~= "" and name ~= sectorLabels[macro] then
-      -- A plot can rename a sector: the tabs named after it get the new name after this draw.
-      usp.sectorRenamed = usp.sectorRenamed or sectorLabels[macro] ~= nil
-      sectorLabels[macro] = name
-    end
+    local macro, owner
+    if sector then macro, owner = GetComponentData(sector, "macro", "owner") end
     owner = (owner and owner ~= "") and owner or UNKNOWN
     data = { macro = macro or UNKNOWN, owner = owner, relation = (owner ~= UNKNOWN) and getOwnerRelation(owner) or UNKNOWN }
     usp.sectors[key] = data
@@ -623,19 +616,8 @@ local function getSectorData(object)
   return data
 end
 
---- Also for a chosen sector without a ship. The macro has the name that the sector had at the start of the game.
-local function readSectorLabels()
-  usp.areSectorLabelsRead = true
-  for _, cluster in ipairs(GetClusters(true)) do
-    for _, sector in ipairs(GetSectors(cluster)) do
-      local macro, name = GetComponentData(sector, "macro", "name")
-      if macro and name and name ~= "" then sectorLabels[macro] = name end
-    end
-  end
-end
-
+local sectorLabels = { [UNKNOWN] = "?" }
 local function sectorLabel(macro)
-  if not sectorLabels[macro] and not usp.areSectorLabelsRead then readSectorLabels() end
   if not sectorLabels[macro] then
     local name = GetMacroData(macro, "name")
     sectorLabels[macro] = (name and name ~= "") and name or macro
@@ -1836,10 +1818,6 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, constructions))
   end
 
-  if usp.sectorRenamed then
-    usp.sectorRenamed = false
-    placeExtraTabs()
-  end
   usp.entries, usp.sectors = {}, {}
   return { numdisplayed = numDisplayed }
 end
