@@ -1,6 +1,6 @@
 # Unassigned Plus
 
-Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size and Behaviour and groups them by Type, Ship class, Size, Behaviour, Sector or Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size and Behaviour and groups them by Type, Ship class, Size, Behaviour, Sector or, if you set it up, Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 ## Features
 
@@ -92,7 +92,7 @@ Available options:
 - **Size** - group by hull class: XL, L, M, S, XS.
 - **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Sector** - group by the ship's current sector.
-- **Name prefix** - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule.
+- **Name prefix** - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule. Offered only after you have set a length or a separator there.
 
 ![Grouping applied](docs/images/grouping.png)
 
@@ -124,9 +124,9 @@ But in addition the sorting by size and sector has also effect on groups itself.
 - **Hide Original Unassigned Ships Tab**: When enabled, the vanilla Unassigned Ships tab is removed from the tab strip. Disabled automatically if the vanilla tab was already hidden by another mod.
 - **Save Tab configuration on change**: When enabled (default), all tabs with their settings are saved to the game save whenever they change and restored automatically on the next session.
 - **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a behaviour filter does not show them.
-- **Name prefix is found by**: **Separator** or **Regular expression**.
-- **Separator**: The prefix is the text of the ship name before the first separator. Default: " - " (space, dash, space).
-- **Regular expression**: The prefix is the first group in brackets, or the whole match without a group. For example `^(\w+) ` takes the first word, and `^\[(.*?)\]` the text in square brackets at the beginning. Supported are `.`, `[ ]`, `\d`, `\w`, `\s`, `\b`, `^`, `$`, `|`, `( )`, `(?: )`, `*`, `+`, `?`, `{m,n}`, their lazy forms, and `(?i)` at the beginning to ignore the case of the letters A to Z. An expression that is not valid or takes too long is reported in the tab, which then shows its ships without this grouping.
+- **Name prefix is found by**: **Length** (default) or **Separator**.
+- **Length**: The prefix is this number of characters at the beginning of the ship name, up to 20, in any alphabet. A shorter name is a prefix as a whole. Default: 0, which means no prefixes: the tab then does not offer them.
+- **Separator**: The prefix is the text of the ship name before the first separator. A ship without the separator in its name has no prefix. Default: " - " (space, dash, space). An empty separator means no prefixes.
 - **Debug Level**: Writes details to the debug log, for a report to the author.
 
 ## Credits
@@ -150,7 +150,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
   - Number of ships in every group header
   - Grouping by ship class
   - Star Wars Interworlds: filter and grouping by map symbol
-  - Grouping by name prefix, found by a separator or a regular expression
+  - Grouping by name prefix, found by its length or by a separator; off until you set it in the options
   - Option to show ships in construction in the tabs whose filter they match
 - **Changed**
   - The settings of a tab are folded into one line that says what it shows

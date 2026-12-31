@@ -114,6 +114,9 @@ local usp = {
   -- Settings of the options page, read by readOptions.
   options       = {},
 
+  -- Whether the options define a name prefix, set by setPrefixRule.
+  hasPrefixes   = false,
+
   -- Vanilla "unassignedships" tab entry saved while it is hidden.
   -- nil means the tab is currently visible in propertyCategories.
   hiddenVanillaTab = nil,
@@ -125,6 +128,15 @@ local function splitMode(mode)
   local dims = {}
   if mode ~= "none" then
     for dim in string.gmatch(mode, "[^_]+") do table.insert(dims, dim) end
+  end
+  return dims
+end
+
+--- The grouping levels in use: the name prefix only while the options define one.
+local function groupingDims(tab)
+  local dims = splitMode(tab.groupingMode)
+  for i = #dims, 1, -1 do
+    if dims[i] == "prefix" and not usp.hasPrefixes then table.remove(dims, i) end
   end
   return dims
 end
@@ -441,32 +453,21 @@ end
 
 -- *** name prefix ***
 
---- Builds usp.prefixOf(name): the prefix or NO_PREFIX. A rule that does not work sets usp.prefixRuleFailed.
+--- Builds usp.prefixOf(name): the prefix or NO_PREFIX. Length 0 or an empty separator: no prefixes at all.
 local function setPrefixRule(options)
   local find
   local known = {}
-  usp.prefixRuleFailed = false
-  if options.prefixMode == "regex" then
-    local match, reason = UnassignedPlusRegex(options.prefixRegex)
-    if not match then
-      debug("regular expression refused: " .. tostring(reason))
-      usp.prefixRuleFailed = true
-    end
+  if options.prefixMode == "separator" then
+    usp.hasPrefixes = options.prefixSeparator ~= ""
     find = function(name)
-      if usp.prefixRuleFailed then return nil end
-      local prefix, tooSlow = match(name)
-      if tooSlow then
-        debug("regular expression takes too long for: " .. name)
-        usp.prefixRuleFailed = true
-      end
-      return prefix
-    end
-  else
-    find = function(name)
-      if options.prefixSeparator == "" then return nil end
       local first = string.find(name, options.prefixSeparator, 1, true)
       return first and string.sub(name, 1, first - 1)
     end
+  else
+    usp.hasPrefixes = options.prefixLength > 0
+    -- Characters, not bytes: a first byte and the UTF-8 bytes that follow it.
+    local pattern = "^" .. string.rep("[^\128-\191]?[\128-\191]*", options.prefixLength)
+    find = function(name) return string.match(name, pattern) end
   end
   usp.prefixOf = function(name)
     local prefix = known[name]
@@ -480,8 +481,8 @@ local function setPrefixRule(options)
 end
 
 local function prefixRuleText()
-  local isRegex = usp.options.prefixMode == "regex"
-  return ReadText(PAGE_ID, isRegex and 90006 or 90005) .. ReadText(1001, 120) .. " \"" .. (isRegex and usp.options.prefixRegex or usp.options.prefixSeparator) .. "\"\n" .. ReadText(PAGE_ID, 143)
+  local bySeparator = usp.options.prefixMode == "separator"
+  return ReadText(PAGE_ID, bySeparator and 90005 or 90006) .. ReadText(1001, 120) .. " " .. (bySeparator and ("\"" .. usp.options.prefixSeparator .. "\"") or usp.options.prefixLength) .. "\n" .. ReadText(PAGE_ID, 143)
 end
 
 local function readOptions()
@@ -489,9 +490,9 @@ local function readOptions()
   debugLevel = saved["debugLevel"] or "none"
   usp.options = {
     showConstruction = saved["showConstruction"] == 1 or saved["showConstruction"] == true,
-    prefixMode       = saved["prefixMode"] or "separator",
+    prefixMode       = saved["prefixMode"] or "length",
+    prefixLength     = math.floor(tonumber(saved["prefixLength"]) or 0),
     prefixSeparator  = saved["prefixSeparator"] or " - ",
-    prefixRegex      = saved["prefixRegex"] or "",
   }
   setPrefixRule(usp.options)
 end
@@ -532,7 +533,7 @@ end
 --- What the tab shows, in one line: the filter, then the grouping.
 local function ruleText(tab)
   local text = filterText(tab) or ReadText(PAGE_ID, 110)
-  local dims = splitMode(tab.groupingMode)
+  local dims = groupingDims(tab)
   if #dims == 0 then return text end
   for i, dim in ipairs(dims) do dims[i] = dimensionLabel(dim) end
   return text .. " | " .. ReadText(PAGE_ID, 100) .. " " .. table.concat(dims, ", ")
@@ -758,7 +759,7 @@ local function getGroupingOptions(dims, level)
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
   for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "sector", "prefix" }) do
-    if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) then
+    if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) and (dim ~= "prefix" or usp.hasPrefixes) then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
   end
@@ -789,9 +790,9 @@ local function dropUnusedFilters(tab, ships)
 end
 
 --- "none" at a level ends the grouping there; a later level with the same choice is dropped.
-local function changeGrouping(mode, level, id)
+local function changeGrouping(oldDims, level, id)
   local dims = {}
-  for i, dim in ipairs(splitMode(mode)) do
+  for i, dim in ipairs(oldDims) do
     if i < level then
       table.insert(dims, dim)
     elseif i > level and id ~= "none" and dim ~= id then
@@ -1200,17 +1201,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
   end
   local ships  = filterShips(tab, infoTableData.unassignedShips)
-  local dims   = splitMode(tab.groupingMode)
-  local shownDims = dims
-  local groups = buildGroups(ships, shownDims)
-  local prefixFailed = usp.prefixRuleFailed and string.find(tab.groupingMode, "prefix", 1, true) ~= nil
-  if prefixFailed then
-    shownDims = {}
-    for _, dim in ipairs(dims) do
-      if dim ~= "prefix" then table.insert(shownDims, dim) end
-    end
-    groups = buildGroups(ships, shownDims)
-  end
+  local dims   = groupingDims(tab)
+  local groups = buildGroups(ships, dims)
   trace(string.format("tab %s: %d of %d ships, %d groups", tab.mode, #ships, #infoTableData.unassignedShips, groups and #groups or 0))
   local maxIcons  = infoTableData.maxIcons
   local totalCols = 5 + maxIcons
@@ -1218,8 +1210,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local rowHeight = cfg.mapRowHeight  or 30
   local fontSize  = cfg.mapFontSize   or Helper.standardFontSize
   local noneText  = "-- " .. ReadText(1001, 34) .. " --"
-  local isNested  = tab.hierarchical and #shownDims > 1
-  local hierarchyLevels = isNested and #shownDims or 0
+  local isNested  = tab.hierarchical and #dims > 1
+  local hierarchyLevels = isNested and #dims or 0
   local counts    = countHeaders(tab, groups)
   if usp.shipToReveal then
     revealShip(tab, ships, groups, usp.shipToReveal)
@@ -1366,7 +1358,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         for key in pairs(counts) do
           if tab.groupExpandState[key] ~= false then allCollapsed = false end
         end
-        tab.groupingMode            = changeGrouping(tab.groupingMode, level, id)
+        tab.groupingMode            = changeGrouping(dims, level, id)
         tab.collapseAllOnNextRender = allCollapsed and tab.groupingMode ~= "none"
         tab.groupExpandState        = {}
       end)
@@ -1389,11 +1381,6 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end
   end
 
-  if prefixFailed then
-    local warningRow = ftable:addRow(false, { fixed = true })
-    warningRow[1]:setColSpan(totalCols):createText(ReadText(PAGE_ID, 142), { fontsize = fontSize, color = Color["text_warning"], mouseOverText = prefixRuleText() })
-  end
-
   --- The section of the map; on 8.00 row by row, as its section starts with a header even without a name.
   local function addShipSection(id, sectionShips)
     if usp.isV9 or #sectionShips == 0 then
@@ -1408,10 +1395,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   -- ── Ship sections ──────────────────────────────────────────────────────────
-  if #shownDims == 0 then
+  if #dims == 0 then
     addShipSection("usp_ships_flat", ships)
   else
-    local numDims = #shownDims
+    local numDims = #dims
 
     -- Render one group-header row with optional +/- toggle button and left-aligned label.
     -- container: the table or rowGroup to add the row into.

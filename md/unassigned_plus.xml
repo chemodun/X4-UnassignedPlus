@@ -34,13 +34,13 @@
           <set_value name="$config.$showConstruction" exact="false" />
         </do_if>
         <do_if value="$config.$prefixMode? == false">
-          <set_value name="$config.$prefixMode" exact="'separator'" />
+          <set_value name="$config.$prefixMode" exact="'length'" />
         </do_if>
         <do_if value="$config.$prefixSeparator? == false">
           <set_value name="$config.$prefixSeparator" exact="' - '" />
         </do_if>
-        <do_if value="$config.$prefixRegex? == false">
-          <set_value name="$config.$prefixRegex" exact="'^([A-Z]+) - '" />
+        <do_if value="$config.$prefixLength? == false">
+          <set_value name="$config.$prefixLength" exact="0" />
         </do_if>
         <do_if value="$config.$debugLevel? == false">
           <set_value name="$config.$debugLevel" exact="'none'" />
@@ -102,18 +102,30 @@
           <param name="title" value="{1972092421, 108}" />
         </run_actions>
         <set_value name="$dropdownOptions" exact="[
-          table[$text = {1972092421, 90005}, $value = 'separator'],
-          table[$text = {1972092421, 90006}, $value = 'regex']
+          table[$text = {1972092421, 90006}, $value = 'length'],
+          table[$text = {1972092421, 90005}, $value = 'separator']
         ]" />
         <run_actions ref="md.Options_Helper.Add_Dropdown">
           <param name="id" value="'prefixMode'" />
           <param name="options" value="$dropdownOptions" />
-          <param name="currentIndex" value="if $config.$prefixMode == 'regex' then 2 else 1" />
+          <param name="currentIndex" value="if $config.$prefixMode == 'separator' then 2 else 1" />
           <param name="col" value="1" />
           <param name="textColSpan" value="6" />
           <param name="text" value="{1972092421, 90004}" />
           <param name="dropdownColSpan" value="6" />
           <param name="handle" value="Handle_Dropdown_Changed" />
+        </run_actions>
+        <run_actions ref="md.Options_Helper.Add_Slider">
+          <param name="id" value="'prefixLength'" />
+          <param name="text" value="{1972092421, 90006}" />
+          <param name="textColSpan" value="6" />
+          <param name="colSpan" value="6" />
+          <param name="min" value="0" />
+          <param name="max" value="20" />
+          <param name="step" value="1" />
+          <param name="data" value="$config" />
+          <param name="handle" value="Handle_Slider_Changed" />
+          <param name="mouseOverText" value="{1972092421, 91006}" />
         </run_actions>
         <run_actions ref="md.Options_Helper.Add_EditBox">
           <param name="id" value="'prefixSeparator'" />
@@ -124,17 +136,6 @@
           <param name="data" value="$config" />
           <param name="handle" value="Handle_EditBox_Changed" />
           <param name="mouseOverText" value="{1972092421, 91005}" />
-        </run_actions>
-        <run_actions ref="md.Options_Helper.Add_EditBox">
-          <param name="id" value="'prefixRegex'" />
-          <param name="col" value="1" />
-          <param name="textColSpan" value="6" />
-          <param name="text" value="{1972092421, 90006}" />
-          <param name="boxColSpan" value="6" />
-          <param name="data" value="$config" />
-          <param name="maxChars" value="100" />
-          <param name="handle" value="Handle_EditBox_Changed" />
-          <param name="mouseOverText" value="{1972092421, 91006}" />
         </run_actions>
         <run_actions ref="md.Options_Helper.Add_Title_Row">
           <param name="title" value="{1972092421, 90900}" />
@@ -197,6 +198,21 @@
         <include_actions ref="DefaultConfig" />
         <set_value name="$resultTable" exact="$config" />
         <include_actions ref="md.Options_Helper.Process_EditBox_Changed" />
+        <debug_text text="'UnassignedPlus: %s set to %s' . [event.param.$echo.$valueId, @$config.{event.param.$echo.$valueId}]" chance="if $config.$debugLevel == 'none' then 0 else 100" />
+        <raise_lua_event name="'UnassignedPlus.ConfigChanged'" />
+        <remove_value name="$config" />
+        <remove_value name="$resultTable" />
+      </actions>
+    </cue>
+
+    <cue name="Handle_Slider_Changed" instantiate="true" version="1">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <actions>
+        <include_actions ref="DefaultConfig" />
+        <set_value name="$resultTable" exact="$config" />
+        <include_actions ref="md.Options_Helper.Process_Slider_Changed" />
         <debug_text text="'UnassignedPlus: %s set to %s' . [event.param.$echo.$valueId, @$config.{event.param.$echo.$valueId}]" chance="if $config.$debugLevel == 'none' then 0 else 100" />
         <raise_lua_event name="'UnassignedPlus.ConfigChanged'" />
         <remove_value name="$config" />

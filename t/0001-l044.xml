@@ -50,9 +50,8 @@
 
             <!-- order fallback label (140) -->
             <t id="140">Standby</t>
-            <!-- group label, warning and hint for the name prefix (141-143) -->
+            <!-- group label and hint for the name prefix (141, 143) -->
             <t id="141">No prefix</t>
-            <t id="142">The regular expression for the name prefix does not work</t>
             <t id="143">Set in Options Menu > Extension options > Unassigned Plus.</t>
 
             <!-- status messages (1000+) -->
@@ -65,15 +64,15 @@
             <t id="90003">Show ships in construction</t>
             <t id="90004">Name prefix is found by</t>
             <t id="90005">Separator</t>
-            <t id="90006">Regular expression</t>
+            <t id="90006">Length</t>
             <t id="90900">Debug</t>
             <t id="90910">Debug Level</t>
             <t id="90911">None</t>
             <t id="90912">Debug</t>
             <t id="90913">Trace</t>
             <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with a behaviour filter does not show them.</t>
-            <t id="91005">The prefix is the text of the ship name before the first separator. Spaces count.</t>
-            <t id="91006">The prefix is the first group in brackets, or the whole match without a group.</t>
+            <t id="91005">The prefix is the text of the ship name before the first separator. A name without the separator has no prefix. Spaces count.</t>
+            <t id="91006">The prefix is this number of characters at the beginning of the ship name. With 0 there are no prefixes.</t>
         </page>
     </add>
 </diff>
