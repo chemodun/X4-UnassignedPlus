@@ -1353,8 +1353,9 @@ end
 --- A click on a button draws the panel again before the name field is closed: the typed name is taken at the start of a draw.
 local function takeTypedName()
   local typed = usp.typedName
-  if not typed then return end
-  usp.typedName, typed.tab.name = nil, typed.text
+  usp.typedName = nil
+  if not typed or typed.text == tabName(typed.tab) then return end
+  typed.tab.name = typed.text
   saveDisplayConfig()
   placeExtraTabs()
 end
