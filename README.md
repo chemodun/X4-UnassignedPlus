@@ -90,7 +90,7 @@ The filter has five lists: **Type**, **Ship class**, **Size**, **Behaviour** and
 
 **Current order** is what the ship is doing right now, for example Attack or Dock, also when that belongs to its behaviour. It changes all the time, so ships come and go in such a tab.
 
-The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, and the list of current orders follows all the others. When you change the filter and no ship has any of the chosen classes, symbols, behaviours or orders any more, that list returns to All.
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, and the list of current orders follows all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order stays, also while no ship has it.
 
 ### Grouping
 
