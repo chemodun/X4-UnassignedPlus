@@ -18,6 +18,8 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [*] [b]Compatible with X4 8.00 and 9.00[/b].
 [/list]
 [h2][b]Requirements[/b][/h2]
+
+All of these mods are needed. If one is missing, the game does not load Unassigned Plus and its tab does not appear.
 [list]
 [*] [b]X4: Foundations[/b]: Version [b]8.00HF4[/b] or higher and [b]UI Extensions and HUD[/b]: Version [b]v8.0.4.x[/b] or higher by [url=https://next.nexusmods.com/profile/kuertee?gameId=2659]kuertee[/url]:
 [list]
@@ -50,6 +52,11 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [list]
 [*] [b]Steam Workshop[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3715487702]Unassigned Plus[/url] - only for [b]Game version 9.00[/b] with latest Steam version of the [b]UI Extensions and HUD[/b] mod.
 [*] [b]Nexus Mods[/b]: [url=https://www.nexusmods.com/x4foundations/mods/2090]Unassigned Plus[/url]
+[/list]
+[h2]Update from version 8.00.02[/h2]
+[list]
+[*] Your saved grouping is kept. Only a fourth grouping level is dropped.
+[*] Nexus Mods: the new version has to overwrite the files of the old one. Then check in the list of extensions that there are not two mods with the name [b]Unassigned Plus[/b]. If there are, remove the one whose id is not [b]ws_3715487702[/b] (the [b]id[/b] is in the file [b]content.xml[/b] in the folder of the mod).
 [/list]
 [h2][b]Save state[/b][/h2]
 
@@ -162,28 +169,23 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [list]
 [*] [b]Added[/b]
 [list]
-[*] Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
-[*] Filter by type, ship class, size and behaviour, with several entries in each list
-[*] Number of ships in every group header
-[*] Grouping by ship class
+[*] Several tabs, each with its own name, icon, filter and grouping
+[*] Filter by type, ship class, size and behaviour
+[*] Grouping by ship class and by name prefix
+[*] Option to show ships in construction
 [*] Star Wars Interworlds: filter and grouping by map symbol
-[*] Grouping by name prefix, found by its length or by a separator; off until you set it in the options
-[*] Option to show ships in construction in the tabs whose filter they match
+[*] Bulgarian translation
 [/list]
 [*] [b]Changed[/b]
 [list]
-[*] The settings of a tab are folded into one line that says what it shows
-[*] Three lists instead of one for the grouping, with up to three levels. Your saved grouping is kept, only a fourth level is dropped
-[*] "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
-[*] [b]Important[/b]: [b]Print Extension List[/b] and [b]Lua Log API[/b] are required now, and [b]Options Helper[/b] from version 1.30. Without them the game does not load this mod and the tab is missing
-[*] [b]Important for the Nexus Mods version[/b]: the id of the extension is now [b]ws_3715487702[/b], the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
+[*] Up to three grouping levels instead of four
+[*] "Order" is now "Behaviour"
+[*] [b]New required mods[/b]: [b]Print Extension List[/b] and [b]Lua Log API[/b], and [b]Options Helper[/b] 1.30 or higher
+[*] [b]Nexus Mods[/b]: let the new version overwrite the old files, then check that the mod is not listed twice. If it is, remove the one whose id is not [b]ws_3715487702[/b]
 [/list]
 [*] [b]Fixed[/b]
 [list]
-[*] Grouping by behaviour: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
-[*] "Collapse all" also collapses the upper levels of nested groups
-[*] Groups without a ship that matches the map search are no longer shown
-[*] Game version 8.00: no empty row below each group header
+[*] Ships with repeat orders were listed under "Hold Position"
 [/list]
 [/list]
 [h2][8.00.02] - 2026-06-27[/h2]
