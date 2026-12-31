@@ -70,14 +70,20 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 [*] [b]+[/b] copies this tab and opens the copy, up to nine tabs.
 [*] [b]X[/b] removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
 [/list]
+[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/tabs.png[/img]
+
 With the settings shown, the next row belongs to the tab itself:
 [list]
 [*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
 [*] The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 [/list]
+[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/icons.png[/img]
+
 [size=3][u][i]Filter[/i][/u][/size]
 
 The filter has four lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b] and [b]Behaviour[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+
+[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/filter.png[/img]
 
 [b]Ship class[/b] is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
 
@@ -152,7 +158,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [/list]
 [size=3][u][b]Changelog[/b][/u][/size]
 
-[size=3][u][i][8.00.03] - 2027-01-??[/i][/u][/size]
+[size=3][u][i][8.01.01] - 2027-01-??[/i][/u][/size]
 [list]
 [*] [b]Added[/b]
 [list]
@@ -167,9 +173,9 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [*] [b]Changed[/b]
 [list]
 [*] The settings of a tab are folded into one line that says what it shows
-[*] Three lists instead of one for the grouping, with up to three levels
+[*] Three lists instead of one for the grouping, with up to three levels. Your saved grouping is kept, only a fourth level is dropped
 [*] "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
-[*] [b]Print Extension List[/b] and [b]Lua Log API[/b] are required, [b]Options Helper[/b] from version 1.30
+[*] [b]Important[/b]: [b]Print Extension List[/b] and [b]Lua Log API[/b] are required now, and [b]Options Helper[/b] from version 1.30. Without them the game does not load this mod and the tab is missing
 [*] [b]Important for the Nexus Mods version[/b]: the id of the extension is now [b]ws_3715487702[/b], the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
 [/list]
 [*] [b]Fixed[/b]
