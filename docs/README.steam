@@ -1,15 +1,18 @@
 [h1]Unassigned Plus[/h1]
 
-Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. A dropdown at the top of the tab lets you auto-group unassigned ships into folders by Type, Size, Order, Sector, or any combination of all four - with optional collapsible groups and hierarchical nesting.
+Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size and Behaviour and groups them by Type, Ship class, Size, Behaviour, Sector or Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 [h2][b]Features[/b][/h2]
 [list]
 [*] [b]Unassigned Plus tab[/b]: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
-[*] [b]Flexible grouping[/b]: Ships can be grouped by any single dimension or any combination of up to four dimensions: [b]Type[/b] (Purpose), [b]Size[/b], [b]Order[/b], [b]Sector[/b]. All permutations are available in the dropdown.
-[*] [b]Hierarchical groups[/b]: When multiple grouping dimensions are selected, enable the [b]Hierarchical[/b] checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
-[*] [b]Collapsible groups[/b]: Enable the [b]Collapsible[/b] checkbox to add +/- toggle buttons to group headers. A master expand/collapse button appears in the section header row. Collapsed state is preserved when re-opening the tab.
-[*] [b]Group ordering[/b]: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Build, Other); Size groups are sorted largest-first; Order and Sector groups are sorted alphabetically.
-[*] [b]Save configuration[/b]: When the [b]Save Tab configuration on change[/b] option is enabled (default: on), the current grouping mode, hierarchical, and collapsible settings are persisted to the save file and restored on the next session.
+[*] [b]Several tabs[/b]: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
+[*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b] and [b]Behaviours[/b]. The settings are folded into one line that says what the tab shows.
+[*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
+[*] [b]Ships in construction[/b]: Optionally listed at the end of every tab whose filter they match.
+[*] [b]Nested groups[/b]: With two or three grouping levels, enable the [b]Nested groups[/b] checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
+[*] [b]Collapsible groups[/b]: Enable the [b]Collapsible[/b] checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
+[*] [b]Group ordering[/b]: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Ship class, Behaviour, Sector and Name prefix groups are sorted alphabetically.
+[*] [b]Save configuration[/b]: When the [b]Save Tab configuration on change[/b] option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 [*] [b]Hide vanilla tab[/b]: Optionally hide the original Unassigned Ships tab to reduce clutter.
 [*] [b]Tab positioning[/b]: The tab is placed immediately after the vanilla Unassigned Ships tab.
 [*] [b]Compatible with X4 8.00 and 9.00[/b].
@@ -19,6 +22,7 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [*] [b]X4: Foundations[/b]: Version [b]8.00HF4[/b] or higher and [b]UI Extensions and HUD[/b]: Version [b]v8.0.4.x[/b] or higher by [url=https://next.nexusmods.com/profile/kuertee?gameId=2659]kuertee[/url]:
 [list]
 [*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/552]UI Extensions and HUD[/url]
+[*] With [b]Star Wars Interworlds[/b] the version inside that mod is too old. Install the version for 8.00 and then [url=https://www.nexusmods.com/x4foundations/mods/2134]kuertee UI Extensions and HUD for SWI[/url], which loads it after Star Wars Interworlds.
 [/list]
 [*] [b]X4: Foundations[/b]: Version [b]9.00[/b] or higher and [b]UI Extensions and HUD[/b]: Version [b]v9.0.0.5[/b] or higher by [url=https://next.nexusmods.com/profile/kuertee?gameId=2659]kuertee[/url].
 [*] [b]Mod Support APIs[/b]: Version 1.95 or higher by [url=https://next.nexusmods.com/profile/sirnukes?gameId=2659]SirNukes[/url]:
@@ -26,10 +30,20 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2042901274]SirNukes Mod Support APIs[/url]
 [*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/503]Mod Support APIs[/url].
 [/list]
-[*] [b]Options Helper[/b]: Version 1.0 or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url]:
+[*] [b]Options Helper[/b]: Version 1.30 or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url]:
 [list]
 [*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3715253556]Options Helper[/url]
 [*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2089]Options Helper[/url]
+[/list]
+[*] [b]Print Extension List[/b]: Version 1.00 or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url]:
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3770927339]Print Extension List[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2191]Print Extension List[/url]
+[/list]
+[*] [b]Lua Log API[/b]: Version 1.01 or higher by [url=https://next.nexusmods.com/profile/ChemODun/mods?gameId=2659]Chem O`Dun[/url]:
+[list]
+[*] Available on Steam: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3823580916]Lua Log API[/url]
+[*] Available on Nexus Mods: [url=https://www.nexusmods.com/x4foundations/mods/2473]Lua Log API[/url]
 [/list]
 [/list]
 [h2][b]Installation[/b][/h2]
@@ -37,46 +51,72 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [*] [b]Steam Workshop[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3715487702]Unassigned Plus[/url] - only for [b]Game version 9.00[/b] with latest Steam version of the [b]UI Extensions and HUD[/b] mod.
 [*] [b]Nexus Mods[/b]: [url=https://www.nexusmods.com/x4foundations/mods/2090]Unassigned Plus[/url]
 [/list]
+[h2][b]Save state[/b][/h2]
+
+[b]No[/b] (removing the extension does not break saves).
+
 [h2][b]Usage[/b][/h2]
 
 Open the map, switch to the [b]Property Owned[/b] panel, and click the [b]Unassigned Plus[/b] tab in the tab strip.
 
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/property_owned_unassigned_plus.png[/img]
 
-[h2]Grouping dropdown[/h2]
+[h2]Tabs[/h2]
 
-The first row of the tab contains a [b]Group by:[/b] dropdown.
+The first row says in one line what the tab shows, for example "Fight, L, Hold Position | Group by: Name prefix, Sector". The settings behind it are folded:
+[list]
+[*] The arrow at the left shows or hides the settings of the tab.
+[*] The arrow at the right collapses or expands all groups, when they are collapsible.
+[*] [b]+[/b] copies this tab and opens the copy, up to nine tabs.
+[*] [b]X[/b] removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
+[/list]
+With the settings shown, the next row belongs to the tab itself:
+[list]
+[*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
+[*] The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
+[/list]
+[h2]Filter[/h2]
+
+The filter has four lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b] and [b]Behaviour[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+
+[b]Ship class[/b] is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
+
+[b]Map symbol[/b] is a fifth list, only with [b]Star Wars Interworlds[/b]: that mod has about 100 symbols for its ships, while the game calls very different ones just "Carrier". The list and the group headers show each symbol as a picture with the name it has in the files of that mod, for example "ship_l_sw_interdictor" or "ship_sw_x_wing". Some symbols look the same, only the names differ. In the plain game type, class and size already tell the same.
+
+[b]Behaviour[/b] is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
+
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, and the list of behaviours follows all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All.
+
+[h2]Grouping[/h2]
+
+Below the filter are the lists [b]Group by[/b] and two times [b]Then by[/b]. Every group header shows the number of its ships.
 
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/dropdown.png[/img]
 
 Available options:
 [list]
 [*] [b]None[/b] - no grouping; ships listed flat, same as vanilla.
-[*] [b]Type[/b] - group by ship role: Fight, Trade, Mine, Salvage, Build, Auxiliary, Other.
+[*] [b]Type[/b] - group by ship role: Fight, Trade, Mine, Salvage, Dismantling, Build, Auxiliary, Other, and Space Suit for your people in space.
+[*] [b]Ship class[/b] - group by Corvette, Frigate, Destroyer and so on.
+[*] [b]Map symbol[/b] - group by the symbol on the map, only with Star Wars Interworlds.
 [*] [b]Size[/b] - group by hull class: XL, L, M, S, XS.
-[*] [b]Order[/b] - group by the ship's current order name.
+[*] [b]Behaviour[/b] - group by the ship's default behaviour, or by its repeat orders.
 [*] [b]Sector[/b] - group by the ship's current sector.
-[*] [b]Type, Size[/b] / [b]Size, Type[/b] / ... - multi-dimension grouping; all permutations of up to all four dimensions are available.
+[*] [b]Name prefix[/b] - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule.
 [/list]
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/grouping.png[/img]
 
-[h2]Hierarchical checkbox[/h2]
+[h2]Collapsible[/h2]
 
-Visible when any grouping is active. When checked, multi-dimension groups are rendered as a nested tree: the first dimension forms top-level group headers, each of which contains sub-headers for the second dimension, and so on. When unchecked, the combined label (e.g. "Fight / Small") is used as a single flat header.
-
-[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/hierarchical.png[/img]
-
-[h2]Collapsible checkbox[/h2]
-
-Visible when any grouping is active. When checked, each group header gains a [b]+/-[/b] toggle button. The section header row also gains a master button to expand or collapse all groups at once. Groups start expanded; collapsed state is remembered until the grouping mode changes.
+Visible when any grouping is active. When checked, each group header gains a [b]+/-[/b] toggle button, and the arrow at the right of the first row collapses or expands all groups at once. Groups start expanded; collapsed state is remembered until the grouping changes.
 
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/collapsible.png[/img]
 
-[h3][b]Collapse all button[/b][/h3]
+[h2]Nested groups[/h2]
 
-When collapsible groups are enabled, a master toggle button appears in the section header row. Clicking it collapses or expands all groups at once.
+Visible with two or three grouping levels. When checked, the groups form a tree: the first level has the top headers, each of which contains headers of the second level, and so on. When unchecked, the combined label (e.g. "Fight / Small") is used as a single flat header.
 
-[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/collapse_all.png[/img]
+[img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/hierarchical.png[/img]
 
 [h2]Sorting[/h2]
 
@@ -92,7 +132,12 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/options.png[/img]
 [list]
 [*] [b]Hide Original Unassigned Ships Tab[/b]: When enabled, the vanilla Unassigned Ships tab is removed from the tab strip. Disabled automatically if the vanilla tab was already hidden by another mod.
-[*] [b]Save Tab configuration on change[/b]: When enabled (default), the current grouping mode, Hierarchical, and Collapsible settings are saved to the game save whenever they change and restored automatically on the next session.
+[*] [b]Save Tab configuration on change[/b]: When enabled (default), all tabs with their settings are saved to the game save whenever they change and restored automatically on the next session.
+[*] [b]Show ships in construction[/b]: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a behaviour filter does not show them.
+[*] [b]Name prefix is found by[/b]: [b]Separator[/b] or [b]Regular expression[/b].
+[*] [b]Separator[/b]: The prefix is the text of the ship name before the first separator. Default: " - " (space, dash, space).
+[*] [b]Regular expression[/b]: The prefix is the first group in brackets, or the whole match without a group. For example [b]^(\w+) [/b] takes the first word, and [b]^\[(.*?)\][/b] the text in square brackets at the beginning. Supported are [b].[/b], [b][ ][/b], [b]\d[/b], [b]\w[/b], [b]\s[/b], [b]\b[/b], [b]^[/b], [b]$[/b], [b]|[/b], [b]( )[/b], [b](?: )[/b], [b]*[/b], [b]+[/b], [b]?[/b], [b]{m,n}[/b], their lazy forms, and [b](?i)[/b] at the beginning to ignore the case of the letters A to Z. An expression that is not valid or takes too long is reported in the tab, which then shows its ships without this grouping.
+[*] [b]Debug Level[/b]: Writes details to the debug log, for a report to the author.
 [/list]
 [h2][b]Credits[/b][/h2]
 [list]
@@ -107,6 +152,34 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [/list]
 [h2][b]Changelog[/b][/h2]
 
+[h2][8.00.03] - 2027-01-??[/h2]
+[list]
+[*] [b]Added[/b]
+[list]
+[*] Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
+[*] Filter by type, ship class, size and behaviour, with several entries in each list
+[*] Number of ships in every group header
+[*] Grouping by ship class
+[*] Star Wars Interworlds: filter and grouping by map symbol
+[*] Grouping by name prefix, found by a separator or a regular expression
+[*] Option to show ships in construction in the tabs whose filter they match
+[/list]
+[*] [b]Changed[/b]
+[list]
+[*] The settings of a tab are folded into one line that says what it shows
+[*] Three lists instead of one for the grouping, with up to three levels
+[*] "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
+[*] [b]Print Extension List[/b] and [b]Lua Log API[/b] are required, [b]Options Helper[/b] from version 1.30
+[*] [b]Important for the Nexus Mods version[/b]: the id of the extension is now [b]ws_3715487702[/b], the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
+[/list]
+[*] [b]Fixed[/b]
+[list]
+[*] Grouping by behaviour: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
+[*] "Collapse all" also collapses the upper levels of nested groups
+[*] Groups without a ship that matches the map search are no longer shown
+[*] Game version 8.00: no empty row below each group header
+[/list]
+[/list]
 [h2][8.00.02] - 2026-06-27[/h2]
 [list]
 [*] [b]Changed[/b]
