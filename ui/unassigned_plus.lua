@@ -1160,7 +1160,7 @@ function usp.selectTab(component64, newMode)
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only some versions of the map draw the panel again; they do it first. The ship is selected after this call.
-    if usp.anyCollapsed then
+    if tab.collapsible then
       -- Also for a visible ship: it can be in a collapsed group by the next draw.
       usp.shipToReveal = component64
       if usp.hiddenShips[tostring(component64)] then
