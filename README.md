@@ -19,6 +19,8 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 
 ## Requirements
 
+All of these mods are needed. If one is missing, the game does not load Unassigned Plus and its tab does not appear.
+
 - **X4: Foundations**: Version **8.00HF4** or higher and **UI Extensions and HUD**: Version **v8.0.4.x** or higher by [kuertee](https://next.nexusmods.com/profile/kuertee?gameId=2659):
   - Available on Nexus Mods: [UI Extensions and HUD](https://www.nexusmods.com/x4foundations/mods/552)
   - With **Star Wars Interworlds** the version inside that mod is too old. Install the version for 8.00 and then [kuertee UI Extensions and HUD for SWI](https://www.nexusmods.com/x4foundations/mods/2134), which loads it after Star Wars Interworlds.
@@ -40,6 +42,11 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 
 - **Steam Workshop**: [Unassigned Plus](https://steamcommunity.com/sharedfiles/filedetails/?id=3715487702) - only for **Game version 9.00** with latest Steam version of the `UI Extensions and HUD` mod.
 - **Nexus Mods**: [Unassigned Plus](https://www.nexusmods.com/x4foundations/mods/2090)
+
+### Update from version 8.00.02
+
+- Your saved grouping is kept. Only a fourth grouping level is dropped.
+- Nexus Mods: the new version has to overwrite the files of the old one. Then check in the list of extensions that there are not two mods with the name **Unassigned Plus**. If there are, remove the one whose id is not `ws_3715487702` (the `id` is in the file `content.xml` in the folder of the mod).
 
 ## Save state
 
@@ -151,24 +158,19 @@ But in addition the sorting by size and sector has also effect on groups itself.
 ### [8.01.01] - 2027-01-??
 
 - **Added**
-  - Several tabs, added, named and removed in the tab itself, each with its own icon, filter and grouping
-  - Filter by type, ship class, size and behaviour, with several entries in each list
-  - Number of ships in every group header
-  - Grouping by ship class
+  - Several tabs, each with its own name, icon, filter and grouping
+  - Filter by type, ship class, size and behaviour
+  - Grouping by ship class and by name prefix
+  - Option to show ships in construction
   - Star Wars Interworlds: filter and grouping by map symbol
-  - Grouping by name prefix, found by its length or by a separator; off until you set it in the options
-  - Option to show ships in construction in the tabs whose filter they match
+  - Bulgarian translation
 - **Changed**
-  - The settings of a tab are folded into one line that says what it shows
-  - Three lists instead of one for the grouping, with up to three levels. Your saved grouping is kept, only a fourth level is dropped
-  - "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
-  - **Important**: `Print Extension List` and `Lua Log API` are required now, and `Options Helper` from version 1.30. Without them the game does not load this mod and the tab is missing
-  - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
+  - Up to three grouping levels instead of four
+  - "Order" is now "Behaviour"
+  - **New required mods**: `Print Extension List` and `Lua Log API`, and `Options Helper` 1.30 or higher
+  - **Nexus Mods**: let the new version overwrite the old files, then check that the mod is not listed twice. If it is, remove the one whose id is not `ws_3715487702`
 - **Fixed**
-  - Grouping by behaviour: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
-  - "Collapse all" also collapses the upper levels of nested groups
-  - Groups without a ship that matches the map search are no longer shown
-  - Game version 8.00: no empty row below each group header
+  - Ships with repeat orders were listed under "Hold Position"
 
 ### [8.00.02] - 2026-06-27
 
