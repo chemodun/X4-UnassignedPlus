@@ -26,8 +26,8 @@
             <t id="110">All unassigned ships</t>
             <t id="111">Remove this tab?</t>
             <t id="112">Hide the settings of this tab</t>
-            <t id="113">Collapse all groups</t>
-            <t id="114">Expand all groups</t>
+            <t id="113">Collapse all</t>
+            <t id="114">Expand all</t>
             <t id="115">No more than %d tabs</t>
             <t id="116">The first tab cannot be removed</t>
             <t id="117">Icon of the tab. Automatic follows the filter.</t>

@@ -27,8 +27,8 @@
             <t id="110">Tous les vaisseaux non assignés</t>
             <t id="111">Enlever cet onglet ?</t>
             <t id="112">Masquer les paramètres de cet onglet</t>
-            <t id="113">Réduire tous les groupes</t>
-            <t id="114">Développer tous les groupes</t>
+            <t id="113">Tout réduire</t>
+            <t id="114">Tout développer</t>
             <t id="115">Pas plus de %d onglets</t>
             <t id="116">Le premier onglet ne peut pas être enlevé</t>
             <t id="117">Icône de l'onglet. Automatique : l'icône suit le filtre.</t>

@@ -1532,6 +1532,59 @@ end
 
 -- *** display callback ***
 
+--- What the button for all can fold: groups by header key and ships with a "+" of the game by component key. nil without any.
+local function readUnfold(tab, groupKeys, ships, infoTableData)
+  local carriers, anyOpen = {}, false
+  for key in pairs(groupKeys) do anyOpen = anyOpen or tab.groupExpandState[key] ~= false end
+  for _, ship in ipairs(ships) do
+    local key = tostring(ship)
+    if #(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0) then
+      table.insert(carriers, key)
+      anyOpen = anyOpen or usp.menuMap.isPropertyExtended(key)
+    end
+  end
+  if #carriers == 0 and next(groupKeys) == nil then return nil end
+  return { tab = tab, groupKeys = groupKeys, carriers = carriers, anyOpen = anyOpen }
+end
+
+local function toggleUnfold(unfold)
+  local menu, open = usp.menuMap, not unfold.anyOpen
+  -- Only the groups shown: those hidden by a filter or a search keep their state.
+  for key in pairs(unfold.groupKeys) do
+    if open then unfold.tab.groupExpandState[key] = nil else unfold.tab.groupExpandState[key] = false end
+  end
+  for _, key in ipairs(unfold.carriers) do
+    menu.extendedproperty[key] = open or nil
+    if open then menu.extendeddockedships[key] = nil end
+  end
+  usp.shipToReveal = nil
+  menu.refreshInfoFrame()
+end
+
+--- Puts the button for all in front of the title in the given row. A cell cannot change its kind: a new row takes its place.
+local function addUnfoldButton(titleTable, index)
+  local unfold, title, last = usp.unfold, titleTable.rows[index], titleTable.numcolumns
+  if not unfold or not title or title[1].type ~= "text" or title[1].colspan ~= last then return end
+  local text, height = title[1].properties, title:getHeight()
+  local row = titleTable:addRow("usp_title_row", title.properties)
+  table.remove(titleTable.rows)
+  titleTable.rows[index], row.index = row, index
+  row[1]:createButton({ scaling = false, height = height, affectRowHeight = false, cellBGColor = text.cellBGColor,
+    x = usp.isV9 and Helper.standardContainerOffset or 0, mouseOverText = ReadText(PAGE_ID, unfold.anyOpen and 113 or 114) })
+    :setText(unfold.anyOpen and "-" or "+", { scaling = true, halign = "center" })
+  row[1].handlers.onClick = function() toggleUnfold(unfold) end
+  row[2]:setColSpan(last - 1):createText(text.text, text)
+end
+
+--- 9.00: the name of the tab is the last title of the tab strip, which is drawn after the list.
+function usp.onTabStripDrawn(_, _, tabtable)
+  if not activeTab() then return end
+  for index = #tabtable.rows, 2, -1 do
+    local cell = tabtable.rows[index][1]
+    if cell.type == "text" and cell.colspan == tabtable.numcolumns then return addUnfoldButton(tabtable, index) end
+  end
+end
+
 --- Fired at the end of createPropertyOwned, after the vanilla unassigned-ships
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
@@ -1543,7 +1596,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
   usp.tab = tab
   usp.listOpen = false
-  usp.anyCollapsed = false
+  usp.unfold = nil
   usp.hiddenShips = {}
 
   local constructions = readConstructions(infoTableData.constructionShips)
@@ -1606,12 +1659,15 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
 
   -- *** Head: always one row ***
   local canCollapse = tab.collapsible and groups ~= nil and #groups > 0
-  if canCollapse then
-    for key in pairs(counts) do
-      if tab.collapseAllOnNextRender then tab.groupExpandState[key] = false end
-      if tab.groupExpandState[key] == false then usp.anyCollapsed = true end
-    end
+  if canCollapse and tab.collapseAllOnNextRender then
+    for key in pairs(counts) do tab.groupExpandState[key] = false end
     tab.collapseAllOnNextRender = false
+  end
+  usp.unfold = readUnfold(tab, canCollapse and counts or {}, ships, infoTableData)
+  if not usp.isV9 then  -- 8.00 leaves the line with the name of the tab to the list
+    local nameRow = ftable:addRow(false, { fixed = true, bgColor = Color["row_background_blue"] })
+    nameRow[1]:setColSpan(totalCols):createText(tabName(tab), Helper.headerRowCenteredProperties)
+    addUnfoldButton(ftable, #ftable.rows)
   end
   local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
   if usp.removingTab then
@@ -1627,18 +1683,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       tab.folded = not tab.folded
       applyChange()
     end)
-    tabRow[2]:setColSpan(totalCols - (canCollapse and 4 or 3)):createText(rule, { fontsize = fontSize, mouseOverText = rule })
-    if canCollapse then
-      local allExpanded = not usp.anyCollapsed
-      addIconButton(tabRow, totalCols - 2, allExpanded and "table_arrow_inv_up" or "table_arrow_inv_down", ReadText(PAGE_ID, allExpanded and 113 or 114), function()
-        -- Only the groups shown: those hidden by a filter or a search keep their state.
-        local state = nil
-        if allExpanded then state = false end
-        for key in pairs(counts) do tab.groupExpandState[key] = state end
-        usp.shipToReveal = nil
-        usp.menuMap.refreshInfoFrame()
-      end)
-    end
+    tabRow[2]:setColSpan(totalCols - 3):createText(rule, { fontsize = fontSize, mouseOverText = rule })
     local isFull = #usp.tabs >= MAX_TABS
     addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
     addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
@@ -1968,6 +2013,9 @@ local function Init()
   menuMap.registerCallback(
     "createPropertyOwned_on_createPropertySection_unassignedships",
     usp.displayTabData)
+  menuMap.registerCallback(
+    "createPropertyOwned_on_tabtable_end",
+    usp.onTabStripDrawn)
   menuMap.registerCallback(
     "onRenderTargetSelect_on_propertyowned_newmode",
     usp.selectTab)
