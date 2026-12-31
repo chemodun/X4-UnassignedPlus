@@ -92,6 +92,11 @@ The filter has eight lists: **Type**, **Ship class**, **Size**, **Behaviour**, *
 
 **Sector** is where the ship is now, and **Sector owner** the faction that owns that sector, or "Ownerless". If the story renames a sector, its old name can still be shown in the filter.
 
+The list **Sector** starts with two entries that move with you:
+
+- **Current sector** - the sector of the object you have selected or, if nothing is selected, the sector you clicked last on the map.
+- **Player's current sector** - the sector you are in now.
+
 **Owner relation** is what the owner of that sector is to you, in the levels the game itself shows for a faction: Ally, Friend, Neutral, Enemy or Hostile. Every ship is in exactly one of them. Your own sectors are an entry of their own. Sectors without an owner count as Neutral, or as "Ownerless" when you choose that in the options. For example, "Enemy + Hostile" shows every ship in dangerous space.
 
 The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of current orders follows these, and the lists of sector owners and sectors follow all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order, sector, owner or relation stays, also while no ship has it.
@@ -171,6 +176,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 - **Added**
   - Several tabs, each with its own name, icon, filter and grouping
   - Filter by type, ship class, size, behaviour, current order, sector, sector owner and the relation of that owner to you
+  - Filter for the sector selected on the map and for the sector you are in
   - Grouping by ship class, current order, sector owner, owner relation and name prefix
   - Option to show ships in construction
   - Star Wars Interworlds: filter and grouping by map symbol

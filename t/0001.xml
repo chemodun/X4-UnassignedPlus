@@ -59,6 +59,9 @@
             <t id="144">Owner relation</t>
             <t id="145">Own sector</t>
             <t id="146">Ownerless</t>
+            <t id="147">Current sector</t>
+            <t id="148">Player's current sector</t>
+            <t id="149">Current sector: the sector of the selected object or, if nothing is selected, the sector you clicked last on the map.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>

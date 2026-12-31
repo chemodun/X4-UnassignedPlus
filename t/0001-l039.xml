@@ -60,6 +60,9 @@
             <t id="144">Relazione col proprietario</t>
             <t id="145">Tuo settore</t>
             <t id="146">Senza proprietario</t>
+            <t id="147">Settore corrente</t>
+            <t id="148">Settore corrente del giocatore</t>
+            <t id="149">Settore corrente: quello dell'oggetto selezionato o, se non c'è una selezione, l'ultimo settore cliccato sulla mappa.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Nessuna nave non assegnata</t>

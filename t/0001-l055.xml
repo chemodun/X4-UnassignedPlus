@@ -60,6 +60,9 @@
             <t id="144">Relação com o proprietário</t>
             <t id="145">Setor próprio</t>
             <t id="146">Sem proprietário</t>
+            <t id="147">Setor atual</t>
+            <t id="148">Setor atual do jogador</t>
+            <t id="149">Setor atual: o do objeto selecionado ou, se nada estiver selecionado, o último setor em que você clicou no mapa.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Nenhuma nave sem função</t>

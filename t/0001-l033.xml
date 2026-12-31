@@ -60,6 +60,9 @@
             <t id="144">Relation au propriétaire</t>
             <t id="145">Votre secteur</t>
             <t id="146">Sans propriétaire</t>
+            <t id="147">Secteur actuel</t>
+            <t id="148">Secteur actuel du joueur</t>
+            <t id="149">Secteur actuel : celui de l'objet sélectionné ou, sans sélection, le dernier secteur cliqué sur la carte.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Aucun vaisseau non assigné</t>

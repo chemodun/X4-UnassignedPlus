@@ -60,6 +60,9 @@
             <t id="144">Vztah k majiteli</t>
             <t id="145">Vlastní sektor</t>
             <t id="146">Bez majitele</t>
+            <t id="147">Aktuální sektor</t>
+            <t id="148">Aktuální sektor hráče</t>
+            <t id="149">Aktuální sektor: sektor vybraného objektu, nebo není-li nic vybráno, sektor, na který jste na mapě klikli naposledy.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Žádné nepřidělené lodě</t>

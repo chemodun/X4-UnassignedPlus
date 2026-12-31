@@ -60,6 +60,9 @@
             <t id="144">Relación con el dueño</t>
             <t id="145">Sector propio</t>
             <t id="146">Sin dueño</t>
+            <t id="147">Sector actual</t>
+            <t id="148">Sector actual del jugador</t>
+            <t id="149">Sector actual: el del objeto seleccionado o, si no hay ninguno, el último sector en el que hiciste clic en el mapa.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No hay naves sin asignar</t>

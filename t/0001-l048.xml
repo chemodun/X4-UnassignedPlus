@@ -60,6 +60,9 @@
             <t id="144">Relacja z właścicielem</t>
             <t id="145">Własny sektor</t>
             <t id="146">Bez właściciela</t>
+            <t id="147">Aktualny sektor</t>
+            <t id="148">Aktualny sektor gracza</t>
+            <t id="149">Aktualny sektor: sektor wybranego obiektu, a gdy nic nie jest wybrane, ostatnio kliknięty sektor na mapie.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Brak nieprzydzielonych statków</t>

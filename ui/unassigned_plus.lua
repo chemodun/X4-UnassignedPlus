@@ -104,6 +104,8 @@ local RELATION_ORDER = { "own", "member", "friend", "neutral", "ownerless", "ene
 local RELATION_RANGES = { "kill", "enemy", "member", "friend", "neutral" }
 -- A relation value within each level, for its name.
 local RELATION_VALUES = { kill = -30, enemy = -15, neutral = 0, friend = 15, member = 25 }
+-- Entries of the sector filter that move: the sector of the selection, else the one clicked last, and where the player is.
+local CURRENT_SECTOR, PLAYER_SECTOR = "current", "player"
 -- Every filter list offers what fits the filters before it; type and size come first and always offer all.
 local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterCurrent", "filterRelation", "filterOwner", "filterSector" }
 
@@ -618,11 +620,57 @@ end
 
 local sectorLabels = { [UNKNOWN] = "?" }
 local function sectorLabel(macro)
+  if macro == CURRENT_SECTOR then return ReadText(PAGE_ID, 147) end
+  if macro == PLAYER_SECTOR then return ReadText(PAGE_ID, 148) end
   if not sectorLabels[macro] then
     local name = GetMacroData(macro, "name")
     sectorLabels[macro] = (name and name ~= "") and name or macro
   end
   return sectorLabels[macro]
+end
+
+--- The sectors, by macro, that CURRENT_SECTOR and PLAYER_SECTOR stand for in this draw.
+local function getMovingSectors()
+  if not usp.movingSectors then
+    local menu = usp.menuMap
+    local current, player = {}, {}
+    for id in pairs(menu.selectedcomponents) do
+      local component = ConvertStringTo64Bit(id)
+      if IsValidComponent(component) then current[getSectorData(component).macro] = true end
+    end
+    current[UNKNOWN] = nil
+    if next(current) == nil and menu.currentsector and menu.currentsector ~= 0 then
+      current[GetComponentData(ConvertStringTo64Bit(tostring(menu.currentsector)), "macro") or UNKNOWN] = true
+    end
+    player[getSectorData(usp.playerId).macro] = true
+    player[UNKNOWN] = nil
+    usp.movingSectors = { [CURRENT_SECTOR] = current, [PLAYER_SECTOR] = player }
+  end
+  return usp.movingSectors
+end
+
+local function isInChosenSector(filter, macro)
+  local chosen = getChoices(filter).set
+  return chosen[macro]
+    or chosen[CURRENT_SECTOR] and getMovingSectors()[CURRENT_SECTOR][macro]
+    or chosen[PLAYER_SECTOR] and getMovingSectors()[PLAYER_SECTOR][macro]
+end
+
+--- With the name of the sector that a moving one is now.
+local function sectorText(macro)
+  local text = sectorLabel(macro)
+  if macro ~= CURRENT_SECTOR and macro ~= PLAYER_SECTOR then return text end
+  local names = {}
+  for sector in pairs(getMovingSectors()[macro]) do table.insert(names, sectorLabel(sector)) end
+  table.sort(names)
+  return (#names > 0) and (text .. " (" .. table.concat(names, ", ") .. ")") or text
+end
+
+--- The moving ones first.
+local function sectorSortText(macro)
+  if macro == CURRENT_SECTOR then return " 1" end
+  if macro == PLAYER_SECTOR then return " 2" end
+  return sectorLabel(macro)
 end
 
 local function ownerLabel(owner)
@@ -675,7 +723,7 @@ local function filterText(tab, forName)
   add(tab.filterCurrent, orderLabel, "current")  -- else it reads like a behaviour
   add(tab.filterRelation, relationLabel, "relation")
   add(tab.filterOwner, ownerLabel)
-  add(tab.filterSector, sectorLabel)
+  add(tab.filterSector, forName and sectorLabel or sectorText)
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
 
@@ -809,7 +857,7 @@ local function passesFilter(tab, data)
     and (tab.filterSymbol == ALL or getChoices(tab.filterSymbol).set[data.symbol])
     and (tab.filterOrder == ALL or getChoices(tab.filterOrder).set[data.orderId])
     and (tab.filterCurrent == ALL or getChoices(tab.filterCurrent).set[data.currentId])
-    and (tab.filterSector == ALL or getChoices(tab.filterSector).set[data.place.macro])
+    and (tab.filterSector == ALL or isInChosenSector(tab.filterSector, data.place.macro))
     and (tab.filterOwner == ALL or getChoices(tab.filterOwner).set[data.place.owner])
     and (tab.filterRelation == ALL or getChoices(tab.filterRelation).set[data.place.relation])
 end
@@ -930,8 +978,8 @@ local function widerFilter(tab, first)
 end
 
 --- The values that the ships passing the filter have, plus the chosen ones, sorted by name.
---- readValue: takes the value from the data of a ship.
-local function getUsedFilterOptions(filter, ships, constructions, readValue, chosen, getLabel, getText)
+--- readValue: takes the value from the data of a ship. always: values offered in any case.
+local function getUsedFilterOptions(filter, ships, constructions, readValue, chosen, getLabel, getText, always)
   local labels, values = {}, {}
   local function add(value)
     if value == nil or labels[value] then return end
@@ -939,6 +987,7 @@ local function getUsedFilterOptions(filter, ships, constructions, readValue, cho
     table.insert(values, value)
   end
   for _, value in ipairs(getChoices(chosen).list) do add(value) end
+  for _, value in ipairs(always or {}) do add(value) end
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
     if data and passesFilter(filter, data) then add(readValue(data)) end
@@ -1407,9 +1456,30 @@ local function redrawLater(seconds, isNeeded, attempts)
   end, false, getElapsedTime() + seconds)
 end
 
+local function currentSectorKey()
+  usp.sectors, usp.movingSectors = {}, nil
+  local macros = {}
+  for macro in pairs(getMovingSectors()[CURRENT_SECTOR]) do table.insert(macros, macro) end
+  table.sort(macros)
+  return table.concat(macros, " ")
+end
+
+--- The map does not draw the panel again for every new selection: looked at while the open tab shows the current sector.
+local function watchCurrentSector()
+  if usp.nextWatch and usp.nextWatch > getElapsedTime() then return end
+  usp.nextWatch = getElapsedTime() + 0.3
+  Helper.addDelayedOneTimeCallbackOnUpdate(function()
+    local menu, tab = usp.menuMap, activeTab()
+    usp.nextWatch = nil
+    if not (menu.shown and menu.infoTableMode == "propertyowned" and tab and getChoices(tab.filterSector).set[CURRENT_SECTOR]) then return end
+    if not menu.noupdate and currentSectorKey() ~= usp.shownSector then menu.refreshInfoFrame() end
+    watchCurrentSector()
+  end, false, usp.nextWatch)
+end
+
 --- The map can come back to the original tab although it is hidden by now.
 function usp.leaveHiddenTab()
-  usp.sectors = {}  -- a click on the map can have filled it since the last draw
+  usp.sectors, usp.movingSectors = {}, nil  -- a click on the map can have filled them since the last draw
   if usp.menuMap.propertyMode == "unassignedships" and not isVanillaTabShown() then usp.menuMap.propertyMode = MODE end
 end
 
@@ -1419,6 +1489,9 @@ function usp.selectTab(component64, newMode)
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
   local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
   local tab = activeTab()
+  -- The ship is selected after this call: its sector is the current one.
+  usp.movingSectors = nil
+  getMovingSectors()[CURRENT_SECTOR] = { [data.place.macro] = true }
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only the map of 9.00 draws the panel again. The ship is selected after this call.
     -- Also for a visible ship: it can be in another, collapsed group by the next draw.
@@ -1490,7 +1563,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   -- onChange returns false when nothing has changed: no redraw then.
   local function addDropDown(row, col, colSpan, options, startOption, properties, onChange)
     properties.startOption, properties.height = startOption, rowHeight
-    row[col]:setColSpan(colSpan):createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
+    properties.optionWidth = math.max(row[col]:setColSpan(colSpan):getColSpanWidth(), Helper.scaleX(260))  -- the last column is narrow
+    row[col]:createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
     row[col].handlers.onDropDownActivated = holdForList
     row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate, usp.listOpen = false, false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
@@ -1622,8 +1696,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
       row[col].properties.textOverride = text
     end
-    local function usedOptions(key, readValue, getLabel, getText)
-      return getUsedFilterOptions(widerFilter(tab, key), unassigned, constructions, readValue, tab[key], getLabel, getText)
+    local function usedOptions(key, readValue, getLabel, getText, always)
+      return getUsedFilterOptions(widerFilter(tab, key), unassigned, constructions, readValue, tab[key], getLabel, getText, always)
     end
     addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType", purposeLabel)
     addFilter(filterRow, 3, 2, "class", usedOptions("filterClass", function(data) return data.class end, classLabel), "filterClass", classLabel)
@@ -1632,7 +1706,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addFilter(orderRow, 3, totalCols - 2, "current", usedOptions("filterCurrent", function(data) return data.currentId end, orderLabel), "filterCurrent", orderLabel)
     addFilter(sectorRow, 1, 2, "relation", getRelationOptions(tab), "filterRelation", relationLabel, ReadText(PAGE_ID, 123))
     addFilter(sectorRow, 3, 2, "owner", usedOptions("filterOwner", function(data) return data.place.owner end, ownerLabel), "filterOwner", ownerLabel)
-    addFilter(sectorRow, 5, totalCols - 4, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorLabel), "filterSector", sectorLabel)
+    addFilter(sectorRow, 5, totalCols - 4, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorSortText, sectorText, { CURRENT_SECTOR, PLAYER_SECTOR }), "filterSector", sectorText, ReadText(PAGE_ID, 149))
     if usp.hasSymbols() then
       local symbolRow = ftable:addRow("usp_symbol_row", { fixed = true })
       addFilter(symbolRow, 1, totalCols, "symbol", usedOptions("filterSymbol", function(data) return data.symbol end, symbolSortText, symbolText), "filterSymbol", symbolText)
@@ -1818,7 +1892,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, constructions))
   end
 
-  usp.entries, usp.sectors = {}, {}
+  if getChoices(tab.filterSector).set[CURRENT_SECTOR] then
+    usp.shownSector = currentSectorKey()
+    watchCurrentSector()
+  end
+  usp.entries, usp.sectors, usp.movingSectors = {}, {}, nil
   return { numdisplayed = numDisplayed }
 end
 

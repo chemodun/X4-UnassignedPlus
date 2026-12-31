@@ -60,6 +60,9 @@
             <t id="144">Sahip ilişkisi</t>
             <t id="145">Kendi sektörün</t>
             <t id="146">Sahipsiz</t>
+            <t id="147">Geçerli sektör</t>
+            <t id="148">Oyuncunun geçerli sektörü</t>
+            <t id="149">Geçerli sektör: seçili nesnenin sektörü ya da hiçbir şey seçili değilse haritada en son tıkladığın sektör.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Atanmamış gemi yok</t>
