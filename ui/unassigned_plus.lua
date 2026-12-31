@@ -604,6 +604,18 @@ local function getIconOptions(tab, ships)
   for _, size in ipairs(SIZE_ORDER) do add(SIZE_ICONS[size], SIZE_ICONS[size], sizeLabels()[size]) end
   for _, icon in ipairs(MORE_ICONS) do add(icon, icon, "") end
   add("mapst_usp_squadleader", "mapst_usp_squadleader", "")
+  local sizeIcons = {}  -- list, and label per icon
+  for _, group in ipairs(UnassignedPlusShips.sizes) do
+    local size, types = group[1], group[2]
+    for _, ship in ipairs(types) do
+      local icon, parts = "mapst_usp_" .. size .. "_" .. ship[1], {}
+      if ship[2] then table.insert(parts, ReadText(UnassignedPlusShips.textPage, ship[2])) end
+      if ship[3] then table.insert(parts, purposeLabels()[ship[3]]) end
+      table.insert(parts, string.upper(size))
+      table.insert(sizeIcons, icon)
+      sizeIcons[icon] = table.concat(parts, ", ")
+    end
+  end
   if usp.hasSymbols() then
     local symbols = {}
     for _, ship in ipairs(ships) do
@@ -616,19 +628,10 @@ local function getIconOptions(tab, ships)
     table.sort(symbols, function(a, b) return symbolSortText(a) < symbolSortText(b) end)
     for _, symbol in ipairs(symbols) do
       local icon = symbolTabIcon(symbol)
-      if icon then add(icon, icon, "") end
+      if icon then add(icon, icon, sizeIcons[icon] or "") end
     end
   end
-  for _, group in ipairs(UnassignedPlusShips.sizes) do
-    local size, ships = group[1], group[2]
-    for _, ship in ipairs(ships) do
-      local icon, parts = "mapst_usp_" .. size .. "_" .. ship[1], {}
-      if ship[2] then table.insert(parts, ReadText(UnassignedPlusShips.textPage, ship[2])) end
-      if ship[3] then table.insert(parts, purposeLabels()[ship[3]]) end
-      table.insert(parts, string.upper(size))
-      add(icon, icon, table.concat(parts, ", "))
-    end
-  end
+  for _, icon in ipairs(sizeIcons) do add(icon, icon, sizeIcons[icon]) end
   if tab.icon ~= "" then add(tab.icon, tab.icon, "") end
   return options
 end
@@ -923,7 +926,7 @@ local function countHeaders(tab, groups)
   return counts
 end
 
---- Expands the group of a ship with all levels above it.
+--- Expands the group of a ship with all levels above it and puts the border on it.
 local function revealShip(tab, groups, component64)
   for _, group in ipairs(groups or {}) do
     for _, ship in ipairs(group.ships) do
@@ -931,6 +934,8 @@ local function revealShip(tab, groups, component64)
         for level = 1, #group.keyParts do
           tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] = nil
         end
+        usp.menuMap.highlightedbordercomponent = component64
+        usp.menuMap.highlightedborderstationcategory = nil
         return
       end
     end
@@ -1088,7 +1093,16 @@ local function addTab()
   end
 end
 
+local function isRemoveQuestionOpen(tab)
+  return usp.removingTab ~= nil and usp.removingTab == tab and getElapsedTime() <= usp.removingUntil
+end
+
+--- The question can still be shown after its time, see redrawLater.
 local function removeTab()
+  if not isRemoveQuestionOpen(usp.tab) then
+    usp.menuMap.refreshInfoFrame()
+    return
+  end
   for i = 2, #usp.tabs do
     if usp.tabs[i] == usp.tab then
       table.remove(usp.tabs, i)
@@ -1118,15 +1132,15 @@ local function isVanillaTabShown()
 end
 
 --- Waits up to a minute while a list of the panel is open: 8.00 does not tell when a list is closed without a choice.
-local function redrawLater(seconds, attempts)
+local function redrawLater(seconds, isNeeded, attempts)
   attempts = attempts or 60
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
     local menu = usp.menuMap
-    if not (menu.shown and menu.infoTableMode == "propertyowned" and activeTab()) then return end
+    if not (menu.shown and menu.infoTableMode == "propertyowned" and activeTab()) or (isNeeded and not isNeeded()) then return end
     if not menu.noupdate then
       menu.refreshInfoFrame()
     elseif attempts > 1 then
-      redrawLater(1, attempts - 1)
+      redrawLater(1, isNeeded, attempts - 1)
     end
   end, false, getElapsedTime() + seconds)
 end
@@ -1167,7 +1181,7 @@ end
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
-  if usp.removingTab and (usp.removingTab ~= tab or getElapsedTime() > usp.removingUntil) then usp.removingTab = nil end
+  if not isRemoveQuestionOpen(tab) then usp.removingTab = nil end
   if tab == nil then
     return { numdisplayed = numDisplayed }
   end
@@ -1272,8 +1286,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
     addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
       usp.removingTab = tab
-      usp.removingUntil = getElapsedTime() + QUESTION_TIME
-      redrawLater(QUESTION_TIME + 0.1)
+      local untilTime = getElapsedTime() + QUESTION_TIME
+      usp.removingUntil = untilTime
+      redrawLater(QUESTION_TIME + 0.1, function() return usp.removingTab == tab and usp.removingUntil == untilTime end)
       usp.menuMap.refreshInfoFrame()
     end)
   end
@@ -1312,7 +1327,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       local mouseOver = dimLabel .. ((filter == ALL) and ReadText(1001, 2963) or text) .. "\n" .. ReadText(PAGE_ID, 122)
       addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
         tab[key] = toggleChoice(filter, id, options)
-        tab.checkFilter = dim ~= "order"
+        tab.checkFilter = true
       end)
       if #choices.list > 1 then
         local font = Helper.standardFont

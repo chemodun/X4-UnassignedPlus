@@ -6,7 +6,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 
 - **Unassigned Plus tab**: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 - **Several tabs**: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-- **Filter**: Every tab can show only ships of one **Type**, one **Ship class**, one **Size** and one **Behaviour**. The settings are folded into one line that says what the tab shows.
+- **Filter**: Every tab can show only ships of one or more **Types**, **Ship classes**, **Sizes** and **Behaviours**. The settings are folded into one line that says what the tab shows.
 - **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Ship class**, **Size**, **Behaviour**, **Sector**, **Name prefix**. Every group shows the number of its ships.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
