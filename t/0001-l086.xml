@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chinese Simplified -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="未分配增强" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">未分配增强</t>
-      <t id="2">按类型 \(战斗、贸易、采矿、打涞、建造、辅助\)、尺寸、命令或三者的组合，将未分配的舰舰自动分组到文件夹中。</t>
+    <add sel="/language">
+        <page id="1972092421" title="未分配增强" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">未分配增强</t>
+            <t id="2">在地图的现有资产菜单中添加未分配增强选项卡。每个选项卡都有自己的过滤器，可按类型、舰种、尺寸和行为筛选，并将闲置的飞船最多分为三级分组，也可按星区或名称前缀分组。</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">分组依据：</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">可折叠：</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">层级展示：</t>
-      <!-- grouped section header (103) -->
-      <t id="103">已分组</t>
+            <!-- dropdown label (100) -->
+            <t id="100">分组依据：</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">可折叠</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">嵌套分组</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">选项卡：</t>
+            <t id="105">复制此选项卡并打开副本</t>
+            <t id="106">移除此选项卡</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">然后按：</t>
+            <t id="108">名称前缀</t>
+            <t id="109">显示此选项卡的设置</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">全部闲置的飞船</t>
+            <t id="111">移除此选项卡？</t>
+            <t id="112">隐藏此选项卡的设置</t>
+            <t id="113">折叠全部分组</t>
+            <t id="114">展开全部分组</t>
+            <t id="115">最多只能有 %d 个选项卡</t>
+            <t id="116">第一个选项卡无法移除</t>
+            <t id="117">选项卡的图标。选择"自动地"时，图标随过滤器变化。</t>
+            <t id="118">选项卡的名称。清空后将根据过滤器命名。</t>
+            <t id="119">飞船的默认行动准则或重复性命令。飞船当前可能正在做其他事情。</t>
+            <t id="120">舰种</t>
+            <t id="121">地图标记</t>
+            <t id="122">点击条目即可添加，再次点击则取消。</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">其他</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">其他</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">超小型 \(XS\)</t>
-      <t id="131">小型 \(S\)</t>
-      <t id="132">中型 \(M\)</t>
-      <t id="133">大型 \(L\)</t>
-      <t id="134">超大型 \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">超小型 \(XS\)</t>
+            <t id="131">小型 \(S\)</t>
+            <t id="132">中型 \(M\)</t>
+            <t id="133">大型 \(L\)</t>
+            <t id="134">超大型 \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">待机</t>
+            <!-- order fallback label (140) -->
+            <t id="140">待机</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">无前缀</t>
+            <t id="143">在 选项菜单 > Extension Options > 未分配增强 中设置。</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">无未分配舰舰</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">没有闲置的飞船</t>
+            <t id="1001">没有符合过滤器的闲置飞船</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">隐藏原始未分配舰舰标签页</t>
-      <t id="90002">更改时保存标签页配置</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">隐藏原始的"闲置的飞船"选项卡</t>
+            <t id="90002">更改时保存选项卡配置</t>
+            <t id="90003">显示在建飞船</t>
+            <t id="90004">名称前缀识别方式</t>
+            <t id="90005">分隔符</t>
+            <t id="90006">长度</t>
+            <t id="90900">调试</t>
+            <t id="90910">调试级别</t>
+            <t id="90911">无</t>
+            <t id="90912">调试</t>
+            <t id="90913">跟踪</t>
+            <t id="91003">如果在建飞船符合某个选项卡的过滤器，就会显示在该选项卡的末尾。它们还没有命令，因此设有行为过滤器的选项卡不会显示它们。</t>
+            <t id="91005">前缀是飞船名称中第一个分隔符之前的文字。不含分隔符的名称没有前缀。分隔符中的空格也算在内。</t>
+            <t id="91006">前缀是飞船名称开头的若干个字符，此处设置字符数。设为 0 则没有前缀。</t>
+        </page>
+    </add>
 </diff>

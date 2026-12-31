@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Non Assigné Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Non Assigné Plus</t>
-      <t id="2">Ajoute un regroupement automatique en dossiers pour les vaisseaux non assignés par Type \(Combat, Commerce, Mine, Récupération, Construction, Auxiliaire\), Taille, Ordre ou combinaisons des trois.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Non Assigné Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Non Assigné Plus</t>
+            <t id="2">Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille et comportement, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par secteur ou par préfixe du nom.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Grouper par :</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Réductible :</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Hiérarchique :</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Groupé</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Grouper par :</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Groupes réductibles</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Groupes imbriqués</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Onglet :</t>
+            <t id="105">Copier cet onglet et ouvrir la copie</t>
+            <t id="106">Enlever cet onglet</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Puis par :</t>
+            <t id="108">Préfixe du nom</t>
+            <t id="109">Afficher les paramètres de cet onglet</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Tous les vaisseaux non assignés</t>
+            <t id="111">Enlever cet onglet ?</t>
+            <t id="112">Masquer les paramètres de cet onglet</t>
+            <t id="113">Réduire tous les groupes</t>
+            <t id="114">Développer tous les groupes</t>
+            <t id="115">Pas plus de %d onglets</t>
+            <t id="116">Le premier onglet ne peut pas être enlevé</t>
+            <t id="117">Icône de l'onglet. Automatique : l'icône suit le filtre.</t>
+            <t id="118">Nom de l'onglet. Videz le champ pour que l'onglet prenne le nom de son filtre.</t>
+            <t id="119">Comportement par défaut ou ordres en boucle d'un vaisseau. Il fait peut-être autre chose en ce moment.</t>
+            <t id="120">Classe de vaisseau</t>
+            <t id="121">Symbole sur la carte</t>
+            <t id="122">Cliquez sur une entrée pour l'ajouter ou l'enlever.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Autre</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Autre</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Très petit \(XS\)</t>
-      <t id="131">Petit \(S\)</t>
-      <t id="132">Moyen \(M\)</t>
-      <t id="133">Grand \(L\)</t>
-      <t id="134">Très grand \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Très petit \(XS\)</t>
+            <t id="131">Petit \(S\)</t>
+            <t id="132">Moyen \(M\)</t>
+            <t id="133">Grand \(L\)</t>
+            <t id="134">Très grand \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">En attente</t>
+            <!-- order fallback label (140) -->
+            <t id="140">En attente</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Sans préfixe</t>
+            <t id="143">À régler dans Menu des options > Extension Options > Non Assigné Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Aucun vaisseau non assigné</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Aucun vaisseau non assigné</t>
+            <t id="1001">Aucun vaisseau non assigné ne correspond au filtre</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Masquer l'onglet Vaisseaux non assignés original</t>
-      <t id="90002">Enregistrer la configuration de l'onglet lors des modifications</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Masquer l'onglet Vaisseaux non assignés original</t>
+            <t id="90002">Enregistrer la configuration de l'onglet lors des modifications</t>
+            <t id="90003">Afficher les vaisseaux en construction</t>
+            <t id="90004">Préfixe du nom déterminé par</t>
+            <t id="90005">Séparateur</t>
+            <t id="90006">Longueur</t>
+            <t id="90900">Débogage</t>
+            <t id="90910">Niveau de débogage</t>
+            <t id="90911">Aucun</t>
+            <t id="90912">Débogage</t>
+            <t id="90913">Trace</t>
+            <t id="91003">Les vaisseaux en construction apparaissent à la fin de chaque onglet dont le filtre leur correspond. Ils n'ont pas encore d'ordre : un onglet avec un filtre de comportement ne les affiche donc pas.</t>
+            <t id="91005">Le préfixe est le texte du nom du vaisseau qui précède le premier séparateur. Un nom sans séparateur n'a pas de préfixe. Les espaces comptent.</t>
+            <t id="91006">Le préfixe est formé de ce nombre de caractères au début du nom du vaisseau. Avec 0, il n'y a pas de préfixe.</t>
+        </page>
+    </add>
 </diff>

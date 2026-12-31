@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Non Assegnato Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Non Assegnato Plus</t>
-      <t id="2">Aggiunge raggruppamento automatico in cartelle per le navi non assegnate per Tipo \(Combattimento, Commercio, Miniera, Recupero, Costruzione, Ausiliario\), Dimensione, Ordine o combinazioni dei tre.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Non Assegnato Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Non Assegnato Plus</t>
+            <t id="2">Aggiunge schede Non Assegnato Plus al menu Proprietà Possedute della mappa. Ogni scheda ha un proprio filtro per tipo, classe di nave, dimensione e comportamento, e raggruppa le navi non assegnate su un massimo di tre livelli, anche per settore o per prefisso del nome.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Raggruppa per:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Comprimibile:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Gerarchico:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Raggruppato</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Raggruppa per:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Gruppi comprimibili</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Gruppi annidati</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Scheda:</t>
+            <t id="105">Copia questa scheda e apri la copia</t>
+            <t id="106">Rimuovi questa scheda</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Poi per:</t>
+            <t id="108">Prefisso del nome</t>
+            <t id="109">Mostra le impostazioni di questa scheda</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Tutte le navi non assegnate</t>
+            <t id="111">Rimuovere questa scheda?</t>
+            <t id="112">Nascondi le impostazioni di questa scheda</t>
+            <t id="113">Comprimi tutti i gruppi</t>
+            <t id="114">Espandi tutti i gruppi</t>
+            <t id="115">Non più di %d schede</t>
+            <t id="116">La prima scheda non può essere rimossa</t>
+            <t id="117">Icona della scheda. Automatico: l'icona segue il filtro.</t>
+            <t id="118">Nome della scheda. Cancellalo per dare alla scheda il nome del suo filtro.</t>
+            <t id="119">Comportamento di default o ordini ripetuti di una nave. In questo momento potrebbe stare facendo altro.</t>
+            <t id="120">Classe di nave</t>
+            <t id="121">Simbolo sulla mappa</t>
+            <t id="122">Clicca su una voce per aggiungerla o toglierla.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Altro</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Altro</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Molto piccolo \(XS\)</t>
-      <t id="131">Piccolo \(S\)</t>
-      <t id="132">Medio \(M\)</t>
-      <t id="133">Grande \(L\)</t>
-      <t id="134">Molto grande \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Molto piccolo \(XS\)</t>
+            <t id="131">Piccolo \(S\)</t>
+            <t id="132">Medio \(M\)</t>
+            <t id="133">Grande \(L\)</t>
+            <t id="134">Molto grande \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">In attesa</t>
+            <!-- order fallback label (140) -->
+            <t id="140">In attesa</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Senza prefisso</t>
+            <t id="143">Si imposta in Menu Opzioni > Extension Options > Non Assegnato Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Nessuna nave non assegnata</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Nessuna nave non assegnata</t>
+            <t id="1001">Nessuna nave non assegnata corrisponde al filtro</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Nascondi la scheda originale Navi non assegnate</t>
-      <t id="90002">Salva la configurazione della scheda alla modifica</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Nascondi la scheda originale Navi non assegnate</t>
+            <t id="90002">Salva la configurazione della scheda alla modifica</t>
+            <t id="90003">Mostra navi in costruzione</t>
+            <t id="90004">Prefisso del nome determinato da</t>
+            <t id="90005">Separatore</t>
+            <t id="90006">Lunghezza</t>
+            <t id="90900">Debug</t>
+            <t id="90910">Livello di debug</t>
+            <t id="90911">Nessuno</t>
+            <t id="90912">Debug</t>
+            <t id="90913">Traccia</t>
+            <t id="91003">Le navi in costruzione appaiono in fondo a ogni scheda al cui filtro corrispondono. Non hanno ancora ordini, quindi una scheda con un filtro sul comportamento non le mostra.</t>
+            <t id="91005">Il prefisso è il testo del nome della nave prima del primo separatore. Un nome senza separatore non ha prefisso. Gli spazi contano.</t>
+            <t id="91006">Il prefisso è formato da questo numero di caratteri all'inizio del nome della nave. Con 0 non ci sono prefissi.</t>
+        </page>
+    </add>
 </diff>

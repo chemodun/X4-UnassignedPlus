@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chinese Traditional -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="未分配增強" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">未分配增強</t>
-      <t id="2">按類型 \(戰鬥、賿易、採矿、打涞、建造、輔助\)、尺寸、命令或三者的組合，將未分配的艦船自動分組到資料夾中。</t>
+    <add sel="/language">
+        <page id="1972092421" title="未分配增強" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">未分配增強</t>
+            <t id="2">在地圖的現有資產選單中新增未分配增強分頁。每個分頁都有自己的過濾器，可依類型、艦種、尺寸和行為篩選，並將閒置的飛船最多分為三層分組，也可依星區或名稱前綴分組。</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">分組依據：</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">可折疊：</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">階層顯示：</t>
-      <!-- grouped section header (103) -->
-      <t id="103">已分組</t>
+            <!-- dropdown label (100) -->
+            <t id="100">分組依據：</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">可折疊</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">巢狀分組</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">分頁：</t>
+            <t id="105">複製此分頁並開啟副本</t>
+            <t id="106">移除此分頁</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">然後依：</t>
+            <t id="108">名稱前綴</t>
+            <t id="109">顯示此分頁的設定</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">全部閒置的飛船</t>
+            <t id="111">移除此分頁？</t>
+            <t id="112">隱藏此分頁的設定</t>
+            <t id="113">折疊全部分組</t>
+            <t id="114">展開全部分組</t>
+            <t id="115">最多只能有 %d 個分頁</t>
+            <t id="116">第一個分頁無法移除</t>
+            <t id="117">分頁的圖示。選擇「自動」時，圖示會隨過濾器變化。</t>
+            <t id="118">分頁的名稱。清空後會依過濾器命名。</t>
+            <t id="119">飛船的預設行動準則或重複性命令。飛船目前可能正在做其他事情。</t>
+            <t id="120">艦種</t>
+            <t id="121">地圖標記</t>
+            <t id="122">點擊項目即可加入，再次點擊則取消。</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">其他</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">其他</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">超小型 \(XS\)</t>
-      <t id="131">小型 \(S\)</t>
-      <t id="132">中型 \(M\)</t>
-      <t id="133">大型 \(L\)</t>
-      <t id="134">超大型 \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">超小型 \(XS\)</t>
+            <t id="131">小型 \(S\)</t>
+            <t id="132">中型 \(M\)</t>
+            <t id="133">大型 \(L\)</t>
+            <t id="134">超大型 \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">待機</t>
+            <!-- order fallback label (140) -->
+            <t id="140">待機</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">無前綴</t>
+            <t id="143">在 選項選單 > Extension Options > 未分配增強 中設定。</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">無未分配艦船</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">沒有閒置的飛船</t>
+            <t id="1001">沒有符合過濾器的閒置飛船</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">隱藏原始未分配艦船標籤頁</t>
-      <t id="90002">變更時儲存標籤頁設定</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">隱藏原始的「閒置的飛船」分頁</t>
+            <t id="90002">變更時儲存分頁設定</t>
+            <t id="90003">顯示在建飛船</t>
+            <t id="90004">名稱前綴識別方式</t>
+            <t id="90005">分隔符號</t>
+            <t id="90006">長度</t>
+            <t id="90900">除錯</t>
+            <t id="90910">除錯等級</t>
+            <t id="90911">無</t>
+            <t id="90912">除錯</t>
+            <t id="90913">追蹤</t>
+            <t id="91003">如果在建飛船符合某個分頁的過濾器，就會顯示在該分頁的末尾。它們還沒有命令，因此設有行為過濾器的分頁不會顯示它們。</t>
+            <t id="91005">前綴是飛船名稱中第一個分隔符號之前的文字。不含分隔符號的名稱沒有前綴。分隔符號中的空格也算在內。</t>
+            <t id="91006">前綴是飛船名稱開頭的若干個字元，此處設定字元數。設為 0 則沒有前綴。</t>
+        </page>
+    </add>
 </diff>

@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Não Atribuídos Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Não Atribuídos Plus</t>
-      <t id="2">Adiciona agrupamento automático em pastas para naves não atribuídas por Tipo \(Combate, Comércio, Mineração, Salvamento, Construção, Auxiliar\), Tamanho, Ordem ou combinações dos três.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Não Atribuídos Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Não Atribuídos Plus</t>
+            <t id="2">Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho e comportamento, e agrupa as naves sem função em até três níveis, também por setor ou prefixo do nome.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Agrupar por:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Recolhível:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Hierárquico:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Agrupado</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Agrupar por:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Grupos recolhíveis</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Grupos aninhados</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Aba:</t>
+            <t id="105">Copiar esta aba e abrir a cópia</t>
+            <t id="106">Remover esta aba</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Depois por:</t>
+            <t id="108">Prefixo do nome</t>
+            <t id="109">Mostrar as configurações desta aba</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Todas as naves sem função</t>
+            <t id="111">Remover esta aba?</t>
+            <t id="112">Ocultar as configurações desta aba</t>
+            <t id="113">Recolher todos os grupos</t>
+            <t id="114">Expandir todos os grupos</t>
+            <t id="115">Não mais que %d abas</t>
+            <t id="116">A primeira aba não pode ser removida</t>
+            <t id="117">Ícone da aba. Automático: o ícone segue o filtro.</t>
+            <t id="118">Nome da aba. Apague-o para que a aba receba o nome do seu filtro.</t>
+            <t id="119">Comportamento padrão ou ordens repetidas de uma nave. Ela pode estar fazendo outra coisa neste momento.</t>
+            <t id="120">Classe de nave</t>
+            <t id="121">Símbolo no mapa</t>
+            <t id="122">Clique em uma entrada para adicioná-la ou removê-la.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Outro</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Outros</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Extra pequeno \(XS\)</t>
-      <t id="131">Pequeno \(S\)</t>
-      <t id="132">Médio \(M\)</t>
-      <t id="133">Grande \(L\)</t>
-      <t id="134">Extra grande \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Extra pequeno \(XS\)</t>
+            <t id="131">Pequeno \(S\)</t>
+            <t id="132">Médio \(M\)</t>
+            <t id="133">Grande \(L\)</t>
+            <t id="134">Extra grande \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">Em espera</t>
+            <!-- order fallback label (140) -->
+            <t id="140">Em espera</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Sem prefixo</t>
+            <t id="143">Configure em Menu de opções > Extension Options > Não Atribuídos Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Nenhuma nave não atribuída</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Nenhuma nave sem função</t>
+            <t id="1001">Nenhuma nave sem função corresponde ao filtro</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Ocultar a aba original de Naves não atribuídas</t>
-      <t id="90002">Guardar a configuração da aba ao alterar</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Ocultar a aba original de Naves sem função</t>
+            <t id="90002">Salvar a configuração da aba ao alterar</t>
+            <t id="90003">Mostrar naves em construção</t>
+            <t id="90004">Prefixo do nome determinado por</t>
+            <t id="90005">Separador</t>
+            <t id="90006">Comprimento</t>
+            <t id="90900">Depuração</t>
+            <t id="90910">Nível de depuração</t>
+            <t id="90911">Nenhum</t>
+            <t id="90912">Depuração</t>
+            <t id="90913">Rastreamento</t>
+            <t id="91003">As naves em construção aparecem no fim de cada aba a cujo filtro correspondem. Elas ainda não têm ordens, por isso uma aba com filtro de comportamento não as mostra.</t>
+            <t id="91005">O prefixo é o texto do nome da nave antes do primeiro separador. Um nome sem o separador não tem prefixo. Espaços contam.</t>
+            <t id="91006">O prefixo é este número de caracteres no início do nome da nave. Com 0 não há prefixos.</t>
+        </page>
+    </add>
 </diff>

@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Atanmamış Artı" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Atanmamış Artı</t>
-      <t id="2">Atanmamış gemileri Tür \(Savaş, Ticaret, Madencilik, Kurtarma, İnşaat, Yardımcı\), Boyut, Sipariş veya bunların kombinasyonlarına göre klasörlere otomatik olarak gruplar.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Atanmamış Artı" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Atanmamış Artı</t>
+            <t id="2">Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut ve davranışa göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; sektöre veya ad ön ekine göre gruplama da mümkündür.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Grupla:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Daraltılabilir:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Hiyerarşik:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Gruplandırılmış</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Grupla:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Daraltılabilir</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">İç içe gruplar</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Sekme:</t>
+            <t id="105">Bu sekmeyi kopyala ve kopyayı aç</t>
+            <t id="106">Bu sekmeyi kaldır</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Sonra:</t>
+            <t id="108">Ad ön eki</t>
+            <t id="109">Bu sekmenin ayarlarını göster</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Tüm atanmamış gemiler</t>
+            <t id="111">Bu sekme kaldırılsın mı?</t>
+            <t id="112">Bu sekmenin ayarlarını gizle</t>
+            <t id="113">Tüm grupları daralt</t>
+            <t id="114">Tüm grupları genişlet</t>
+            <t id="115">En fazla %d sekme</t>
+            <t id="116">İlk sekme kaldırılamaz</t>
+            <t id="117">Sekmenin simgesi. 'Automatic' seçeneği filtreye göre belirler.</t>
+            <t id="118">Sekmenin adı. Sekmenin adını filtresinden alması için alanı boş bırak.</t>
+            <t id="119">Geminin varsayılan davranışı veya tekrarlanan emirleri. Gemi şu anda başka bir şey yapıyor olabilir.</t>
+            <t id="120">Gemi sınıfı</t>
+            <t id="121">Harita simgesi</t>
+            <t id="122">Eklemek veya çıkarmak için bir girdiye tıkla.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Diğer</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Diğer</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Ekstra Küçük \(XS\)</t>
-      <t id="131">Küçük \(S\)</t>
-      <t id="132">Orta \(M\)</t>
-      <t id="133">Büyük \(L\)</t>
-      <t id="134">Ekstra Büyük \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Ekstra Küçük \(XS\)</t>
+            <t id="131">Küçük \(S\)</t>
+            <t id="132">Orta \(M\)</t>
+            <t id="133">Büyük \(L\)</t>
+            <t id="134">Ekstra Büyük \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">Bekleme</t>
+            <!-- order fallback label (140) -->
+            <t id="140">Bekleme</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Ön ek yok</t>
+            <t id="143">Options Menu > Extension Options > Atanmamış Artı altında ayarlanır.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Atanmamış gemi yok</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Atanmamış gemi yok</t>
+            <t id="1001">Filtreye uyan atanmamış gemi yok</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Orijinal Atanmamış Gemiler sekmesini gizle</t>
-      <t id="90002">Değişiklikte sekme yapılandırmasını kaydet</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Orijinal Atanmamış Gemiler sekmesini gizle</t>
+            <t id="90002">Değişiklikte sekme yapılandırmasını kaydet</t>
+            <t id="90003">Yapım aşamasındaki gemileri göster</t>
+            <t id="90004">Ad ön ekini belirleme yöntemi</t>
+            <t id="90005">Ayırıcı</t>
+            <t id="90006">Uzunluk</t>
+            <t id="90900">Hata Ayıklama</t>
+            <t id="90910">Hata Ayıklama Seviyesi</t>
+            <t id="90911">Yok</t>
+            <t id="90912">Hata Ayıklama</t>
+            <t id="90913">İzleme</t>
+            <t id="91003">Yapım aşamasındaki gemiler, filtresine uydukları her sekmenin sonunda görünür. Henüz emirleri olmadığı için davranış filtresi olan bir sekme onları göstermez.</t>
+            <t id="91005">Ön ek, gemi adının ilk ayırıcıdan önceki kısmıdır. Ayırıcı içermeyen bir adın ön eki yoktur. Boşluklar da sayılır.</t>
+            <t id="91006">Ön ek, gemi adının başındaki bu sayıda karakterdir. 0 değerinde ön ek kullanılmaz.</t>
+        </page>
+    </add>
 </diff>

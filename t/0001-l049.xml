@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Nicht Zugewiesen Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Nicht Zugewiesen Plus</t>
-      <t id="2">Fügt automatische Ordnergruppierung für nicht zugewiesene Schiffe nach Typ \(Kampf, Handel, Bergbau, Bergen, Bau, Hilfsschiff\), Größe, Befehl oder Kombinationen aller drei hinzu.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Nicht Zugewiesen Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Nicht Zugewiesen Plus</t>
+            <t id="2">Fügt dem Menü 'Mein Besitz' auf der Karte Reiter von Nicht Zugewiesen Plus hinzu. Jeder Reiter hat einen eigenen Filter nach Typ, Schiffsklasse, Größe und Verhalten und gruppiert die unzugewiesenen Schiffe in bis zu drei Ebenen, auch nach Sektor oder Namenspräfix.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Gruppieren nach:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Einklappbar:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Hierarchisch:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Gruppiert</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Gruppieren nach:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Einklappbar</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Verschachtelte Gruppen</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Reiter:</t>
+            <t id="105">Diesen Reiter kopieren und die Kopie öffnen</t>
+            <t id="106">Diesen Reiter entfernen</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Dann nach:</t>
+            <t id="108">Namenspräfix</t>
+            <t id="109">Einstellungen dieses Reiters anzeigen</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Alle unzugewiesenen Schiffe</t>
+            <t id="111">Diesen Reiter entfernen?</t>
+            <t id="112">Einstellungen dieses Reiters verbergen</t>
+            <t id="113">Alle Gruppen einklappen</t>
+            <t id="114">Alle Gruppen ausklappen</t>
+            <t id="115">Höchstens %d Reiter</t>
+            <t id="116">Der erste Reiter kann nicht entfernt werden</t>
+            <t id="117">Symbol des Reiters. 'Automatisch' richtet sich nach dem Filter.</t>
+            <t id="118">Name des Reiters. Leere das Feld, um den Reiter nach seinem Filter zu benennen.</t>
+            <t id="119">Standardverhalten oder Wiederholungsbefehle eines Schiffs. Im Moment tut es vielleicht etwas anderes.</t>
+            <t id="120">Schiffsklasse</t>
+            <t id="121">Kartensymbol</t>
+            <t id="122">Klicke auf einen Eintrag, um ihn hinzuzufügen oder zu entfernen.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Sonstige</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Sonstige</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Sehr klein \(XS\)</t>
-      <t id="131">Klein \(S\)</t>
-      <t id="132">Mittel \(M\)</t>
-      <t id="133">Groß \(L\)</t>
-      <t id="134">Sehr groß \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Sehr klein \(XS\)</t>
+            <t id="131">Klein \(S\)</t>
+            <t id="132">Mittel \(M\)</t>
+            <t id="133">Groß \(L\)</t>
+            <t id="134">Sehr groß \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">Bereitschaft</t>
+            <!-- order fallback label (140) -->
+            <t id="140">Bereitschaft</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Kein Präfix</t>
+            <t id="143">Einstellbar unter Optionsmenü > Erweiterungsoptionen > Nicht Zugewiesen Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Keine nicht zugewiesenen Schiffe</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Keine unzugewiesenen Schiffe</t>
+            <t id="1001">Kein unzugewiesenes Schiff entspricht dem Filter</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Originalen Tab für nicht zugewiesene Schiffe ausblenden</t>
-      <t id="90002">Tab-Konfiguration bei Änderung speichern</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Ursprünglichen Reiter 'Unzugewiesene Schiffe' verbergen</t>
+            <t id="90002">Reiterkonfiguration bei Änderung speichern</t>
+            <t id="90003">Schiffe im Bau anzeigen</t>
+            <t id="90004">Namenspräfix bestimmen nach</t>
+            <t id="90005">Trennzeichen</t>
+            <t id="90006">Länge</t>
+            <t id="90900">Debug</t>
+            <t id="90910">Debug-Stufe</t>
+            <t id="90911">Keine</t>
+            <t id="90912">Debug</t>
+            <t id="90913">Ablaufverfolgung</t>
+            <t id="91003">Schiffe im Bau erscheinen am Ende jedes Reiters, dessen Filter sie entsprechen. Sie haben noch keinen Befehl, daher zeigt ein Reiter mit Verhaltensfilter sie nicht an.</t>
+            <t id="91005">Das Präfix ist der Text des Schiffsnamens vor dem ersten Trennzeichen. Ein Name ohne das Trennzeichen hat kein Präfix. Leerzeichen zählen mit.</t>
+            <t id="91006">Das Präfix ist diese Anzahl von Zeichen am Anfang des Schiffsnamens. Bei 0 gibt es keine Präfixe.</t>
+        </page>
+    </add>
 </diff>

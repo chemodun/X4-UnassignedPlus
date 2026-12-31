@@ -5,7 +5,7 @@
         <page id="1972092421" title="Unassigned Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Unassigned Plus</t>
-            <t id="2">Adds auto-folder grouping to unassigned ships by Type \(Fight, Trade, Mine, Salvage, Build, Auxiliary\), Size, Order, or combinations of all three.</t>
+            <t id="2">Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size and behaviour, and groups the unassigned ships in up to three levels, also by sector or name prefix.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Group by:</t>

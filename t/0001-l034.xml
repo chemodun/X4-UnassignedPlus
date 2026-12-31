@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="No Asignados Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">No Asignados Plus</t>
-      <t id="2">Añade agrupación automática en carpetas para naves no asignadas por Tipo \(Combate, Comercio, Minería, Salvamento, Construcción, Auxiliar\), Tamaño, Orden o combinaciones de los tres.</t>
+    <add sel="/language">
+        <page id="1972092421" title="No Asignados Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">No Asignados Plus</t>
+            <t id="2">Añade pestañas de No Asignados Plus al menú Mis propiedades del mapa. Cada pestaña tiene su propio filtro por tipo, clase de nave, tamaño y comportamiento, y agrupa las naves sin asignar en hasta tres niveles, también por sector o por prefijo del nombre.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Agrupar por:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Contraíble:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Jerárquico:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Agrupado</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Agrupar por:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Grupos contraíbles</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Grupos anidados</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Pestaña:</t>
+            <t id="105">Copiar esta pestaña y abrir la copia</t>
+            <t id="106">Eliminar esta pestaña</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Luego por:</t>
+            <t id="108">Prefijo del nombre</t>
+            <t id="109">Mostrar los ajustes de esta pestaña</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Todas las naves sin asignar</t>
+            <t id="111">¿Eliminar esta pestaña?</t>
+            <t id="112">Ocultar los ajustes de esta pestaña</t>
+            <t id="113">Contraer todos los grupos</t>
+            <t id="114">Expandir todos los grupos</t>
+            <t id="115">No más de %d pestañas</t>
+            <t id="116">La primera pestaña no se puede eliminar</t>
+            <t id="117">Icono de la pestaña. Automático: el icono depende del filtro.</t>
+            <t id="118">Nombre de la pestaña. Bórralo para que la pestaña tome el nombre de su filtro.</t>
+            <t id="119">Comportamiento por defecto u órdenes repetidas de una nave. Puede que ahora mismo esté haciendo otra cosa.</t>
+            <t id="120">Clase de nave</t>
+            <t id="121">Símbolo en el mapa</t>
+            <t id="122">Haz clic en una entrada para añadirla o quitarla.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Otro</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Otros</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Extra pequeño \(XS\)</t>
-      <t id="131">Pequeño \(S\)</t>
-      <t id="132">Mediano \(M\)</t>
-      <t id="133">Grande \(L\)</t>
-      <t id="134">Extra grande \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Extra pequeño \(XS\)</t>
+            <t id="131">Pequeño \(S\)</t>
+            <t id="132">Mediano \(M\)</t>
+            <t id="133">Grande \(L\)</t>
+            <t id="134">Extra grande \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">En espera</t>
+            <!-- order fallback label (140) -->
+            <t id="140">En espera</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Sin prefijo</t>
+            <t id="143">Se ajusta en Opciones del Menú > Extension Options > No Asignados Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">No hay naves no asignadas</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">No hay naves sin asignar</t>
+            <t id="1001">Ninguna nave sin asignar coincide con el filtro</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Ocultar la pestaña original de Naves no asignadas</t>
-      <t id="90002">Guardar la configuración de la pestaña al cambiar</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Ocultar la pestaña original de Naves sin Asignar</t>
+            <t id="90002">Guardar la configuración de la pestaña al cambiar</t>
+            <t id="90003">Mostrar naves en construcción</t>
+            <t id="90004">Prefijo del nombre determinado por</t>
+            <t id="90005">Separador</t>
+            <t id="90006">Longitud</t>
+            <t id="90900">Depuración</t>
+            <t id="90910">Nivel de depuración</t>
+            <t id="90911">Ninguno</t>
+            <t id="90912">Depuración</t>
+            <t id="90913">Rastreo</t>
+            <t id="91003">Las naves en construcción aparecen al final de cada pestaña con cuyo filtro coinciden. Aún no tienen órdenes, así que una pestaña con filtro de comportamiento no las muestra.</t>
+            <t id="91005">El prefijo es el texto del nombre de la nave que va antes del primer separador. Un nombre sin separador no tiene prefijo. Los espacios cuentan.</t>
+            <t id="91006">El prefijo es este número de caracteres al principio del nombre de la nave. Con 0 no hay prefijos.</t>
+        </page>
+    </add>
 </diff>

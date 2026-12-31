@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="Nieprzypisane Plus" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">Nieprzypisane Plus</t>
-      <t id="2">Dodaje automatyczne grupowanie w foldery nieprzypisanych statków według Typu \(Walka, Handel, Górnictwo, Poszukiwanie, Budowa, Pomocniczy\), Rozmiaru, Rozkazu lub kombinacji tych trzech.</t>
+    <add sel="/language">
+        <page id="1972092421" title="Nieprzydzielone Plus" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">Nieprzydzielone Plus</t>
+            <t id="2">Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru i zachowania oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według sektora lub prefiksu nazwy.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">Grupuj według:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">Zwijalne:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">Hierarchiczne:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">Pogrupowane</t>
+            <!-- dropdown label (100) -->
+            <t id="100">Grupuj według:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">Zwijane grupy</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">Zagnieżdżone grupy</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">Zakładka:</t>
+            <t id="105">Skopiuj tę zakładkę i otwórz kopię</t>
+            <t id="106">Usuń tę zakładkę</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">Potem według:</t>
+            <t id="108">Prefiks nazwy</t>
+            <t id="109">Pokaż ustawienia tej zakładki</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">Wszystkie nieprzydzielone statki</t>
+            <t id="111">Usunąć tę zakładkę?</t>
+            <t id="112">Ukryj ustawienia tej zakładki</t>
+            <t id="113">Zwiń wszystkie grupy</t>
+            <t id="114">Rozwiń wszystkie grupy</t>
+            <t id="115">Maksymalna liczba zakładek: %d</t>
+            <t id="116">Pierwszej zakładki nie można usunąć</t>
+            <t id="117">Ikona zakładki. „Automatycznie” dobiera ją według filtra.</t>
+            <t id="118">Nazwa zakładki. Wyczyść ją, aby zakładka przyjęła nazwę od swojego filtra.</t>
+            <t id="119">Domyślne zachowanie lub powtarzające się rozkazy statku. W tej chwili statek może robić coś innego.</t>
+            <t id="120">Klasa statku</t>
+            <t id="121">Symbol na mapie</t>
+            <t id="122">Kliknij pozycję, aby ją dodać lub usunąć.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">Inne</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">Inne</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">Bardzo mały \(XS\)</t>
-      <t id="131">Mały \(S\)</t>
-      <t id="132">Średnio duży \(M\)</t>
-      <t id="133">Duży \(L\)</t>
-      <t id="134">Bardzo duży \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">Bardzo mały \(XS\)</t>
+            <t id="131">Mały \(S\)</t>
+            <t id="132">Średni \(M\)</t>
+            <t id="133">Duży \(L\)</t>
+            <t id="134">Bardzo duży \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">Czuwanie</t>
+            <!-- order fallback label (140) -->
+            <t id="140">Czuwanie</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">Bez prefiksu</t>
+            <t id="143">Ustawienie: Menu opcji > Extension Options > Nieprzydzielone Plus.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">Brak nieprzypisanych statków</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">Brak nieprzydzielonych statków</t>
+            <t id="1001">Żaden nieprzydzielony statek nie pasuje do filtra</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">Ukryj oryginalną zakładkę Nieprzypisane statki</t>
-      <t id="90002">Zapisuj konfigurację zakładki przy zmianie</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">Ukryj oryginalną zakładkę Statki nieprzydzielone</t>
+            <t id="90002">Zapisuj konfigurację zakładki przy zmianie</t>
+            <t id="90003">Pokaż statki w budowie</t>
+            <t id="90004">Prefiks nazwy wyznacza</t>
+            <t id="90005">Separator</t>
+            <t id="90006">Długość</t>
+            <t id="90900">Debugowanie</t>
+            <t id="90910">Poziom debugowania</t>
+            <t id="90911">Brak</t>
+            <t id="90912">Debugowanie</t>
+            <t id="90913">Śledzenie</t>
+            <t id="91003">Statki w budowie pojawiają się na końcu każdej zakładki, do której filtra pasują. Nie mają jeszcze rozkazu, więc zakładka z filtrem zachowania ich nie pokazuje.</t>
+            <t id="91005">Prefiks to tekst nazwy statku przed pierwszym separatorem. Nazwa bez separatora nie ma prefiksu. Spacje się liczą.</t>
+            <t id="91006">Prefiks to podana liczba znaków na początku nazwy statku. Przy wartości 0 nie ma prefiksów.</t>
+        </page>
+    </add>
 </diff>

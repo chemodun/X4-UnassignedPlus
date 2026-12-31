@@ -1,40 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean -->
 <diff>
-  <add sel="/language">
-    <page id="1972092421" title="미배정 플러스" descr="" voice="no">
-      <!-- mod identity -->
-      <t id="1">미배정 플러스</t>
-      <t id="2">미배정 함선을 유형 \(전투, 무역, 채광, 구조, 건설, 보조\), 크기, 명령 또는 이들의 조합으로 폴더에 자동 그룹화합니다.</t>
+    <add sel="/language">
+        <page id="1972092421" title="미배정 플러스" descr="" voice="no">
+            <!-- mod identity -->
+            <t id="1">미배정 플러스</t>
+            <t id="2">지도의 소유자산 메뉴에 미배정 플러스 탭을 추가합니다. 탭마다 유형, 함급, 크기, 행동별 필터를 따로 설정할 수 있으며, 배정되지 않은 함선을 최대 3단계로 그룹화합니다. 섹터나 이름 접두사로도 그룹화할 수 있습니다.</t>
 
-      <!-- dropdown label (100) -->
-      <t id="100">그룹화 기준:</t>
-      <!-- collapsible checkbox label (101) -->
-      <t id="101">접기 가능:</t>
-      <!-- hierarchical checkbox label (102) -->
-      <t id="102">계층적:</t>
-      <!-- grouped section header (103) -->
-      <t id="103">그룹화됨</t>
+            <!-- dropdown label (100) -->
+            <t id="100">그룹화 기준:</t>
+            <!-- dropdown option labels are composed in Lua from vanilla texts:
+                 Type={1001,6400}  Size={1001,8026}  Behaviour={1001,8360}  None={1042,10011} -->
+            <!-- collapsible checkbox label (101) -->
+            <t id="101">접기 가능</t>
+            <!-- hierarchical checkbox label (102) -->
+            <t id="102">중첩 그룹</t>
+            <!-- tab row: name field, add button, remove button (104-106) -->
+            <t id="104">탭:</t>
+            <t id="105">이 탭을 복사하고 복사본 열기</t>
+            <t id="106">이 탭 제거</t>
+            <!-- grouping levels after the first, name prefix, unfold button (107-109) -->
+            <t id="107">다음 기준:</t>
+            <t id="108">이름 접두사</t>
+            <t id="109">이 탭의 설정 보이기</t>
+            <!-- head of a tab (110-116), mouse-over texts of the settings (117-119) -->
+            <t id="110">배정되지 않은 모든 함선</t>
+            <t id="111">이 탭을 제거하시겠습니까?</t>
+            <t id="112">이 탭의 설정 숨기기</t>
+            <t id="113">모든 그룹 접기</t>
+            <t id="114">모든 그룹 펼치기</t>
+            <t id="115">탭은 최대 %d개까지 만들 수 있습니다</t>
+            <t id="116">첫 번째 탭은 제거할 수 없습니다</t>
+            <t id="117">탭의 아이콘입니다. '자동'은 필터에 따라 바뀝니다.</t>
+            <t id="118">탭의 이름입니다. 비워 두면 필터에 따라 이름이 정해집니다.</t>
+            <t id="119">함선의 기본 행동 또는 명령 반복입니다. 지금은 다른 일을 하고 있을 수 있습니다.</t>
+            <t id="120">함급</t>
+            <t id="121">지도 기호</t>
+            <t id="122">항목을 클릭하면 추가되고, 다시 클릭하면 제외됩니다.</t>
 
-      <!-- purpose group label for "neutral" (125) -->
-      <t id="125">기타</t>
+            <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
+            <t id="125">기타</t>
 
-      <!-- size group labels (130-134) -->
-      <t id="130">초소형 \(XS\)</t>
-      <t id="131">소형 \(S\)</t>
-      <t id="132">중형 \(M\)</t>
-      <t id="133">대형 \(L\)</t>
-      <t id="134">초대형 \(XL\)</t>
+            <!-- size group labels (130-134) -->
+            <t id="130">초소형 \(XS\)</t>
+            <t id="131">소형 \(S\)</t>
+            <t id="132">중형 \(M\)</t>
+            <t id="133">대형 \(L\)</t>
+            <t id="134">초대형 \(XL\)</t>
 
-      <!-- order fallback label (140) -->
-      <t id="140">대기</t>
+            <!-- order fallback label (140) -->
+            <t id="140">대기</t>
+            <!-- group label and hint for the name prefix (141, 143) -->
+            <t id="141">접두사 없음</t>
+            <t id="143">옵션 메뉴 > Extension Options > 미배정 플러스에서 설정합니다.</t>
 
-      <!-- status messages (1000+) -->
-      <t id="1000">미배정 함선 없음</t>
+            <!-- status messages (1000+) -->
+            <t id="1000">배정되지 않은 함선 없음</t>
+            <t id="1001">필터와 일치하는 배정되지 않은 함선 없음</t>
 
-      <!-- settings labels (90000+) -->
-      <t id="90001">원래 미배정 함선 탭 숨기기</t>
-      <t id="90002">변경 시 탭 설정 저장</t>
-    </page>
-  </add>
+            <!-- settings labels (90000+) -->
+            <t id="90001">원래의 '배정되지 않은 함선' 탭 숨기기</t>
+            <t id="90002">변경 시 탭 설정 저장</t>
+            <t id="90003">건설 중인 함선 보이기</t>
+            <t id="90004">이름 접두사 구분 방식</t>
+            <t id="90005">구분자</t>
+            <t id="90006">길이</t>
+            <t id="90900">디버그</t>
+            <t id="90910">디버그 수준</t>
+            <t id="90911">없음</t>
+            <t id="90912">디버그</t>
+            <t id="90913">추적</t>
+            <t id="91003">건설 중인 함선은 해당 함선이 필터와 일치하는 모든 탭의 맨 끝에 표시됩니다. 아직 명령이 없으므로 행동 필터가 있는 탭에는 표시되지 않습니다.</t>
+            <t id="91005">함선 이름에서 첫 번째 구분자 앞의 텍스트가 접두사입니다. 구분자가 없는 이름에는 접두사가 없습니다. 공백도 구분자의 일부로 인식됩니다.</t>
+            <t id="91006">함선 이름의 처음부터 이 글자 수만큼이 접두사입니다. 0이면 접두사가 없습니다.</t>
+        </page>
+    </add>
 </diff>
