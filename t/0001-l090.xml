@@ -5,7 +5,7 @@
         <page id="1972092421" title="Atanmamış Artı" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Atanmamış Artı</t>
-            <t id="2">Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut, davranış ve mevcut emre göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; sektöre veya ad ön ekine göre gruplama da mümkündür.</t>
+            <t id="2">Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut, davranış, mevcut emir, sektör ve sektör sahibine göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; ad ön ekine göre gruplama da mümkündür.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grupla:</t>
@@ -37,6 +37,7 @@
             <t id="120">Gemi sınıfı</t>
             <t id="121">Harita simgesi</t>
             <t id="122">Eklemek veya çıkarmak için bir girdiye tıkla.</t>
+            <t id="123">Geminin bulunduğu sektörün sahibi ile senin arandaki ilişki.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Diğer</t>
@@ -54,6 +55,12 @@
             <t id="141">Ön ek yok</t>
             <t id="143">Options Menu > Extension Options > Atanmamış Artı altında ayarlanır.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Sektör sahibi</t>
+            <t id="144">Sahip ilişkisi</t>
+            <t id="145">Kendi sektörün</t>
+            <t id="146">Sahipsiz</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Atanmamış gemi yok</t>
             <t id="1001">Filtreye uyan atanmamış gemi yok</t>
@@ -66,6 +73,7 @@
             <t id="90005">Ayırıcı</t>
             <t id="90006">Uzunluk</t>
             <t id="90007">Yeniden adlandırılan sekmelerin adlarını koru</t>
+            <t id="90008">Sahipsiz sektörlerde sahip ilişkisi</t>
             <t id="90900">Hata Ayıklama</t>
             <t id="90910">Hata Ayıklama Seviyesi</t>
             <t id="90911">Yok</t>
@@ -75,6 +83,7 @@
             <t id="91005">Ön ek, gemi adının ilk ayırıcıdan önceki kısmıdır. Ayırıcı içermeyen bir adın ön eki yoktur. Boşluklar da sayılır.</t>
             <t id="91006">Ön ek, gemi adının başındaki bu sayıda karakterdir. 0 değerinde ön ek kullanılmaz.</t>
             <t id="91007">Yeniden adlandırdığın bir sekme, filtresini değiştirdiğinde adını korur. Bu seçenek kapalıysa sekme adını yeni filtresinden alır.</t>
+            <t id="91008">Yalnızca sahip ilişkisi filtresi ve gruplaması için: sahipsiz sektörler nötr sayılır veya ayrı listelenir.</t>
         </page>
     </add>
 </diff>

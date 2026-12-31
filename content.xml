@@ -9,38 +9,38 @@
   sync="false"
   enabled="1"
   lastupdate="1782555343"
-  description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour and current order, and groups the unassigned ships in up to three levels, also by sector or name prefix.">
-  <text language="7" description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour and current order, and groups the unassigned ships in up to three levels, also by sector or name prefix." />
+  description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix.">
+  <text language="7" description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix." />
   <!--  French  -->
-  <text language="33" description="Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille, comportement et ordre actuel, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par secteur ou par préfixe du nom." />
+  <text language="33" description="Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille, comportement, ordre actuel, secteur et propriétaire du secteur, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par préfixe du nom." />
   <!--  Spanish  -->
-  <text language="34" description="Añade pestañas de No Asignados Plus al menú Mis propiedades del mapa. Cada pestaña tiene su propio filtro por tipo, clase de nave, tamaño, comportamiento y orden actual, y agrupa las naves sin asignar en hasta tres niveles, también por sector o por prefijo del nombre." />
+  <text language="34" description="Añade pestañas de No Asignados Plus al menú Mis propiedades del mapa. Cada pestaña tiene su propio filtro por tipo, clase de nave, tamaño, comportamiento, orden actual, sector y dueño del sector, y agrupa las naves sin asignar en hasta tres niveles, también por prefijo del nombre." />
   <!--  Italian  -->
-  <text language="39" description="Aggiunge schede Non Assegnato Plus al menu Proprietà Possedute della mappa. Ogni scheda ha un proprio filtro per tipo, classe di nave, dimensione, comportamento e ordine attuale, e raggruppa le navi non assegnate su un massimo di tre livelli, anche per settore o per prefisso del nome." />
+  <text language="39" description="Aggiunge schede Non Assegnato Plus al menu Proprietà Possedute della mappa. Ogni scheda ha un proprio filtro per tipo, classe di nave, dimensione, comportamento, ordine attuale, settore e proprietario del settore, e raggruppa le navi non assegnate su un massimo di tre livelli, anche per prefisso del nome." />
   <!--  Czech  -->
-  <text language="42" description="Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti, chování a aktuálního příkazu a seskupuje nepřidělené lodě až ve třech úrovních, také podle sektoru nebo předpony názvu." />
+  <text language="42" description="Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti, chování, aktuálního příkazu, sektoru a majitele sektoru a seskupuje nepřidělené lodě až ve třech úrovních, také podle předpony názvu." />
   <!--  English  -->
-  <text language="44" description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour and current order, and groups the unassigned ships in up to three levels, also by sector or name prefix." />
+  <text language="44" description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix." />
   <!--  Polish  -->
-  <text language="48" description="Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru, zachowania i obecnego rozkazu oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według sektora lub prefiksu nazwy." />
+  <text language="48" description="Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru, zachowania, obecnego rozkazu, sektora i właściciela sektora oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według prefiksu nazwy." />
   <!--  German  -->
-  <text language="49" description="Fügt dem Menü &apos;Mein Besitz&apos; auf der Karte Reiter von Nicht Zugewiesen Plus hinzu. Jeder Reiter hat einen eigenen Filter nach Typ, Schiffsklasse, Größe, Verhalten und aktuellem Befehl und gruppiert die unzugewiesenen Schiffe in bis zu drei Ebenen, auch nach Sektor oder Namenspräfix." />
+  <text language="49" description="Fügt dem Menü &apos;Mein Besitz&apos; auf der Karte Reiter von Nicht Zugewiesen Plus hinzu. Jeder Reiter hat einen eigenen Filter nach Typ, Schiffsklasse, Größe, Verhalten, aktuellem Befehl, Sektor und Sektorbesitzer und gruppiert die unzugewiesenen Schiffe in bis zu drei Ebenen, auch nach Namenspräfix." />
   <!--  Portuguese  -->
-  <text language="55" description="Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho, comportamento e ordem atual, e agrupa as naves sem função em até três níveis, também por setor ou prefixo do nome." />
+  <text language="55" description="Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho, comportamento, ordem atual, setor e proprietário do setor, e agrupa as naves sem função em até três níveis, também por prefixo do nome." />
   <!--  Japanese  -->
-  <text language="81" description="マップの「所有資産」メニューに未割り当てプラスのタブを追加します。タブごとにタイプ、艦種、サイズ、行動、現在の命令のフィルターを設定でき、任務に就いていない船を最大3階層でグループ化します。宙域や艦船名の接頭辞によるグループ化も可能です。" />
+  <text language="81" description="マップの「所有資産」メニューに未割り当てプラスのタブを追加します。タブごとにタイプ、艦種、サイズ、行動、現在の命令、宙域、宙域の所有者のフィルターを設定でき、任務に就いていない船を最大3階層でグループ化します。艦船名の接頭辞によるグループ化も可能です。" />
   <!--  Korean  -->
-  <text language="82" description="지도의 소유자산 메뉴에 미배정 플러스 탭을 추가합니다. 탭마다 유형, 함급, 크기, 행동, 현재 주문별 필터를 따로 설정할 수 있으며, 배정되지 않은 함선을 최대 3단계로 그룹화합니다. 섹터나 이름 접두사로도 그룹화할 수 있습니다." />
+  <text language="82" description="지도의 소유자산 메뉴에 미배정 플러스 탭을 추가합니다. 탭마다 유형, 함급, 크기, 행동, 현재 주문, 섹터, 섹터 소유자별 필터를 따로 설정할 수 있으며, 배정되지 않은 함선을 최대 3단계로 그룹화합니다. 이름 접두사로도 그룹화할 수 있습니다." />
   <!--  Chinese Simplified  -->
-  <text language="86" description="在地图的现有资产菜单中添加未分配增强选项卡。每个选项卡都有自己的过滤器，可按类型、舰种、尺寸、行为和当前指令筛选，并将闲置的飞船最多分为三级分组，也可按星区或名称前缀分组。" />
+  <text language="86" description="在地图的现有资产菜单中添加未分配增强选项卡。每个选项卡都有自己的过滤器，可按类型、舰种、尺寸、行为、当前指令、星区和星区所有者筛选，并将闲置的飞船最多分为三级分组，也可按名称前缀分组。" />
   <!--  Chinese Traditional  -->
-  <text language="88" description="在地圖的現有資產選單中新增未分配增強分頁。每個分頁都有自己的過濾器，可依類型、艦種、尺寸、行為和當前訂單篩選，並將閒置的飛船最多分為三層分組，也可依星區或名稱前綴分組。" />
+  <text language="88" description="在地圖的現有資產選單中新增未分配增強分頁。每個分頁都有自己的過濾器，可依類型、艦種、尺寸、行為、當前訂單、星區和星區所有者篩選，並將閒置的飛船最多分為三層分組，也可依名稱前綴分組。" />
   <!--  Turkish  -->
-  <text language="90" description="Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut, davranış ve mevcut emre göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; sektöre veya ad ön ekine göre gruplama da mümkündür." />
+  <text language="90" description="Haritadaki Property Owned menüsüne Atanmamış Artı sekmeleri ekler. Her sekmenin tür, gemi sınıfı, boyut, davranış, mevcut emir, sektör ve sektör sahibine göre kendi filtresi vardır. Sekmeler atanmamış gemileri en fazla üç düzeyde gruplar; ad ön ekine göre gruplama da mümkündür." />
   <!--  Bulgarian  -->
-  <text language="359" description="Добавя раздели „Неназначени Плюс“ към менюто „Притежаван имот“ на картата. Всеки раздел има собствен филтър по тип, клас на кораба, размер, поведение и текуща заповед и групира неназначените кораби на до три нива, също и по сектор или префикс на името." />
+  <text language="359" description="Добавя раздели „Неназначени Плюс“ към менюто „Притежаван имот“ на картата. Всеки раздел има собствен филтър по тип, клас на кораба, размер, поведение, текуща заповед, сектор и собственик на сектора и групира неназначените кораби на до три нива, също и по префикс на името." />
   <!--  Ukrainian  -->
-  <text language="380" description="Додає вкладки «Непризначені Плюс» до меню «Об&apos;єктів у власності» на мапі. Кожна вкладка має власний фільтр за типом, класом корабля, розміром, поведінкою і поточним наказом та групує непризначені кораблі на щонайбільше трьох рівнях, також за сектором або префіксом назви." />
+  <text language="380" description="Додає вкладки «Непризначені Плюс» до меню «Об&apos;єктів у власності» на мапі. Кожна вкладка має власний фільтр за типом, класом корабля, розміром, поведінкою, поточним наказом, сектором і власником сектору та групує непризначені кораблі на щонайбільше трьох рівнях, також за префіксом назви." />
   <dependency version="800"></dependency>
   <dependency id="kuerteeUIExtensionsAndHUD" optional="false" name="kuertee UI Extensions and HUD" version="804"></dependency>
   <dependency id="ws_2042901274" optional="false" name="SirNukes Mod Support APIs" version="195"></dependency>

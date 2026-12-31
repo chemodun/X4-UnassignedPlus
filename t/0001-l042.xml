@@ -5,7 +5,7 @@
         <page id="1972092421" title="Nepřidělené Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Nepřidělené Plus</t>
-            <t id="2">Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti, chování a aktuálního příkazu a seskupuje nepřidělené lodě až ve třech úrovních, také podle sektoru nebo předpony názvu.</t>
+            <t id="2">Přidává do nabídky Vlastnictví hráče na mapě karty Nepřidělené Plus. Každá karta má vlastní filtr podle typu, třídy lodi, velikosti, chování, aktuálního příkazu, sektoru a majitele sektoru a seskupuje nepřidělené lodě až ve třech úrovních, také podle předpony názvu.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Seskupit podle:</t>
@@ -37,6 +37,7 @@
             <t id="120">Třída lodi</t>
             <t id="121">Symbol na mapě</t>
             <t id="122">Kliknutím položku přidáte nebo odeberete.</t>
+            <t id="123">Vztah mezi vámi a majitelem sektoru, ve kterém se loď nachází.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Ostatní</t>
@@ -54,6 +55,12 @@
             <t id="141">Bez předpony</t>
             <t id="143">Nastavení: Nabídka možností > Extension Options > Nepřidělené Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Majitel sektoru</t>
+            <t id="144">Vztah k majiteli</t>
+            <t id="145">Vlastní sektor</t>
+            <t id="146">Bez majitele</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Žádné nepřidělené lodě</t>
             <t id="1001">Filtru neodpovídá žádná nepřidělená loď</t>
@@ -66,6 +73,7 @@
             <t id="90005">Oddělovač</t>
             <t id="90006">Délka</t>
             <t id="90007">Zachovat názvy přejmenovaných karet</t>
+            <t id="90008">Vztah k majiteli u sektorů bez majitele</t>
             <t id="90900">Ladění</t>
             <t id="90910">Úroveň ladění</t>
             <t id="90911">Žádná</t>
@@ -75,6 +83,7 @@
             <t id="91005">Předponou je text názvu lodi před prvním oddělovačem. Název bez oddělovače předponu nemá. Mezery se počítají.</t>
             <t id="91006">Předponou je tento počet znaků na začátku názvu lodi. Při hodnotě 0 se předpony nepoužívají.</t>
             <t id="91007">Karta, kterou jste přejmenovali, si při změně filtru ponechá svůj název. Bez této možnosti se pak pojmenuje podle nového filtru.</t>
+            <t id="91008">Jen pro filtr a seskupení podle vztahu k majiteli: sektory bez majitele se počítají jako neutrální, nebo jsou uvedeny zvlášť.</t>
         </page>
     </add>
 </diff>

@@ -5,7 +5,7 @@
         <page id="1972092421" title="Não Atribuídos Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Não Atribuídos Plus</t>
-            <t id="2">Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho, comportamento e ordem atual, e agrupa as naves sem função em até três níveis, também por setor ou prefixo do nome.</t>
+            <t id="2">Adiciona abas Não Atribuídos Plus ao menu Propriedade controlada do mapa. Cada aba tem seu próprio filtro por tipo, classe de nave, tamanho, comportamento, ordem atual, setor e proprietário do setor, e agrupa as naves sem função em até três níveis, também por prefixo do nome.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Agrupar por:</t>
@@ -37,6 +37,7 @@
             <t id="120">Classe de nave</t>
             <t id="121">Símbolo no mapa</t>
             <t id="122">Clique em uma entrada para adicioná-la ou removê-la.</t>
+            <t id="123">A relação entre você e o proprietário do setor em que a nave está.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Outros</t>
@@ -54,6 +55,12 @@
             <t id="141">Sem prefixo</t>
             <t id="143">Configure em Menu de opções > Extension Options > Não Atribuídos Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Proprietário do setor</t>
+            <t id="144">Relação com o proprietário</t>
+            <t id="145">Setor próprio</t>
+            <t id="146">Sem proprietário</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Nenhuma nave sem função</t>
             <t id="1001">Nenhuma nave sem função corresponde ao filtro</t>
@@ -66,6 +73,7 @@
             <t id="90005">Separador</t>
             <t id="90006">Comprimento</t>
             <t id="90007">Manter o nome das abas renomeadas</t>
+            <t id="90008">Relação com o proprietário em setores sem proprietário</t>
             <t id="90900">Depuração</t>
             <t id="90910">Nível de depuração</t>
             <t id="90911">Nenhum</t>
@@ -75,6 +83,7 @@
             <t id="91005">O prefixo é o texto do nome da nave antes do primeiro separador. Um nome sem o separador não tem prefixo. Espaços contam.</t>
             <t id="91006">O prefixo é este número de caracteres no início do nome da nave. Com 0 não há prefixos.</t>
             <t id="91007">Uma aba que você renomeou mantém o nome quando você altera o filtro dela. Sem esta opção, ela recebe então o nome do novo filtro.</t>
+            <t id="91008">Só para o filtro e o agrupamento por relação com o proprietário: setores sem proprietário contam como neutros ou são listados à parte.</t>
         </page>
     </add>
 </diff>

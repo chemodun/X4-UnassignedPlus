@@ -5,7 +5,7 @@
         <page id="1972092421" title="Non Assigné Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Non Assigné Plus</t>
-            <t id="2">Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille, comportement et ordre actuel, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par secteur ou par préfixe du nom.</t>
+            <t id="2">Ajoute des onglets Non Assigné Plus au menu Propriétés possédées de la carte. Chaque onglet a son propre filtre par type, classe de vaisseau, taille, comportement, ordre actuel, secteur et propriétaire du secteur, et regroupe les vaisseaux non assignés sur trois niveaux au maximum, y compris par préfixe du nom.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grouper par :</t>
@@ -37,6 +37,7 @@
             <t id="120">Classe de vaisseau</t>
             <t id="121">Symbole sur la carte</t>
             <t id="122">Cliquez sur une entrée pour l'ajouter ou l'enlever.</t>
+            <t id="123">La relation entre vous et le propriétaire du secteur où se trouve le vaisseau.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Autre</t>
@@ -54,6 +55,12 @@
             <t id="141">Sans préfixe</t>
             <t id="143">À régler dans Menu des options > Extension Options > Non Assigné Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Propriétaire du secteur</t>
+            <t id="144">Relation au propriétaire</t>
+            <t id="145">Votre secteur</t>
+            <t id="146">Sans propriétaire</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Aucun vaisseau non assigné</t>
             <t id="1001">Aucun vaisseau non assigné ne correspond au filtre</t>
@@ -66,6 +73,7 @@
             <t id="90005">Séparateur</t>
             <t id="90006">Longueur</t>
             <t id="90007">Conserver le nom des onglets renommés</t>
+            <t id="90008">Relation au propriétaire pour les secteurs sans propriétaire</t>
             <t id="90900">Débogage</t>
             <t id="90910">Niveau de débogage</t>
             <t id="90911">Aucun</t>
@@ -75,6 +83,7 @@
             <t id="91005">Le préfixe est le texte du nom du vaisseau qui précède le premier séparateur. Un nom sans séparateur n'a pas de préfixe. Les espaces comptent.</t>
             <t id="91006">Le préfixe est formé de ce nombre de caractères au début du nom du vaisseau. Avec 0, il n'y a pas de préfixe.</t>
             <t id="91007">Un onglet que vous avez renommé conserve son nom lorsque vous modifiez son filtre. Sans cette option, il prend alors le nom du nouveau filtre.</t>
+            <t id="91008">Uniquement pour le filtre et le regroupement par relation au propriétaire : les secteurs sans propriétaire comptent comme neutres ou sont listés à part.</t>
         </page>
     </add>
 </diff>

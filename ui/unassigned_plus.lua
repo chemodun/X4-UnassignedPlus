@@ -33,6 +33,11 @@ ffi.cdef[[
   } OrderDefinition;
 
   typedef struct {
+    const char* name;
+    const char* colorid;
+  } RelationRangeInfo;
+
+  typedef struct {
     size_t      queueidx;
     const char* state;
     const char* statename;
@@ -56,6 +61,8 @@ ffi.cdef[[
   size_t      GetOrderQueueFirstLoopIdx(UniverseID controllableid, bool* isvalid);
   uint32_t    GetOrders(Order* result, uint32_t resultlen, UniverseID controllableid);
   UniverseID  GetPlayerID(void);
+  RelationRangeInfo GetRelationRangeInfo(int32_t uirelation);
+  bool        IsFactionInRelationRangeToFaction(const char* factionid, const char* otherfactionid, const char* range);
 ]]
 
 -- *** constants ***
@@ -78,6 +85,13 @@ local TICK = "\27[widget_tick_01] "
 -- Canonical sort order for each dimension.
 local PURPOSE_ORDER = { "fight", "auxiliary", "trade", "mine", "salvage", "dismantling", "build", "neutral", "spacesuit" }
 local SIZE_ORDER    = { "xs", "s", "m", "l", "xl" }
+local RELATION_ORDER = { "own", "member", "friend", "neutral", "ownerless", "enemy", "kill" }
+-- Relation ranges of the game in the order to ask for them: the first that fits is the level the game shows for a faction.
+local RELATION_RANGES = { "kill", "enemy", "member", "friend", "neutral" }
+-- A relation value within each level, for its name.
+local RELATION_VALUES = { kill = -30, enemy = -15, neutral = 0, friend = 15, member = 25 }
+-- Every filter list offers what fits the filters before it; type and size come first and always offer all.
+local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterCurrent", "filterRelation", "filterOwner", "filterSector" }
 
 local PURPOSE_ICONS = {
   fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
@@ -115,6 +129,8 @@ local usp = {
 
   -- Map entries of the player's ships, keyed by tostring(id); collected and used within one draw.
   entries       = {},
+  -- Macro, owner and relation of their sectors, keyed by tostring(id); used within one draw.
+  sectors       = {},
   -- Ships left out by a collapsed group in the last draw, keyed by tostring(64-bit id).
   hiddenShips   = {},
 
@@ -172,6 +188,9 @@ local function newTab(id, source)
     filterSymbol            = usp.hasSymbols() and source.filterSymbol or ALL,
     filterOrder             = source.filterOrder or ALL,
     filterCurrent           = source.filterCurrent or ALL,
+    filterRelation          = source.filterRelation or ALL,
+    filterOwner             = source.filterOwner or ALL,
+    filterSector            = source.filterSector or ALL,
     folded                  = source.folded == nil or source.folded == true or source.folded == 1,
     groupingMode            = limitLevels(source.groupingMode or "none"),
     hierarchical            = source.hierarchical == true or source.hierarchical == 1,
@@ -200,6 +219,9 @@ local function packTab(tab)
     filterSymbol = tab.filterSymbol,
     filterOrder  = tab.filterOrder,
     filterCurrent = tab.filterCurrent,
+    filterRelation = tab.filterRelation,
+    filterOwner  = tab.filterOwner,
+    filterSector = tab.filterSector,
     folded       = tab.folded and 1 or 0,
     groupingMode = tab.groupingMode,
     hierarchical = tab.hierarchical and 1 or 0,
@@ -543,9 +565,59 @@ local function readOptions()
     prefixMode       = saved["prefixMode"] or "length",
     prefixLength     = math.floor(tonumber(saved["prefixLength"]) or 0),
     prefixSeparator  = saved["prefixSeparator"] or " - ",
+    ownerlessRelation = saved["ownerlessRelation"] == "ownerless" and "ownerless" or "neutral",
     keepTabNames     = saved["keepTabNames"] ~= 0 and saved["keepTabNames"] ~= false,
   }
   setPrefixRule(usp.options)
+end
+
+-- *** sectors ***
+
+--- What the owner of a sector is to the player: own, or the relation range of the game.
+local function getOwnerRelation(owner)
+  if owner == "player" then return "own" end
+  if owner == "ownerless" then return usp.options.ownerlessRelation end
+  for _, range in ipairs(RELATION_RANGES) do
+    if C.IsFactionInRelationRangeToFaction(owner, "player", range) then return range end
+  end
+  return UNKNOWN
+end
+
+--- Of the sector an object is in.
+local function getSectorData(object)
+  local sector = GetComponentData(object, "sectorid")
+  local key = tostring(sector)
+  local data = usp.sectors[key]
+  if not data then
+    local macro, owner
+    if sector then macro, owner = GetComponentData(sector, "macro", "owner") end
+    owner = (owner and owner ~= "") and owner or UNKNOWN
+    data = { macro = macro or UNKNOWN, owner = owner, relation = (owner ~= UNKNOWN) and getOwnerRelation(owner) or UNKNOWN }
+    usp.sectors[key] = data
+  end
+  return data
+end
+
+local sectorLabels = { [UNKNOWN] = "?" }
+local function sectorLabel(macro)
+  if not sectorLabels[macro] then
+    local name = GetMacroData(macro, "name")
+    sectorLabels[macro] = (name and name ~= "") and name or macro
+  end
+  return sectorLabels[macro]
+end
+
+local function ownerLabel(owner)
+  if owner == "ownerless" then return ReadText(PAGE_ID, 146) end
+  local name = (owner ~= UNKNOWN) and GetFactionData(owner, "name") or nil
+  return (name and name ~= "") and name or "?"
+end
+
+local function relationLabel(relation)
+  if relation == "own" then return ReadText(PAGE_ID, 145) end
+  if relation == "ownerless" then return ReadText(PAGE_ID, 146) end
+  local value = RELATION_VALUES[relation]
+  return value and ffi.string(C.GetRelationRangeInfo(value).name) or "?"
 end
 
 -- *** tab name and icon ***
@@ -558,6 +630,8 @@ local function dimensionLabel(dim)
   if dim == "order"   then return ReadText(1001, 8360) end   -- "Behaviour"
   if dim == "current" then return ReadText(1001, 8392) end   -- "Current Order"
   if dim == "sector"  then return ReadText(1001, 11284) end  -- "Sector"
+  if dim == "owner"   then return ReadText(PAGE_ID, 142) end -- "Sector owner"
+  if dim == "relation" then return ReadText(PAGE_ID, 144) end -- "Owner relation"
   return ReadText(PAGE_ID, 108)                              -- "Name prefix"
 end
 
@@ -581,6 +655,9 @@ local function filterText(tab, forName)
   add(tab.filterSize, string.upper)
   add(tab.filterOrder, orderLabel)
   add(tab.filterCurrent, orderLabel, "current")  -- else it reads like a behaviour
+  add(tab.filterRelation, relationLabel, "relation")
+  add(tab.filterOwner, ownerLabel)
+  add(tab.filterSector, sectorLabel)
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
 
@@ -628,7 +705,7 @@ end
 
 -- *** filter ***
 
---- The values of a ship for filter and grouping. Class, symbol, orders and prefix are read only when asked for.
+--- The values of a ship for filter and grouping. All but purpose, size and sector name are read only when asked for.
 local function newShipData(entry)
   return setmetatable({
     purpose    = getShipPurpose(entry.classid, entry.purpose),
@@ -645,6 +722,7 @@ local function newShipData(entry)
       value = getQueueOrderId(data.id64) or data.defaultOrderId
       value = UnassignedPlusShips.orderAliases[value] or value
     end
+    if key == "place" then value = getSectorData(entry.id) end
     if key == "prefix" then value = usp.prefixOf(entry.name or "") end
     data[key] = value
     return value
@@ -705,6 +783,12 @@ local function getIconOptions(tab, ships)
   return options
 end
 
+--- A chosen "ownerless" fits also while the option counts these sectors as neutral.
+local function passesRelation(filter, place)
+  local chosen = getChoices(filter).set
+  return chosen[place.relation] or (chosen.ownerless and place.owner == "ownerless")
+end
+
 --- Any of the items chosen in one filter, but every filter.
 local function passesFilter(tab, data)
   return (tab.filterType == ALL or getChoices(tab.filterType).set[data.purpose])
@@ -713,6 +797,9 @@ local function passesFilter(tab, data)
     and (tab.filterSymbol == ALL or getChoices(tab.filterSymbol).set[data.symbol])
     and (tab.filterOrder == ALL or getChoices(tab.filterOrder).set[data.orderId])
     and (tab.filterCurrent == ALL or getChoices(tab.filterCurrent).set[data.currentId])
+    and (tab.filterSector == ALL or getChoices(tab.filterSector).set[data.place.macro])
+    and (tab.filterOwner == ALL or getChoices(tab.filterOwner).set[data.place.owner])
+    and (tab.filterRelation == ALL or passesRelation(tab.filterRelation, data.place))
 end
 
 --- The map leaves out these rows itself; done here too, so that no empty group is shown.
@@ -762,7 +849,8 @@ local function filterConstructions(tab, constructions)
         class = class and class ~= "" and (CLASS_ALIASES[class] or class) or UNKNOWN
         symbol = symbol and symbol ~= "" and symbol or UNKNOWN
       end
-      if passesFilter(tab, { purpose = purpose, class = class, symbol = symbol, size = size }) then table.insert(passed, construction) end
+      local place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer)))
+      if passesFilter(tab, { purpose = purpose, class = class, symbol = symbol, size = size, place = place }) then table.insert(passed, construction) end
     end
   end
   if #passed > 0 and passed[#passed].empty then table.remove(passed) end
@@ -777,18 +865,19 @@ local function getFilterOptions(values, labels, getText)
   return options
 end
 
---- The same filter without the parts named after the tab.
-local function widerFilter(tab, ...)
-  local filter = {
-    filterType = tab.filterType, filterClass = tab.filterClass, filterSymbol = tab.filterSymbol, filterSize = tab.filterSize, filterOrder = tab.filterOrder,
-    filterCurrent = tab.filterCurrent,
-  }
-  for _, key in ipairs({ ... }) do filter[key] = ALL end
+--- The same filter without the given part of the chain and all after it.
+local function widerFilter(tab, first)
+  local filter, isWider = { filterType = tab.filterType, filterSize = tab.filterSize }, false
+  for _, key in ipairs(FILTER_CHAIN) do
+    isWider = isWider or key == first
+    filter[key] = isWider and ALL or tab[key]
+  end
   return filter
 end
 
 --- The values that the ships passing the filter have, plus the chosen ones, sorted by name.
-local function getUsedFilterOptions(filter, ships, field, chosen, getLabel, getText)
+--- readValue: takes the value from the data of a ship.
+local function getUsedFilterOptions(filter, ships, readValue, chosen, getLabel, getText)
   local labels, values = {}, {}
   local function add(value)
     if labels[value] then return end
@@ -798,13 +887,25 @@ local function getUsedFilterOptions(filter, ships, field, chosen, getLabel, getT
   for _, value in ipairs(getChoices(chosen).list) do add(value) end
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data and passesFilter(filter, data) then add(data[field]) end
+    if data and passesFilter(filter, data) then add(readValue(data)) end
   end
   table.sort(values, function(a, b)
     if labels[a] ~= labels[b] then return labels[a] < labels[b] end
     return a < b
   end)
   return getFilterOptions(values, labels, getText)
+end
+
+--- All relations, but "ownerless" only while the option lists it apart or the filter has it.
+local function getRelationOptions(tab)
+  local relations, labels = {}, {}
+  for _, relation in ipairs(RELATION_ORDER) do
+    if relation ~= "ownerless" or usp.options.ownerlessRelation == relation or getChoices(tab.filterRelation).set[relation] then
+      table.insert(relations, relation)
+      labels[relation] = relationLabel(relation)
+    end
+  end
+  return getFilterOptions(relations, labels)
 end
 
 --- Whether a specific node (by its partial key) is expanded (not collapsed by user).
@@ -829,7 +930,7 @@ local function getGroupingOptions(dims, level)
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "sector", "prefix" }) do
+  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "relation", "owner", "sector", "prefix" }) do
     if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) and (dim ~= "prefix" or usp.hasPrefixes) then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
@@ -846,17 +947,13 @@ local function hasShip(filter, ships)
 end
 
 --- After a change of the filter: classes, symbols or behaviours are set back to all when no ship has any of them.
---- Not the current orders: no ship at work on them just now is normal there.
+--- Not the current orders and the sectors: no ship at work on them or there just now is normal.
 local function dropUnusedFilters(tab, ships)
   local changed = false
-  if tab.filterClass ~= ALL and not hasShip(widerFilter(tab, "filterSymbol", "filterOrder", "filterCurrent"), ships) then
-    tab.filterClass, changed = ALL, true
-  end
-  if tab.filterSymbol ~= ALL and not hasShip(widerFilter(tab, "filterOrder", "filterCurrent"), ships) then
-    tab.filterSymbol, changed = ALL, true
-  end
-  if tab.filterOrder ~= ALL and not hasShip(widerFilter(tab, "filterCurrent"), ships) then
-    tab.filterOrder, changed = ALL, true
+  for i, key in ipairs({ "filterClass", "filterSymbol", "filterOrder" }) do
+    if tab[key] ~= ALL and not hasShip(widerFilter(tab, FILTER_CHAIN[i + 1]), ships) then
+      tab[key], changed = ALL, true
+    end
   end
   return changed
 end
@@ -940,6 +1037,18 @@ local function buildGroups(ships, dims)
         table.insert(labels, dimKey)
         table.insert(sorts,  dimKey)
         sectorDimIdx = #sorts
+      elseif dim == "owner" then
+        local dimKey = data.place.owner
+        local label = ownerLabel(dimKey)
+        table.insert(keys,   dimKey)
+        table.insert(labels, label)
+        table.insert(sorts,  label)
+        table.insert(sorts,  dimKey)
+      elseif dim == "relation" then
+        local dimKey = data.place.relation
+        table.insert(keys,   dimKey)
+        table.insert(labels, relationLabel(dimKey))
+        table.insert(sorts,  indexOf(RELATION_ORDER, dimKey))
       elseif dim == "prefix" then
         local dimKey = data.prefix
         table.insert(keys,   dimKey)
@@ -1412,10 +1521,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       applyChange()
     end
 
-    -- *** Filter: type, class and size, then behaviour and current order with their long names, then the symbol, if used ***
+    -- *** Filter: type, class and size; behaviour and current order; the sector; the symbol, if used ***
     local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local orderRow = ftable:addRow("usp_order_row", { fixed = true })
+    local sectorRow = ftable:addRow("usp_sector_row", { fixed = true })
     -- A click on an item switches it on or off.
     local function addFilter(row, col, colSpan, dim, options, key, getLabel, mouseOverText)
       local filter, dimLabel = tab[key], dimensionLabel(dim) .. ReadText(1001, 120) .. " "
@@ -1441,14 +1551,20 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
       row[col].properties.textOverride = text
     end
+    local function usedOptions(key, readValue, getLabel, getText)
+      return getUsedFilterOptions(widerFilter(tab, key), unassigned, readValue, tab[key], getLabel, getText)
+    end
     addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType", purposeLabel)
-    addFilter(filterRow, 3, 2, "class", getUsedFilterOptions(widerFilter(tab, "filterClass", "filterSymbol", "filterOrder", "filterCurrent"), unassigned, "class", tab.filterClass, classLabel), "filterClass", classLabel)
+    addFilter(filterRow, 3, 2, "class", usedOptions("filterClass", function(data) return data.class end, classLabel), "filterClass", classLabel)
     addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize", string.upper)
-    addFilter(orderRow, 1, 2, "order", getUsedFilterOptions(widerFilter(tab, "filterOrder", "filterCurrent"), unassigned, "orderId", tab.filterOrder, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
-    addFilter(orderRow, 3, totalCols - 2, "current", getUsedFilterOptions(widerFilter(tab, "filterCurrent"), unassigned, "currentId", tab.filterCurrent, orderLabel), "filterCurrent", orderLabel)
+    addFilter(orderRow, 1, 2, "order", usedOptions("filterOrder", function(data) return data.orderId end, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
+    addFilter(orderRow, 3, totalCols - 2, "current", usedOptions("filterCurrent", function(data) return data.currentId end, orderLabel), "filterCurrent", orderLabel)
+    addFilter(sectorRow, 1, 2, "relation", getRelationOptions(tab), "filterRelation", relationLabel, ReadText(PAGE_ID, 123))
+    addFilter(sectorRow, 3, 2, "owner", usedOptions("filterOwner", function(data) return data.place.owner end, ownerLabel), "filterOwner", ownerLabel)
+    addFilter(sectorRow, 5, totalCols - 4, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorLabel), "filterSector", sectorLabel)
     if usp.hasSymbols() then
       local symbolRow = ftable:addRow("usp_symbol_row", { fixed = true })
-      addFilter(symbolRow, 1, totalCols, "symbol", getUsedFilterOptions(widerFilter(tab, "filterSymbol", "filterOrder", "filterCurrent"), unassigned, "symbol", tab.filterSymbol, symbolSortText, symbolText), "filterSymbol", symbolText)
+      addFilter(symbolRow, 1, totalCols, "symbol", usedOptions("filterSymbol", function(data) return data.symbol end, symbolSortText, symbolText), "filterSymbol", symbolText)
     end
 
     -- *** Grouping: up to three levels ***
@@ -1631,7 +1747,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, infoTableData.constructionShips))
   end
 
-  usp.entries = {}
+  usp.entries, usp.sectors = {}, {}
   return { numdisplayed = numDisplayed }
 end
 

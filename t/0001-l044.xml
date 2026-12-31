@@ -5,7 +5,7 @@
         <page id="1972092421" title="Unassigned Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Unassigned Plus</t>
-            <t id="2">Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour and current order, and groups the unassigned ships in up to three levels, also by sector or name prefix.</t>
+            <t id="2">Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Group by:</t>
@@ -37,6 +37,7 @@
             <t id="120">Ship class</t>
             <t id="121">Map symbol</t>
             <t id="122">Click an entry to add it or to take it out.</t>
+            <t id="123">The relation between you and the owner of the sector the ship is in.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>
@@ -54,6 +55,12 @@
             <t id="141">No prefix</t>
             <t id="143">Set in Options Menu > Extension options > Unassigned Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Sector owner</t>
+            <t id="144">Owner relation</t>
+            <t id="145">Own sector</t>
+            <t id="146">Ownerless</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>
             <t id="1001">No unassigned ship matches the filter</t>
@@ -66,6 +73,7 @@
             <t id="90005">Separator</t>
             <t id="90006">Length</t>
             <t id="90007">Keep the names of renamed tabs</t>
+            <t id="90008">Owner relation of ownerless sectors</t>
             <t id="90900">Debug</t>
             <t id="90910">Debug Level</t>
             <t id="90911">None</t>
@@ -75,6 +83,7 @@
             <t id="91005">The prefix is the text of the ship name before the first separator. A name without the separator has no prefix. Spaces count.</t>
             <t id="91006">The prefix is this number of characters at the beginning of the ship name. With 0 there are no prefixes.</t>
             <t id="91007">A tab you have renamed keeps its name when you change its filter. Without this option it is then named after the new filter.</t>
+            <t id="91008">Only for the filter and the grouping by owner relation: sectors without an owner count as neutral, or they are listed apart.</t>
         </page>
     </add>
 </diff>

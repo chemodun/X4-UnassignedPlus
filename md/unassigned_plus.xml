@@ -36,6 +36,9 @@
         <do_if value="$config.$showConstruction? == false">
           <set_value name="$config.$showConstruction" exact="false" />
         </do_if>
+        <do_if value="$config.$ownerlessRelation? == false">
+          <set_value name="$config.$ownerlessRelation" exact="'neutral'" />
+        </do_if>
         <do_if value="$config.$prefixMode? == false">
           <set_value name="$config.$prefixMode" exact="'length'" />
         </do_if>
@@ -109,6 +112,21 @@
           <param name="data" value="$config" />
           <param name="handle" value="Handle_Checkbox_Changed" />
           <param name="mouseOverText" value="{1972092421, 91003}" />
+        </run_actions>
+        <set_value name="$dropdownOptions" exact="[
+          table[$text = {1001, 5202}, $value = 'neutral'],
+          table[$text = {1972092421, 146}, $value = 'ownerless']
+        ]" />
+        <run_actions ref="md.Options_Helper.Add_Dropdown">
+          <param name="id" value="'ownerlessRelation'" />
+          <param name="options" value="$dropdownOptions" />
+          <param name="currentIndex" value="if $config.$ownerlessRelation == 'ownerless' then 2 else 1" />
+          <param name="col" value="1" />
+          <param name="textColSpan" value="6" />
+          <param name="text" value="{1972092421, 90008}" />
+          <param name="dropdownColSpan" value="6" />
+          <param name="handle" value="Handle_Dropdown_Changed" />
+          <param name="mouseOverText" value="{1972092421, 91008}" />
         </run_actions>
         <run_actions ref="md.Options_Helper.Add_Title_Row">
           <param name="title" value="{1972092421, 108}" />

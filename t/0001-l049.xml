@@ -5,7 +5,7 @@
         <page id="1972092421" title="Nicht Zugewiesen Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Nicht Zugewiesen Plus</t>
-            <t id="2">Fügt dem Menü 'Mein Besitz' auf der Karte Reiter von Nicht Zugewiesen Plus hinzu. Jeder Reiter hat einen eigenen Filter nach Typ, Schiffsklasse, Größe, Verhalten und aktuellem Befehl und gruppiert die unzugewiesenen Schiffe in bis zu drei Ebenen, auch nach Sektor oder Namenspräfix.</t>
+            <t id="2">Fügt dem Menü 'Mein Besitz' auf der Karte Reiter von Nicht Zugewiesen Plus hinzu. Jeder Reiter hat einen eigenen Filter nach Typ, Schiffsklasse, Größe, Verhalten, aktuellem Befehl, Sektor und Sektorbesitzer und gruppiert die unzugewiesenen Schiffe in bis zu drei Ebenen, auch nach Namenspräfix.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Gruppieren nach:</t>
@@ -37,6 +37,7 @@
             <t id="120">Schiffsklasse</t>
             <t id="121">Kartensymbol</t>
             <t id="122">Klicke auf einen Eintrag, um ihn hinzuzufügen oder zu entfernen.</t>
+            <t id="123">Die Beziehung zwischen dir und dem Besitzer des Sektors, in dem sich das Schiff befindet.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Sonstige</t>
@@ -54,6 +55,12 @@
             <t id="141">Kein Präfix</t>
             <t id="143">Einstellbar unter Optionsmenü > Erweiterungsoptionen > Nicht Zugewiesen Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Sektorbesitzer</t>
+            <t id="144">Besitzerbeziehung</t>
+            <t id="145">Eigener Sektor</t>
+            <t id="146">Besitzerlos</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Keine unzugewiesenen Schiffe</t>
             <t id="1001">Kein unzugewiesenes Schiff entspricht dem Filter</t>
@@ -66,6 +73,7 @@
             <t id="90005">Trennzeichen</t>
             <t id="90006">Länge</t>
             <t id="90007">Namen umbenannter Reiter beibehalten</t>
+            <t id="90008">Besitzerbeziehung bei besitzerlosen Sektoren</t>
             <t id="90900">Debug</t>
             <t id="90910">Debug-Stufe</t>
             <t id="90911">Keine</t>
@@ -75,6 +83,7 @@
             <t id="91005">Das Präfix ist der Text des Schiffsnamens vor dem ersten Trennzeichen. Ein Name ohne das Trennzeichen hat kein Präfix. Leerzeichen zählen mit.</t>
             <t id="91006">Das Präfix ist diese Anzahl von Zeichen am Anfang des Schiffsnamens. Bei 0 gibt es keine Präfixe.</t>
             <t id="91007">Ein Reiter, den du umbenannt hast, behält seinen Namen, wenn du seinen Filter änderst. Ohne diese Option wird er dann nach dem neuen Filter benannt.</t>
+            <t id="91008">Nur für den Filter und die Gruppierung nach Besitzerbeziehung: Sektoren ohne Besitzer zählen als neutral oder werden getrennt aufgeführt.</t>
         </page>
     </add>
 </diff>

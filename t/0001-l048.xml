@@ -5,7 +5,7 @@
         <page id="1972092421" title="Nieprzydzielone Plus" descr="" voice="no">
             <!-- mod identity -->
             <t id="1">Nieprzydzielone Plus</t>
-            <t id="2">Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru, zachowania i obecnego rozkazu oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według sektora lub prefiksu nazwy.</t>
+            <t id="2">Dodaje zakładki Nieprzydzielone Plus do menu Posiadane obiekty na mapie. Każda zakładka ma własny filtr według typu, klasy statku, rozmiaru, zachowania, obecnego rozkazu, sektora i właściciela sektora oraz grupuje nieprzydzielone statki na maksymalnie trzech poziomach, także według prefiksu nazwy.</t>
 
             <!-- dropdown label (100) -->
             <t id="100">Grupuj według:</t>
@@ -37,6 +37,7 @@
             <t id="120">Klasa statku</t>
             <t id="121">Symbol na mapie</t>
             <t id="122">Kliknij pozycję, aby ją dodać lub usunąć.</t>
+            <t id="123">Relacja między tobą a właścicielem sektora, w którym znajduje się statek.</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Inne</t>
@@ -54,6 +55,12 @@
             <t id="141">Bez prefiksu</t>
             <t id="143">Ustawienie: Menu opcji > Extension Options > Nieprzydzielone Plus.</t>
 
+            <!-- sectors: owner and what the owner is to the player (142, 144-146) -->
+            <t id="142">Właściciel sektora</t>
+            <t id="144">Relacja z właścicielem</t>
+            <t id="145">Własny sektor</t>
+            <t id="146">Bez właściciela</t>
+
             <!-- status messages (1000+) -->
             <t id="1000">Brak nieprzydzielonych statków</t>
             <t id="1001">Żaden nieprzydzielony statek nie pasuje do filtra</t>
@@ -66,6 +73,7 @@
             <t id="90005">Separator</t>
             <t id="90006">Długość</t>
             <t id="90007">Zachowaj nazwy przemianowanych zakładek</t>
+            <t id="90008">Relacja z właścicielem w sektorach bez właściciela</t>
             <t id="90900">Debugowanie</t>
             <t id="90910">Poziom debugowania</t>
             <t id="90911">Brak</t>
@@ -75,6 +83,7 @@
             <t id="91005">Prefiks to tekst nazwy statku przed pierwszym separatorem. Nazwa bez separatora nie ma prefiksu. Spacje się liczą.</t>
             <t id="91006">Prefiks to podana liczba znaków na początku nazwy statku. Przy wartości 0 nie ma prefiksów.</t>
             <t id="91007">Przemianowana zakładka zachowuje swoją nazwę, gdy zmienisz jej filtr. Bez tej opcji przyjmuje wtedy nazwę od nowego filtra.</t>
+            <t id="91008">Dotyczy tylko filtra i grupowania według: Relacja z właścicielem. Sektory bez właściciela liczą się jako neutralne albo są wymienione osobno.</t>
         </page>
     </add>
 </diff>
