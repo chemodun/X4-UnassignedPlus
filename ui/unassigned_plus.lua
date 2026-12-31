@@ -37,6 +37,19 @@ ffi.cdef[[
     const char* colorid;
   } RelationRangeInfo;
 
+  typedef uint64_t BuildTaskID;
+  typedef struct {
+    BuildTaskID id;
+    UniverseID  buildingcontainer;
+    UniverseID  component;
+    const char* macro;
+    const char* factionid;
+    UniverseID  buildercomponent;
+    int64_t     price;
+    bool        ismissingresources;
+    uint32_t    queueposition;
+  } BuildTaskInfo;
+
   typedef struct {
     size_t      queueidx;
     const char* state;
@@ -61,6 +74,7 @@ ffi.cdef[[
   size_t      GetOrderQueueFirstLoopIdx(UniverseID controllableid, bool* isvalid);
   uint32_t    GetOrders(Order* result, uint32_t resultlen, UniverseID controllableid);
   UniverseID  GetPlayerID(void);
+  BuildTaskInfo GetBuildTaskInfo(BuildTaskID id);
   RelationRangeInfo GetRelationRangeInfo(int32_t uirelation);
   bool        IsFactionInRelationRangeToFaction(const char* factionid, const char* otherfactionid, const char* range);
 ]]
@@ -583,14 +597,17 @@ local function getOwnerRelation(owner)
   return UNKNOWN
 end
 
+local sectorLabels = { [UNKNOWN] = "?" }  -- by macro
+
 --- Of the sector an object is in.
 local function getSectorData(object)
   local sector = GetComponentData(object, "sectorid")
   local key = tostring(sector)
   local data = usp.sectors[key]
   if not data then
-    local macro, owner
-    if sector then macro, owner = GetComponentData(sector, "macro", "owner") end
+    local macro, owner, name
+    if sector then macro, owner, name = GetComponentData(sector, "macro", "owner", "name") end
+    if macro and name and name ~= "" then sectorLabels[macro] = name end  -- a plot can rename a sector
     owner = (owner and owner ~= "") and owner or UNKNOWN
     data = { macro = macro or UNKNOWN, owner = owner, relation = (owner ~= UNKNOWN) and getOwnerRelation(owner) or UNKNOWN }
     usp.sectors[key] = data
@@ -598,7 +615,6 @@ local function getSectorData(object)
   return data
 end
 
-local sectorLabels = { [UNKNOWN] = "?" }
 local function sectorLabel(macro)
   if not sectorLabels[macro] then
     local name = GetMacroData(macro, "name")
@@ -783,12 +799,6 @@ local function getIconOptions(tab, ships)
   return options
 end
 
---- A chosen "ownerless" fits also while the option counts these sectors as neutral.
-local function passesRelation(filter, place)
-  local chosen = getChoices(filter).set
-  return chosen[place.relation] or (chosen.ownerless and place.owner == "ownerless")
-end
-
 --- Any of the items chosen in one filter, but every filter.
 local function passesFilter(tab, data)
   return (tab.filterType == ALL or getChoices(tab.filterType).set[data.purpose])
@@ -799,7 +809,7 @@ local function passesFilter(tab, data)
     and (tab.filterCurrent == ALL or getChoices(tab.filterCurrent).set[data.currentId])
     and (tab.filterSector == ALL or getChoices(tab.filterSector).set[data.place.macro])
     and (tab.filterOwner == ALL or getChoices(tab.filterOwner).set[data.place.owner])
-    and (tab.filterRelation == ALL or passesRelation(tab.filterRelation, data.place))
+    and (tab.filterRelation == ALL or getChoices(tab.filterRelation).set[data.place.relation])
 end
 
 --- The map leaves out these rows itself; done here too, so that no empty group is shown.
@@ -825,32 +835,73 @@ local function filterShips(tab, ships, withMapFilter)
   return passed
 end
 
---- A ship in construction has no order yet: it passes only without an order filter.
-local function filterConstructions(tab, constructions)
-  local passed = {}
-  for _, construction in ipairs(constructions) do
-    if construction.empty then
-      if #passed > 0 and not passed[#passed].empty then table.insert(passed, construction) end
+--- The map joins queued ships of one macro in one entry, whatever the shipyard: one entry per shipyard here.
+local function splitByShipyard(construction)
+  if not construction.ids or #construction.ids < 2 then return { construction } end
+  local entries, byShipyard = {}, {}
+  for _, id in ipairs(construction.ids) do
+    local info = C.GetBuildTaskInfo(id)
+    local key = tostring(info.buildingcontainer)
+    local entry = byShipyard[key]
+    if entry then
+      entry.amount = entry.amount + 1
+      table.insert(entry.ids, id)
     else
-      local macro = construction.macro
-      if (not macro or macro == "") and construction.component ~= 0 then
-        local component = ConvertStringToLuaID(tostring(construction.component))
-        macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
+      entry = {}
+      for name, value in pairs(construction) do entry[name] = value end
+      entry.id, entry.buildingcontainer, entry.buildercomponent = id, info.buildingcontainer, info.buildercomponent
+      entry.price, entry.ismissingresources, entry.queueposition = info.price, info.ismissingresources, info.queueposition
+      entry.amount, entry.ids = 1, { id }
+      byShipyard[key] = entry
+      table.insert(entries, entry)
+    end
+  end
+  return entries
+end
+
+--- For the filters. Unknown type, class, symbol and size pass only without these filters; there is no order yet.
+local function readConstruction(construction)
+  local macro = construction.macro
+  if (not macro or macro == "") and construction.component ~= 0 then
+    local component = ConvertStringToLuaID(tostring(construction.component))
+    macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
+  end
+  local data = { place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer))) }
+  if macro and macro ~= "" then
+    local purpose = GetMacroData(macro, "primarypurpose")
+    data.purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
+    for _, candidate in ipairs(SIZE_ORDER) do
+      if IsMacroClass(macro, "ship_" .. candidate) then data.size = candidate end
+    end
+    local class, symbol = GetMacroData(macro, "shiptype", "icon")
+    data.class = class and class ~= "" and (CLASS_ALIASES[class] or class) or UNKNOWN
+    data.symbol = symbol and symbol ~= "" and symbol or UNKNOWN
+  end
+  return data
+end
+
+--- The entries of the map with their data; an entry without data is the gap between the ships at work and the queue.
+local function readConstructions(constructions)
+  local entries = {}
+  for _, construction in ipairs(usp.options.showConstruction and constructions or {}) do
+    if construction.empty then
+      table.insert(entries, { construction = construction })
+    else
+      for _, part in ipairs(splitByShipyard(construction)) do
+        table.insert(entries, { construction = part, data = readConstruction(part) })
       end
-      -- Unknown type, class, symbol and size pass only without these filters.
-      local purpose, class, symbol, size
-      if macro and macro ~= "" then
-        purpose = GetMacroData(macro, "primarypurpose")
-        purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
-        for _, candidate in ipairs(SIZE_ORDER) do
-          if IsMacroClass(macro, "ship_" .. candidate) then size = candidate end
-        end
-        class, symbol = GetMacroData(macro, "shiptype", "icon")
-        class = class and class ~= "" and (CLASS_ALIASES[class] or class) or UNKNOWN
-        symbol = symbol and symbol ~= "" and symbol or UNKNOWN
-      end
-      local place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer)))
-      if passesFilter(tab, { purpose = purpose, class = class, symbol = symbol, size = size, place = place }) then table.insert(passed, construction) end
+    end
+  end
+  return entries
+end
+
+local function filterConstructions(tab, entries)
+  local passed = {}
+  for _, entry in ipairs(entries) do
+    if entry.data then
+      if passesFilter(tab, entry.data) then table.insert(passed, entry.construction) end
+    elseif #passed > 0 then
+      table.insert(passed, entry.construction)
     end
   end
   if #passed > 0 and passed[#passed].empty then table.remove(passed) end
@@ -877,10 +928,10 @@ end
 
 --- The values that the ships passing the filter have, plus the chosen ones, sorted by name.
 --- readValue: takes the value from the data of a ship.
-local function getUsedFilterOptions(filter, ships, readValue, chosen, getLabel, getText)
+local function getUsedFilterOptions(filter, ships, constructions, readValue, chosen, getLabel, getText)
   local labels, values = {}, {}
   local function add(value)
-    if labels[value] then return end
+    if value == nil or labels[value] then return end
     labels[value] = getLabel(value)
     table.insert(values, value)
   end
@@ -889,6 +940,9 @@ local function getUsedFilterOptions(filter, ships, readValue, chosen, getLabel, 
     local data = getShipData(ship)
     if data and passesFilter(filter, data) then add(readValue(data)) end
   end
+  for _, entry in ipairs(constructions) do
+    if entry.data and passesFilter(filter, entry.data) then add(readValue(entry.data)) end
+  end
   table.sort(values, function(a, b)
     if labels[a] ~= labels[b] then return labels[a] < labels[b] end
     return a < b
@@ -896,7 +950,7 @@ local function getUsedFilterOptions(filter, ships, readValue, chosen, getLabel, 
   return getFilterOptions(values, labels, getText)
 end
 
---- All relations, but "ownerless" only while the option lists it apart or the filter has it.
+--- All relations, so that a tab can wait for ships in danger, but "ownerless" only while the option lists it apart or the filter has it.
 local function getRelationOptions(tab)
   local relations, labels = {}, {}
   for _, relation in ipairs(RELATION_ORDER) do
@@ -938,20 +992,23 @@ local function getGroupingOptions(dims, level)
   return options
 end
 
-local function hasShip(filter, ships)
+local function hasShip(filter, ships, constructions)
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
     if data and passesFilter(filter, data) then return true end
+  end
+  for _, entry in ipairs(constructions) do
+    if entry.data and passesFilter(filter, entry.data) then return true end
   end
   return false
 end
 
 --- After a change of the filter: classes, symbols or behaviours are set back to all when no ship has any of them.
 --- Not the current orders and the sectors: no ship at work on them or there just now is normal.
-local function dropUnusedFilters(tab, ships)
+local function dropUnusedFilters(tab, ships, constructions)
   local changed = false
   for i, key in ipairs({ "filterClass", "filterSymbol", "filterOrder" }) do
-    if tab[key] ~= ALL and not hasShip(widerFilter(tab, FILTER_CHAIN[i + 1]), ships) then
+    if tab[key] ~= ALL and not hasShip(widerFilter(tab, FILTER_CHAIN[i + 1]), ships, constructions) then
       tab[key], changed = ALL, true
     end
   end
@@ -1394,9 +1451,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   usp.anyCollapsed = false
   usp.hiddenShips = {}
 
+  local constructions = readConstructions(infoTableData.constructionShips)
   if tab.checkFilter then
     tab.checkFilter = false
-    if dropUnusedFilters(tab, infoTableData.unassignedShips) then
+    if dropUnusedFilters(tab, infoTableData.unassignedShips, constructions) then
       saveDisplayConfig()
       placeExtraTabs()
     end
@@ -1511,7 +1569,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       if icon == tab.icon then return false end
       tab.icon = icon
     end)
-    nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
+    nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, maxChars = math.max(50, #tabName(tab)), description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed, isClick)
       -- Enter keeps the automatic name as the name of the player, also when it is typed again; a click elsewhere does not.
@@ -1562,7 +1620,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       row[col].properties.textOverride = text
     end
     local function usedOptions(key, readValue, getLabel, getText)
-      return getUsedFilterOptions(widerFilter(tab, key), unassigned, readValue, tab[key], getLabel, getText)
+      return getUsedFilterOptions(widerFilter(tab, key), unassigned, constructions, readValue, tab[key], getLabel, getText)
     end
     addFilter(filterRow, 1, 2, "purpose", getFilterOptions(PURPOSE_ORDER, purposeLabels()), "filterType", purposeLabel)
     addFilter(filterRow, 3, 2, "class", usedOptions("filterClass", function(data) return data.class end, classLabel), "filterClass", classLabel)
@@ -1754,7 +1812,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   end
 
   if usp.options.showConstruction then
-    usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, infoTableData.constructionShips))
+    usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, constructions))
   end
 
   usp.entries, usp.sectors = {}, {}
