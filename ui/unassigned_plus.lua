@@ -1160,9 +1160,12 @@ function usp.selectTab(component64, newMode)
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only some versions of the map draw the panel again; they do it first. The ship is selected after this call.
-    if usp.hiddenShips[tostring(component64)] then
+    if usp.anyCollapsed then
+      -- Also for a visible ship: it can be in a collapsed group by the next draw.
       usp.shipToReveal = component64
-      redrawLater(0.1, function() return usp.shipToReveal == component64 end)
+      if usp.hiddenShips[tostring(component64)] then
+        redrawLater(0.1, function() return usp.shipToReveal == component64 end)
+      end
     end
     return { newmode = tab.mode }
   end
@@ -1211,7 +1214,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local hierarchyLevels = isNested and #dims or 0
   local counts    = countHeaders(tab, groups)
   if usp.shipToReveal then
-    revealShip(tab, ships, groups, usp.shipToReveal)
+    if usp.menuMap.isSelectedComponent(usp.shipToReveal) then revealShip(tab, ships, groups, usp.shipToReveal) end
     usp.shipToReveal = nil
   end
 
@@ -1276,6 +1279,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         local state = nil
         if allExpanded then state = false end
         for key in pairs(counts) do tab.groupExpandState[key] = state end
+        usp.shipToReveal = nil
         usp.menuMap.refreshInfoFrame()
       end)
     end
@@ -1425,6 +1429,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         headerRow = container:addRow("usp_hdr_" .. partialKey, Helper.headerRowProperties)
         headerRow[1]:createButton({ width = rowHeight }):setText(isExpanded and "-" or "+", { halign = "center" })
         headerRow[1].handlers.onClick = function()
+          usp.shipToReveal = nil
           if isExpanded then
             usp.tab.groupExpandState[partialKey] = false
           else
@@ -1572,7 +1577,14 @@ local function Init()
   guardTabColumn()
 
   RegisterEvent("UnassignedPlus.ConfigChanged", function()
+    local hadPrefixes = usp.hasPrefixes
     readOptions()
+    if usp.hasPrefixes ~= hadPrefixes then
+      -- The levels of these tabs change, so the collapsed groups belong to other keys.
+      for _, tab in ipairs(usp.tabs) do
+        if string.find(tab.groupingMode, "prefix", 1, true) then tab.groupExpandState = {} end
+      end
+    end
     local wasSaving = usp.saveConfig
     usp.setupTab()
     if usp.saveConfig and not wasSaving then saveDisplayConfig() end
