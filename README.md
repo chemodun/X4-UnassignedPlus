@@ -60,14 +60,20 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 - **+** copies this tab and opens the copy, up to nine tabs.
 - **X** removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
 
+![Several tabs](docs/images/tabs.png)
+
 With the settings shown, the next row belongs to the tab itself:
 
 - The icon list sets the icon of the tab. **Automatic** follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With **Star Wars Interworlds** it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
 - The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
 
+![List of icons](docs/images/icons.png)
+
 ### Filter
 
 The filter has four lists: **Type**, **Ship class**, **Size** and **Behaviour**. In each list you can choose **several entries**: a click adds an entry and gives it a tick, another click takes it out, and **All** clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+
+![Several entries in one list](docs/images/filter.png)
 
 **Ship class** is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
 
@@ -154,9 +160,9 @@ But in addition the sorting by size and sector has also effect on groups itself.
   - Option to show ships in construction in the tabs whose filter they match
 - **Changed**
   - The settings of a tab are folded into one line that says what it shows
-  - Three lists instead of one for the grouping, with up to three levels
+  - Three lists instead of one for the grouping, with up to three levels. Your saved grouping is kept, only a fourth level is dropped
   - "Order" is called "Behaviour" now, "Hierarchical" is "Nested groups"
-  - `Print Extension List` and `Lua Log API` are required, `Options Helper` from version 1.30
+  - **Important**: `Print Extension List` and `Lua Log API` are required now, and `Options Helper` from version 1.30. Without them the game does not load this mod and the tab is missing
   - **Important for the Nexus Mods version**: the id of the extension is now `ws_3715487702`, the same as on Steam. Remove the old version before installing this one, otherwise the extension can appear twice
 - **Fixed**
   - Grouping by behaviour: a ship with repeat orders gets a group of its own, such as "Repeat Orders: Collect Drops", and is no longer listed under "Hold Position"
