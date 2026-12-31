@@ -1349,6 +1349,7 @@ end
 
 --- The map can come back to the original tab although it is hidden by now.
 function usp.leaveHiddenTab()
+  usp.sectors = {}  -- a click on the map can have filled it since the last draw
   if usp.menuMap.propertyMode == "unassignedships" and not isVanillaTabShown() then usp.menuMap.propertyMode = MODE end
 end
 
@@ -1510,9 +1511,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end)
     nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
-    nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
-      -- Enter keeps the automatic name as the name of the player, also when it is typed again.
-      if not textchanged and not (isconfirmed and tab.name == "") then
+    nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed, isClick)
+      -- Enter keeps the automatic name as the name of the player, also when it is typed again; a click elsewhere does not.
+      if not textchanged and not (isconfirmed and not isClick and tab.name == "") then
         usp.menuMap.noupdate = false
         return
       end
