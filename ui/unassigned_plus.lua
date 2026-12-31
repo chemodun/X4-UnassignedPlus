@@ -428,8 +428,8 @@ local function getDefaultOrderId(object64)
   return (id ~= "") and id or "wait"
 end
 
---- Behaviour of a ship: its default order, or "repeat[:order]" for a ship with repeat orders.
-local function getOrderId(object64)
+--- Behaviour of a ship: "repeat[:order]" for a ship with repeat orders, or nil for its default order.
+local function getRepeatOrderId(object64)
   local hasLoop = ffi.new("bool[1]", 0)
   local firstLoopIdx = C.GetOrderQueueFirstLoopIdx(object64, hasLoop)
   if hasLoop[0] then
@@ -447,21 +447,17 @@ local function getOrderId(object64)
     end
     return orderDefId and ("repeat:" .. orderDefId) or "repeat"
   end
-  return getDefaultOrderId(object64)
 end
 
---- What the ship does right now, as the map shows it: the current order of its queue, else its default order.
-local function getCurrentOrderId(object64)
+--- What the ship does right now, as the map shows it: the current order of its queue, or nil for its default order.
+local function getQueueOrderId(object64)
   local count = C.GetNumOrders(object64)
-  local id = ""
-  if count > 0 then
-    local buffer = ffi.new("Order[?]", count)
-    count = C.GetOrders(buffer, count, object64)
-    local current = tonumber(C.GetOrderQueueCurrentIdx(object64))
-    if current >= 1 and current <= count then id = ffi.string(buffer[current - 1].orderdef) end
-  end
-  if id == "" then id = getDefaultOrderId(object64) end
-  return UnassignedPlusShips.orderAliases[id] or id
+  if count == 0 then return nil end
+  local buffer = ffi.new("Order[?]", count)
+  count = C.GetOrders(buffer, count, object64)
+  local current = tonumber(C.GetOrderQueueCurrentIdx(object64))
+  local id = (current >= 1 and current <= count) and ffi.string(buffer[current - 1].orderdef) or ""
+  return (id ~= "") and id or nil
 end
 
 local function orderLabel(orderId)
@@ -575,15 +571,16 @@ end
 --- The filter in words, or nil without one. The name field cannot show a picture.
 local function filterText(tab, forName)
   local parts = {}
-  local function add(filter, getLabel)
-    if filter ~= ALL then table.insert(parts, choicesText(filter, getLabel)) end
+  local function add(filter, getLabel, dim)
+    local title = dim and (dimensionLabel(dim) .. ReadText(1001, 120) .. " ") or ""
+    if filter ~= ALL then table.insert(parts, title .. choicesText(filter, getLabel)) end
   end
   add(tab.filterType, purposeLabel)
   add(tab.filterClass, classLabel)
   add(tab.filterSymbol, forName and symbolName or symbolText)
   add(tab.filterSize, string.upper)
   add(tab.filterOrder, orderLabel)
-  add(tab.filterCurrent, orderLabel)
+  add(tab.filterCurrent, orderLabel, "current")  -- else it reads like a behaviour
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
 
@@ -641,8 +638,13 @@ local function newShipData(entry)
     local value
     if key == "class" then value = getShipClass(entry.id, entry.classid) end
     if key == "symbol" then value = getShipSymbol(entry.id, entry.classid) end
-    if key == "orderId" then value = getOrderId(entry.id64 or ConvertIDTo64Bit(entry.id)) end
-    if key == "currentId" then value = getCurrentOrderId(entry.id64 or ConvertIDTo64Bit(entry.id)) end
+    if key == "id64" then value = entry.id64 or ConvertIDTo64Bit(entry.id) end
+    if key == "defaultOrderId" then value = getDefaultOrderId(data.id64) end
+    if key == "orderId" then value = getRepeatOrderId(data.id64) or data.defaultOrderId end
+    if key == "currentId" then
+      value = getQueueOrderId(data.id64) or data.defaultOrderId
+      value = UnassignedPlusShips.orderAliases[value] or value
+    end
     if key == "prefix" then value = usp.prefixOf(entry.name or "") end
     data[key] = value
     return value
@@ -1243,7 +1245,6 @@ end
 
 --- A click on an unassigned ship on the map opens the vanilla tab: stay in ours when it shows the ship.
 function usp.selectTab(component64, newMode)
-  if usp.listHold and usp.menuMap.noupdate == usp.listHold then usp.menuMap.noupdate = false end  -- a click on the map closes the list
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
   local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
@@ -1401,7 +1402,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
-      if not textchanged then
+      -- Enter keeps the automatic name as the name of the player, also when it is typed again.
+      if not textchanged and not (isconfirmed and tab.name == "") then
         usp.menuMap.noupdate = false
         return
       end
@@ -1633,6 +1635,17 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   return { numdisplayed = numDisplayed }
 end
 
+--- 8.00: every click on the map closes an open list without telling so.
+local function releaseListOnMapClick()
+  if usp.isV9 then return end
+  local menu = usp.menuMap
+  local onMouseDown = menu.onRenderTargetMouseDown
+  menu.onRenderTargetMouseDown = function(...)
+    if usp.listHold and menu.noupdate == usp.listHold then menu.noupdate = false end
+    return onMouseDown(...)
+  end
+end
+
 -- *** init ***
 
 local function Init()
@@ -1665,6 +1678,7 @@ local function Init()
 
   usp.setupTab()
   guardTabColumn()
+  releaseListOnMapClick()
 
   RegisterEvent("UnassignedPlus.ConfigChanged", function()
     local hadPrefixes = usp.hasPrefixes
