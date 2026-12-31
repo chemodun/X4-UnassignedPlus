@@ -1,17 +1,17 @@
 [size=140][u]Unassigned Plus[/u][/size]
 
-Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size and Behaviour and groups them by Type, Ship class, Size, Behaviour, Sector or, if you set it up, Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size, Behaviour, Current order, Sector, Sector owner and Owner relation and groups them by the same or, if you set it up, by Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 [size=130][u]Features[/u][/size]
 [list]
 [*] [b]Unassigned Plus tab[/b]: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 [*] [b]Several tabs[/b]: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-[*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b] and [b]Behaviours[/b]. The settings are folded into one line that says what the tab shows.
-[*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
+[*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b], [b]Behaviours[/b], [b]Current orders[/b], [b]Sectors[/b], [b]Sector owners[/b] and [b]Owner relations[/b]. The settings are folded into one line that says what the tab shows.
+[*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Owner relation[/b], [b]Sector owner[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
 [*] [b]Ships in construction[/b]: Optionally listed at the end of every tab whose filter they match.
 [*] [b]Nested groups[/b]: With two or three grouping levels, enable the [b]Nested groups[/b] checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 [*] [b]Collapsible groups[/b]: Enable the [b]Collapsible[/b] checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
-[*] [b]Group ordering[/b]: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Ship class, Behaviour, Sector and Name prefix groups are sorted alphabetically.
+[*] [b]Group ordering[/b]: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Ship class, Behaviour, Current order, Sector owner, Sector and Name prefix groups are sorted alphabetically.
 [*] [b]Save configuration[/b]: When the [b]Save Tab configuration on change[/b] option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 [*] [b]Hide vanilla tab[/b]: Optionally hide the original Unassigned Ships tab to reduce clutter.
 [*] [b]Tab positioning[/b]: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -81,24 +81,30 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 
 With the settings shown, the next row belongs to the tab itself:
 [list]
-[*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
-[*] The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that.
+[*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the current order or the behaviour, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier, and one for almost every order of the game, for example a patrol, AutoMine or a dock. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
+[*] The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that. A tab you have renamed keeps its name when you change its filter; the option [b]Keep the names of renamed tabs[/b] can switch that off.
 [/list]
 [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/icons.png[/img][/spoiler]
 
 [size=125][u]Filter[/u][/size]
 
-The filter has four lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b] and [b]Behaviour[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+The filter has eight lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Owner relation[/b], [b]Sector owner[/b] and [b]Sector[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
 
 [spoiler][img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/filter.png[/img][/spoiler]
 
 [b]Ship class[/b] is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
 
-[b]Map symbol[/b] is a fifth list, only with [b]Star Wars Interworlds[/b]: that mod has about 100 symbols for its ships, while the game calls very different ones just "Carrier". The list and the group headers show each symbol as a picture with the name it has in the files of that mod, for example "ship_l_sw_interdictor" or "ship_sw_x_wing". Some symbols look the same, only the names differ. In the plain game type, class and size already tell the same.
+[b]Map symbol[/b] is one more list, only with [b]Star Wars Interworlds[/b]: that mod has about 100 symbols for its ships, while the game calls very different ones just "Carrier". The list and the group headers show each symbol as a picture with the name it has in the files of that mod, for example "ship_l_sw_interdictor" or "ship_sw_x_wing". Some symbols look the same, only the names differ. In the plain game type, class and size already tell the same.
 
 [b]Behaviour[/b] is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
 
-The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, and the list of behaviours follows all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All.
+[b]Current order[/b] is what the ship is doing right now, for example Attack or Dock, also when that belongs to its behaviour. It changes all the time, so ships come and go in such a tab.
+
+[b]Sector[/b] is where the ship is now, and [b]Sector owner[/b] the faction that owns that sector, or "Ownerless". If the story renames a sector, its old name can still be shown in the filter.
+
+[b]Owner relation[/b] is what the owner of that sector is to you, in the levels the game itself shows for a faction: Ally, Friend, Neutral, Enemy or Hostile. Every ship is in exactly one of them. Your own sectors are an entry of their own. Sectors without an owner count as Neutral, or as "Ownerless" when you choose that in the options. For example, "Enemy + Hostile" shows every ship in dangerous space.
+
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of current orders follows these, and the lists of sector owners and sectors follow all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order, sector, owner or relation stays, also while no ship has it.
 
 [size=125][u]Grouping[/u][/size]
 
@@ -114,6 +120,9 @@ Available options:
 [*] [b]Map symbol[/b] - group by the symbol on the map, only with Star Wars Interworlds.
 [*] [b]Size[/b] - group by hull class: XL, L, M, S, XS.
 [*] [b]Behaviour[/b] - group by the ship's default behaviour, or by its repeat orders.
+[*] [b]Current order[/b] - group by what the ship is doing right now.
+[*] [b]Owner relation[/b] - group by what the owner of the ship's current sector is to you.
+[*] [b]Sector owner[/b] - group by the faction that owns the ship's current sector.
 [*] [b]Sector[/b] - group by the ship's current sector.
 [*] [b]Name prefix[/b] - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule. Offered only after you have set a length or a separator there.
 [/list]
@@ -146,7 +155,9 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [list]
 [*] [b]Hide Original Unassigned Ships Tab[/b]: When enabled, the vanilla Unassigned Ships tab is removed from the tab strip. Disabled automatically if the vanilla tab was already hidden by another mod.
 [*] [b]Save Tab configuration on change[/b]: When enabled (default), all tabs with their settings are saved to the game save whenever they change and restored automatically on the next session.
-[*] [b]Show ships in construction[/b]: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a behaviour filter does not show them.
+[*] [b]Keep the names of renamed tabs[/b]: A tab you have renamed keeps its name when you change its filter (default: on). When disabled, the tab is then named after its new filter.
+[*] [b]Show ships in construction[/b]: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a filter for behaviour or current order does not show them. Their sector is that of the shipyard.
+[*] [b]Owner relation of ownerless sectors[/b]: [b]Neutral[/b] (default) or [b]Ownerless[/b]. Decides where ships in sectors without an owner are listed in the filter and the grouping by owner relation. The sector owner is "Ownerless" either way.
 [*] [b]Name prefix is found by[/b]: [b]Length[/b] (default) or [b]Separator[/b].
 [*] [b]Length[/b]: The prefix is this number of characters at the beginning of the ship name, up to 20, in any alphabet. A shorter name is a prefix as a whole. Default: 0, which means no prefixes: the tab then does not offer them.
 [*] [b]Separator[/b]: The prefix is the text of the ship name before the first separator. A ship without the separator in its name has no prefix. Default: " - " (space, dash, space). An empty separator means no prefixes.
@@ -170,8 +181,8 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [*] [b]Added[/b]
 [list]
 [*] Several tabs, each with its own name, icon, filter and grouping
-[*] Filter by type, ship class, size and behaviour
-[*] Grouping by ship class and by name prefix
+[*] Filter by type, ship class, size, behaviour, current order, sector, sector owner and the relation of that owner to you
+[*] Grouping by ship class, current order, sector owner, owner relation and name prefix
 [*] Option to show ships in construction
 [*] Star Wars Interworlds: filter and grouping by map symbol
 [*] Bulgarian translation
