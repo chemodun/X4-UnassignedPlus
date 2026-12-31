@@ -1442,13 +1442,13 @@ local function holdForList()
   end, false, getElapsedTime() + LIST_TIME)
 end
 
---- Waits up to a minute while a list of the panel is open.
+--- Waits up to a minute while a list of the panel is open or the map is minimized.
 local function redrawLater(seconds, isNeeded, attempts)
   attempts = attempts or 60
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
     local menu = usp.menuMap
     if not (menu.shown and menu.infoTableMode == "propertyowned" and activeTab()) or (isNeeded and not isNeeded()) then return end
-    if not menu.noupdate then
+    if not menu.noupdate and not menu.minimized then  -- drawn while minimized, the panel covers the view and the map cannot be restored
       menu.refreshInfoFrame()
     elseif attempts > 1 then
       redrawLater(1, isNeeded, attempts - 1)
@@ -1472,7 +1472,7 @@ local function watchCurrentSector()
     local menu, tab = usp.menuMap, activeTab()
     usp.nextWatch = nil
     if not (menu.shown and menu.infoTableMode == "propertyowned" and tab and getChoices(tab.filterSector).set[CURRENT_SECTOR]) then return end
-    if not menu.noupdate and currentSectorKey() ~= usp.shownSector then menu.refreshInfoFrame() end
+    if not menu.noupdate and not menu.minimized and currentSectorKey() ~= usp.shownSector then menu.refreshInfoFrame() end
     watchCurrentSector()
   end, false, usp.nextWatch)
 end
