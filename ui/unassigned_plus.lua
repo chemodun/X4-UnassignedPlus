@@ -633,17 +633,19 @@ end
 local function getMovingSectors()
   if not usp.movingSectors then
     local menu = usp.menuMap
-    local current, player = {}, {}
+    local current, player, isSelected = {}, {}, false
     for id in pairs(menu.selectedcomponents) do
       local component = ConvertStringTo64Bit(id)
-      if IsValidComponent(component) then current[getSectorData(component).macro] = true end
+      if IsValidComponent(component) then
+        isSelected = true
+        current[getSectorData(component).macro] = true
+      end
     end
-    current[UNKNOWN] = nil
-    if next(current) == nil and menu.currentsector and menu.currentsector ~= 0 then
+    if not isSelected and menu.currentsector and menu.currentsector ~= 0 then
       current[GetComponentData(ConvertStringTo64Bit(tostring(menu.currentsector)), "macro") or UNKNOWN] = true
     end
     player[getSectorData(usp.playerId).macro] = true
-    player[UNKNOWN] = nil
+    current[UNKNOWN], player[UNKNOWN] = nil, nil  -- in a superhighway
     usp.movingSectors = { [CURRENT_SECTOR] = current, [PLAYER_SECTOR] = player }
   end
   return usp.movingSectors
@@ -1466,15 +1468,17 @@ end
 
 --- The map does not draw the panel again for every new selection: looked at while the open tab shows the current sector.
 local function watchCurrentSector()
-  if usp.nextWatch and usp.nextWatch > getElapsedTime() then return end
-  usp.nextWatch = getElapsedTime() + 0.3
+  if usp.watch and usp.watch.time > getElapsedTime() then return end
+  local watch = { time = getElapsedTime() + 0.3 }
+  usp.watch = watch
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
+    if usp.watch ~= watch then return end  -- a redraw of the same frame has started another one
+    usp.watch = nil
     local menu, tab = usp.menuMap, activeTab()
-    usp.nextWatch = nil
     if not (menu.shown and menu.infoTableMode == "propertyowned" and tab and getChoices(tab.filterSector).set[CURRENT_SECTOR]) then return end
     if not menu.noupdate and not menu.minimized and currentSectorKey() ~= usp.shownSector then menu.refreshInfoFrame() end
     watchCurrentSector()
-  end, false, usp.nextWatch)
+  end, false, watch.time)
 end
 
 --- The map can come back to the original tab although it is hidden by now.
@@ -1900,14 +1904,21 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   return { numdisplayed = numDisplayed }
 end
 
---- 8.00: every click on the map closes an open list without telling so.
-local function releaseListOnMapClick()
+--- 8.00: a click on the map or on an object in the list closes an open list without telling so.
+local function releaseListOnClick()
   if usp.isV9 then return end
   local menu = usp.menuMap
-  local onMouseDown = menu.onRenderTargetMouseDown
-  menu.onRenderTargetMouseDown = function(...)
+  local onMouseDown, updateSelectedComponents = menu.onRenderTargetMouseDown, menu.updateSelectedComponents
+  local function release()
     if usp.listHold and menu.noupdate == usp.listHold then menu.noupdate = false end
+  end
+  menu.onRenderTargetMouseDown = function(...)
+    release()
     return onMouseDown(...)
+  end
+  menu.updateSelectedComponents = function(modified, keepSelection, changedComponent, ...)
+    if changedComponent then release() end
+    return updateSelectedComponents(modified, keepSelection, changedComponent, ...)
   end
 end
 
@@ -1943,7 +1954,7 @@ local function Init()
 
   usp.setupTab()
   guardTabColumn()
-  releaseListOnMapClick()
+  releaseListOnClick()
 
   RegisterEvent("UnassignedPlus.ConfigChanged", function()
     local hadPrefixes = usp.hasPrefixes
