@@ -926,16 +926,20 @@ local function countHeaders(tab, groups)
   return counts
 end
 
---- Expands the group of a ship with all levels above it and puts the border on it.
-local function revealShip(tab, groups, component64)
+--- Puts the border on a ship of the tab and expands its group with all levels above it.
+local function revealShip(tab, ships, groups, component64)
+  for _, ship in ipairs(ships) do
+    if ConvertStringTo64Bit(tostring(ship)) == component64 then
+      usp.menuMap.highlightedbordercomponent = component64
+      usp.menuMap.highlightedborderstationcategory = nil
+    end
+  end
   for _, group in ipairs(groups or {}) do
     for _, ship in ipairs(group.ships) do
       if ConvertStringTo64Bit(tostring(ship)) == component64 then
         for level = 1, #group.keyParts do
           tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] = nil
         end
-        usp.menuMap.highlightedbordercomponent = component64
-        usp.menuMap.highlightedborderstationcategory = nil
         return
       end
     end
@@ -1218,7 +1222,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local hierarchyLevels = isNested and #shownDims or 0
   local counts    = countHeaders(tab, groups)
   if usp.shipToReveal then
-    revealShip(tab, groups, usp.shipToReveal)
+    revealShip(tab, ships, groups, usp.shipToReveal)
     usp.shipToReveal = nil
   end
 
