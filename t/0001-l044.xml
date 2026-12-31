@@ -31,10 +31,11 @@
             <t id="114">Expand all groups</t>
             <t id="115">No more than %d tabs</t>
             <t id="116">The first tab cannot be removed</t>
-            <t id="117">Icon of the tab. Automatic follows the filter: ship class first, then type, then size.</t>
+            <t id="117">Icon of the tab. Automatic follows the filter.</t>
             <t id="118">Name of the tab. Clear it to name the tab after its filter.</t>
             <t id="119">Default behaviour or repeat orders of a ship. It may be doing something else right now.</t>
             <t id="120">Ship class</t>
+            <t id="121">Map symbol</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Other</t>

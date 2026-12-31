@@ -7,8 +7,7 @@
         <dependency name="kuertee_ui_extensions" />
         <dependency name="lua_log_api" />
         <file name="ui/usp_regex.lua" />
-        <file name="ui/usp_ships_vanilla.lua" />
-        <file name="ui/usp_ships_swi.lua" />
+        <file name="ui/usp_ships.lua" />
         <file name="ui/unassigned_plus.lua" />
     </environment>
 </addon>

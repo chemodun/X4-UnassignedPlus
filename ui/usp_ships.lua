@@ -1,13 +1,11 @@
--- The ship symbols of the game as tab icons. usp_ships_vanilla.lua and usp_ships_swi.lua have the same form:
---   extensionId  the mod the set belongs to; without it the set is the one of the plain game
---   textPage     page of the names
---   classes      per type of the game: { text id, tab icon, other text page than 20221 }
---   symbolClasses  per size and symbol on the map: the class that replaces the type of the game
---   sizes        per size: { icon without "mapst_usp_<size>_", text id, purpose, other text page }
+-- Names and tab icons for the ships of the game.
+--   classes  per type of the game: { text id, tab icon }
+--   sizes    per size: { icon without "mapst_usp_<size>_", text id, purpose }
 
-UnassignedPlusShipSets = UnassignedPlusShipSets or {}
-UnassignedPlusShipSets.vanilla = {
+UnassignedPlusShips = {
   textPage = 20221,
+  -- Mods whose symbols on the map tell more about a ship than its class and size.
+  symbolExtensions = { ["SW Interworlds"] = true },
   classes = {
     personalvehicle = { 1001, "mapst_usp_xs_build" },
     police = { 1011, "mapst_usp_xs_fight" },
