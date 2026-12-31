@@ -68,6 +68,7 @@ local MAX_TABS = 9
 local KEY_SEPARATOR = "\n"  -- in no ship or sector name
 local MAX_LEVELS = 3
 local QUESTION_TIME = 15  -- seconds the question before a removal stays
+local LIST_TIME = 30      -- seconds an open list holds back the redraw on 8.00
 local ALL = "all"
 local NO_PREFIX = "\1none"
 local UNKNOWN = "unknown"  -- a ship without a class or symbol
@@ -725,11 +726,12 @@ local function isShownByMap(ship)
   return true
 end
 
-local function filterShips(tab, ships)
+--- withMapFilter: false where the map leaves out these rows and tells about an empty list itself.
+local function filterShips(tab, ships, withMapFilter)
   local passed = {}
   for _, ship in ipairs(ships) do
     local data = getShipData(ship)
-    if data and passesFilter(tab, data) and isShownByMap(ship) then table.insert(passed, ship) end
+    if data and passesFilter(tab, data) and (not withMapFilter or isShownByMap(ship)) then table.insert(passed, ship) end
   end
   return passed
 end
@@ -1005,6 +1007,8 @@ local function revealShip(tab, ships, groups, component64)
     if ConvertStringTo64Bit(tostring(ship)) == component64 then
       usp.menuMap.highlightedbordercomponent = component64
       usp.menuMap.highlightedborderstationcategory = nil
+      usp.menuMap.highlightedconstruction = nil
+      usp.menuMap.selectedconstruction = nil
     end
   end
   for _, group in ipairs(groups or {}) do
@@ -1208,7 +1212,18 @@ local function isVanillaTabShown()
   return false
 end
 
---- Waits up to a minute while a list of the panel is open: 8.00 does not tell when a list is closed without a choice.
+--- 8.00 does not tell when a list is closed without a choice: after a while the panel is drawn again anyway.
+local function holdForList()
+  usp.menuMap.noupdate = true
+  if usp.isV9 then return end
+  local list = {}
+  usp.openList = list
+  Helper.addDelayedOneTimeCallbackOnUpdate(function()
+    if usp.openList == list then usp.menuMap.noupdate, usp.openList = false, nil end
+  end, false, getElapsedTime() + LIST_TIME)
+end
+
+--- Waits up to a minute while a list of the panel is open.
 local function redrawLater(seconds, isNeeded, attempts)
   attempts = attempts or 60
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
@@ -1235,19 +1250,18 @@ function usp.selectTab(component64, newMode)
   local tab = activeTab()
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only some versions of the map draw the panel again; they do it first. The ship is selected after this call.
-    if tab.collapsible then
-      -- Also for a visible ship: it can be in a collapsed group by the next draw.
-      usp.shipToReveal = component64
-      if usp.hiddenShips[tostring(component64)] then
-        redrawLater(0.1, function() return usp.shipToReveal == component64 end)
-      end
+    -- Also for a visible ship: it can be in another, collapsed group by the next draw.
+    usp.shipToReveal, usp.revealTab = component64, tab
+    if usp.hiddenShips[tostring(component64)] then
+      if usp.openList then usp.menuMap.noupdate, usp.openList = false, nil end  -- a click on the map closes the list
+      redrawLater(0.1, function() return usp.shipToReveal == component64 end)
     end
     return { newmode = tab.mode }
   end
   if isVanillaTabShown() then return nil end
   for _, other in ipairs(usp.tabs) do
     if passesFilter(other, data) then
-      usp.shipToReveal = component64
+      usp.shipToReveal, usp.revealTab = component64, other
       return { newmode = other.mode }
     end
   end
@@ -1261,6 +1275,8 @@ end
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local tab = activeTab()
   if not isRemoveQuestionOpen(tab) then usp.removingTab = nil end
+  if usp.revealTab ~= tab then usp.shipToReveal = nil end
+  usp.openList = nil
   if tab == nil then
     return { numdisplayed = numDisplayed }
   end
@@ -1275,8 +1291,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       placeExtraTabs()
     end
   end
-  local ships  = filterShips(tab, infoTableData.unassignedShips)
   local dims   = groupingDims(tab)
+  local ships  = filterShips(tab, infoTableData.unassignedShips, #dims > 0 or not usp.isV9)
   local groups = buildGroups(ships, dims)
   trace(string.format("tab %s: %d of %d ships, %d groups", tab.mode, #ships, #infoTableData.unassignedShips, groups and #groups or 0))
   local maxIcons  = infoTableData.maxIcons
@@ -1304,9 +1320,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
   local function addDropDown(row, col, colSpan, options, startOption, properties, onChange)
     properties.startOption, properties.height = startOption, rowHeight
     row[col]:setColSpan(colSpan):createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
-    row[col].handlers.onDropDownActivated = function() usp.menuMap.noupdate = true end
+    row[col].handlers.onDropDownActivated = holdForList
     row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate = false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
+      usp.openList = nil
       if onChange(id) == false then
         usp.menuMap.noupdate = false
       else
@@ -1385,7 +1402,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       tab.icon = icon
     end)
     nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
-    nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
+    nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate, usp.openList = true, nil end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed)
       if not textchanged then
         usp.menuMap.noupdate = false
