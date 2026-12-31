@@ -498,7 +498,12 @@ local function getQueueOrderId(object64)
   local buffer = ffi.new("Order[?]", count)
   count = C.GetOrders(buffer, count, object64)
   local current = tonumber(C.GetOrderQueueCurrentIdx(object64))
-  local id = (current >= 1 and current <= count) and ffi.string(buffer[current - 1].orderdef) or ""
+  local id = ""
+  if current >= 1 and current <= count then
+    id = ffi.string(buffer[current - 1].orderdef)
+    -- Arrived: only the waiting is left.
+    if buffer[current - 1].issyncpointreached and (id == "MoveWait" or id == "MoveToObject") then id = "Wait" end
+  end
   return (id ~= "") and id or nil
 end
 
@@ -1345,6 +1350,15 @@ local function placeExtraTabs()
   end
 end
 
+--- A click on a button draws the panel again before the name field is closed: the typed name is taken at the start of a draw.
+local function takeTypedName()
+  local typed = usp.typedName
+  if not typed then return end
+  usp.typedName, typed.tab.name = nil, typed.text
+  saveDisplayConfig()
+  placeExtraTabs()
+end
+
 function usp.setupTab()
   placeFirstTab()
   placeExtraTabs()
@@ -1652,7 +1666,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end)
     nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, maxChars = math.max(50, #tabName(tab)), description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
+    nameRow[3].handlers.onTextChanged = function(_, text) usp.typedName = { tab = tab, text = text } end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed, isClick)
+      usp.typedName = nil
       -- Enter keeps the automatic name as the name of the player, also when it is typed again; a click elsewhere does not.
       if not textchanged and not (isconfirmed and not isClick and tab.name == "") then
         if not usp.listOpen then usp.menuMap.noupdate = false end
@@ -1941,7 +1957,10 @@ local function Init()
 
   menuMap.registerCallback(
     "createPropertyOwned_on_start",
-    usp.leaveHiddenTab)
+    function()
+      takeTypedName()
+      usp.leaveHiddenTab()
+    end)
   menuMap.registerCallback(
     "createPropertyOwned_on_every_playerobject",
     usp.collectShip)
