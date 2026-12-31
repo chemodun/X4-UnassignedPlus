@@ -1325,7 +1325,7 @@ end
 --- The hold is a table of our own, so that the hold (true) of another field of the map stays.
 local function holdForList()
   local menu = usp.menuMap
-  if usp.isV9 then menu.noupdate = true return end
+  if usp.isV9 then menu.noupdate, usp.listOpen = true, true return end
   local hold = {}
   menu.noupdate, usp.listHold = hold, hold
   Helper.addDelayedOneTimeCallbackOnUpdate(function()
@@ -1390,6 +1390,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     return { numdisplayed = numDisplayed }
   end
   usp.tab = tab
+  usp.listOpen = false
   usp.anyCollapsed = false
   usp.hiddenShips = {}
 
@@ -1430,8 +1431,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     properties.startOption, properties.height = startOption, rowHeight
     row[col]:setColSpan(colSpan):createDropDown(options, properties):setTextProperties({ fontsize = fontSize })
     row[col].handlers.onDropDownActivated = holdForList
-    row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate = false end  -- 9.00 only
+    row[col].handlers.onDropDownDeactivated = function() usp.menuMap.noupdate, usp.listOpen = false, false end  -- 9.00 only
     row[col].handlers.onDropDownConfirmed = function(_, id)
+      usp.listOpen = false
       if onChange(id) == false then
         usp.menuMap.noupdate = false
       else
@@ -1514,12 +1516,19 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed, isClick)
       -- Enter keeps the automatic name as the name of the player, also when it is typed again; a click elsewhere does not.
       if not textchanged and not (isconfirmed and not isClick and tab.name == "") then
-        usp.menuMap.noupdate = false
+        if not usp.listOpen then usp.menuMap.noupdate = false end
         return
       end
       -- Escape hands over an empty text that is not confirmed.
       if isconfirmed or text ~= "" then tab.name = text end
-      applyChange()
+      if usp.listOpen then
+        -- 9.00 opens a clicked list before it closes this field: the panel is drawn again once the list is closed.
+        saveDisplayConfig()
+        placeExtraTabs()
+        redrawLater(0.1)
+      else
+        applyChange()
+      end
     end
 
     -- *** Filter: type, class and size; behaviour and current order; the sector; the symbol, if used ***
