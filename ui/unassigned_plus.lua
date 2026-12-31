@@ -418,11 +418,15 @@ end
 
 -- *** symbol on the map ***
 
+local function addSymbolSortText(symbol, size)
+  if not symbolSortTexts[symbol] then symbolSortTexts[symbol] = (#SIZE_ORDER - indexOf(SIZE_ORDER, size)) .. symbol end
+end
+
 local function getShipSymbol(component, classid)
   if Helper.isComponentClass(classid, "spacesuit") then return "spacesuit" end
   local symbol = GetComponentData(component, "icon")
   if not symbol or symbol == "" then return UNKNOWN end
-  if not symbolSortTexts[symbol] then symbolSortTexts[symbol] = (#SIZE_ORDER - indexOf(SIZE_ORDER, getShipSize(classid))) .. symbol end
+  addSymbolSortText(symbol, getShipSize(classid))
   return symbol
 end
 
@@ -607,7 +611,11 @@ local function getSectorData(object)
   if not data then
     local macro, owner, name
     if sector then macro, owner, name = GetComponentData(sector, "macro", "owner", "name") end
-    if macro and name and name ~= "" then sectorLabels[macro] = name end  -- a plot can rename a sector
+    if macro and name and name ~= "" and name ~= sectorLabels[macro] then
+      -- A plot can rename a sector: the tabs named after it get the new name after this draw.
+      usp.sectorRenamed = usp.sectorRenamed or sectorLabels[macro] ~= nil
+      sectorLabels[macro] = name
+    end
     owner = (owner and owner ~= "") and owner or UNKNOWN
     data = { macro = macro or UNKNOWN, owner = owner, relation = (owner ~= UNKNOWN) and getOwnerRelation(owner) or UNKNOWN }
     usp.sectors[key] = data
@@ -615,7 +623,19 @@ local function getSectorData(object)
   return data
 end
 
+--- Also for a chosen sector without a ship. The macro has the name that the sector had at the start of the game.
+local function readSectorLabels()
+  usp.areSectorLabelsRead = true
+  for _, cluster in ipairs(GetClusters(true)) do
+    for _, sector in ipairs(GetSectors(cluster)) do
+      local macro, name = GetComponentData(sector, "macro", "name")
+      if macro and name and name ~= "" then sectorLabels[macro] = name end
+    end
+  end
+end
+
 local function sectorLabel(macro)
+  if not sectorLabels[macro] and not usp.areSectorLabelsRead then readSectorLabels() end
   if not sectorLabels[macro] then
     local name = GetMacroData(macro, "name")
     sectorLabels[macro] = (name and name ~= "") and name or macro
@@ -876,6 +896,7 @@ local function readConstruction(construction)
     local class, symbol = GetMacroData(macro, "shiptype", "icon")
     data.class = class and class ~= "" and (CLASS_ALIASES[class] or class) or UNKNOWN
     data.symbol = symbol and symbol ~= "" and symbol or UNKNOWN
+    if data.symbol ~= UNKNOWN then addSymbolSortText(data.symbol, data.size) end
   end
   return data
 end
@@ -1815,6 +1836,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     usp.menuMap.createConstructionSection(instance, "usp_constructionships", ftable, ReadText(1001, 8328), filterConstructions(tab, constructions))
   end
 
+  if usp.sectorRenamed then
+    usp.sectorRenamed = false
+    placeExtraTabs()
+  end
   usp.entries, usp.sectors = {}, {}
   return { numdisplayed = numDisplayed }
 end
