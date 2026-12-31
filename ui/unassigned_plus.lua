@@ -1243,6 +1243,7 @@ end
 
 --- A click on an unassigned ship on the map opens the vanilla tab: stay in ours when it shows the ship.
 function usp.selectTab(component64, newMode)
+  if usp.listHold and usp.menuMap.noupdate == usp.listHold then usp.menuMap.noupdate = false end  -- a click on the map closes the list
   if newMode ~= "unassignedships" then return nil end
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
   local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
@@ -1251,7 +1252,6 @@ function usp.selectTab(component64, newMode)
     -- Without a change of the tab only the map of 9.00 draws the panel again. The ship is selected after this call.
     -- Also for a visible ship: it can be in another, collapsed group by the next draw.
     usp.shipToReveal, usp.revealTab = component64, tab
-    if usp.listHold and usp.menuMap.noupdate == usp.listHold then usp.menuMap.noupdate = false end  -- a click on the map closes the list
     if usp.hiddenShips[tostring(component64)] or not usp.isV9 then
       redrawLater(0.1, function() return usp.shipToReveal == component64 end)
     end
