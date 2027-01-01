@@ -206,6 +206,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [*] [b]Fixed[/b]
 [list]
 [*] Ships with repeat orders were listed under "Hold Position"
+[*] Nested groups: the [b]+/-[/b] button of a ship with docked ships was not indented with its ship (game version 9.00)
 [/list]
 [/list]
 [h2][8.00.02] - 2026-06-27[/h2]
