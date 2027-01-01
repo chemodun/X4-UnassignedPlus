@@ -464,10 +464,16 @@ end
 
 -- *** orders ***
 
+--- A ship that has arrived only waits, as the map shows it.
+local function orderAtWork(id, hasArrived)
+  return (hasArrived and (id == "MoveWait" or id == "MoveToObject")) and "Wait" or id
+end
+
+--- And whether the ship has arrived.
 local function getDefaultOrderId(object64)
   local buffer = ffi.new("Order")
   local id = C.GetDefaultOrder(buffer, object64) and ffi.string(buffer.orderdef) or ""
-  return (id ~= "") and id or "wait"
+  return (id ~= "") and id or "wait", buffer.issyncpointreached
 end
 
 --- Behaviour of a ship: "repeat[:order]" for a ship with repeat orders, or nil for its default order.
@@ -500,9 +506,7 @@ local function getQueueOrderId(object64)
   local current = tonumber(C.GetOrderQueueCurrentIdx(object64))
   local id = ""
   if current >= 1 and current <= count then
-    id = ffi.string(buffer[current - 1].orderdef)
-    -- Arrived: only the waiting is left.
-    if buffer[current - 1].issyncpointreached and (id == "MoveWait" or id == "MoveToObject") then id = "Wait" end
+    id = orderAtWork(ffi.string(buffer[current - 1].orderdef), buffer[current - 1].issyncpointreached)
   end
   return (id ~= "") and id or nil
 end
@@ -792,7 +796,7 @@ local function newShipData(entry)
     if key == "defaultOrderId" then value = getDefaultOrderId(data.id64) end
     if key == "orderId" then value = getRepeatOrderId(data.id64) or data.defaultOrderId end
     if key == "currentId" then
-      value = getQueueOrderId(data.id64) or data.defaultOrderId
+      value = getQueueOrderId(data.id64) or orderAtWork(getDefaultOrderId(data.id64))
       value = UnassignedPlusShips.orderAliases[value] or value
     end
     if key == "place" then value = getSectorData(entry.id) end
@@ -1770,6 +1774,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
         local newFilter = toggleChoice(filter, id, options)
         if newFilter == filter then return false end
+        takeTypedName()  -- before the filter changes the automatic name
         tab[key] = newFilter
         tab.checkFilter = true
         if not usp.options.keepTabNames then tab.name = "" end
