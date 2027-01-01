@@ -793,10 +793,13 @@ local function newShipData(entry)
     if key == "class" then value = getShipClass(entry.id, entry.classid) end
     if key == "symbol" then value = getShipSymbol(entry.id, entry.classid) end
     if key == "id64" then value = entry.id64 or ConvertIDTo64Bit(entry.id) end
-    if key == "defaultOrderId" then value = getDefaultOrderId(data.id64) end
+    if key == "defaultOrderId" or key == "hasArrived" then
+      data.defaultOrderId, data.hasArrived = getDefaultOrderId(data.id64)
+      return data[key]
+    end
     if key == "orderId" then value = getRepeatOrderId(data.id64) or data.defaultOrderId end
     if key == "currentId" then
-      value = getQueueOrderId(data.id64) or orderAtWork(getDefaultOrderId(data.id64))
+      value = getQueueOrderId(data.id64) or orderAtWork(data.defaultOrderId, data.hasArrived)
       value = UnassignedPlusShips.orderAliases[value] or value
     end
     if key == "place" then value = getSectorData(entry.id) end
