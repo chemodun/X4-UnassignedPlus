@@ -1538,12 +1538,11 @@ local UNFOLD_TEXTS = { groups = 124, ships = 114, collapse = 113 }
 --- groups, groupKeys: only those that can be collapsed. Open ships count only where they can be seen. nil without anything to fold.
 local function readUnfold(tab, groups, groupKeys, ships, infoTableData)
   local carriers, hasGroups = {}, #groups > 0
-  local anyGroupOpen, anyGroupClosed, anyShipOpen, anyShipClosed = false, false, false, false
+  local anyGroupClosed, anyShipOpen, anyShipClosed = false, false, false
   for _, group in ipairs(hasGroups and groups or { { ships = ships, keyParts = {} } }) do
     local isVisible = true
     for level = tab.hierarchical and 1 or #group.keyParts, #group.keyParts do
       isVisible = isVisible and tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] ~= false
-      anyGroupOpen = anyGroupOpen or isVisible
     end
     anyGroupClosed = anyGroupClosed or not isVisible
     for _, ship in ipairs(group.ships) do
@@ -1558,9 +1557,9 @@ local function readUnfold(tab, groups, groupKeys, ships, infoTableData)
   if #carriers == 0 and not hasGroups then return nil end
   local step = "collapse"
   if not anyShipOpen then
-    if hasGroups and (not anyGroupOpen or anyGroupClosed and anyShipClosed) then
+    if anyGroupClosed then
       step = "groups"
-    elseif anyShipClosed or not hasGroups then
+    elseif anyShipClosed then
       step = "ships"
     end
   end
