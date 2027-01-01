@@ -1512,11 +1512,11 @@ end
 --- A click on an unassigned ship on the map opens the vanilla tab: stay in ours when it shows the ship.
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
+  usp.sectors, usp.movingSectors = {}, nil  -- the watch of the current sector can have filled them
   local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
   local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
   local tab = activeTab()
   -- The ship is selected after this call: its sector is the current one.
-  usp.movingSectors = nil
   getMovingSectors()[CURRENT_SECTOR] = { [data.place.macro] = true }
   if tab and passesFilter(tab, data) then
     -- Without a change of the tab only the map of 9.00 draws the panel again. The ship is selected after this call.
@@ -1546,20 +1546,22 @@ local UNFOLD_TEXTS = { groups = 124, ships = 114, collapse = 113 }
 local function readUnfold(tab, groups, groupKeys, ships, infoTableData)
   local carriers, hasGroups = {}, #groups > 0
   local anyGroupClosed, anyShipOpen, anyShipClosed = false, false, false
+  local function addShip(ship, isVisible)
+    local key = tostring(ship)
+    local docked = infoTableData.dockedships[key] or {}
+    if #docked == 0 and not (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0) or not isShownByMap(ship) then return end
+    table.insert(carriers, key)
+    local isOpen = usp.menuMap.isPropertyExtended(key)
+    anyShipOpen, anyShipClosed = anyShipOpen or isOpen and isVisible, anyShipClosed or not isOpen
+    for _, entry in ipairs(docked) do addShip(entry.component, isVisible and isOpen) end  -- a docked ship can carry ships too
+  end
   for _, group in ipairs(hasGroups and groups or { { ships = ships, keyParts = {} } }) do
     local isVisible = true
     for level = tab.hierarchical and 1 or #group.keyParts, #group.keyParts do
       isVisible = isVisible and tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] ~= false
     end
     anyGroupClosed = anyGroupClosed or not isVisible
-    for _, ship in ipairs(group.ships) do
-      local key = tostring(ship)
-      if (#(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0)) and isShownByMap(ship) then
-        table.insert(carriers, key)
-        local isOpen = usp.menuMap.isPropertyExtended(key)
-        anyShipOpen, anyShipClosed = anyShipOpen or isOpen and isVisible, anyShipClosed or not isOpen
-      end
-    end
+    for _, ship in ipairs(group.ships) do addShip(ship, isVisible) end
   end
   if #carriers == 0 and not hasGroups then return nil end
   local step = "collapse"
@@ -1738,7 +1740,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       if icon == tab.icon then return false end
       tab.icon = icon
     end)
-    nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, maxChars = math.max(50, #tabName(tab)), description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
+    nameRow[3]:setColSpan(totalCols - 2):createEditBox({ height = rowHeight, maxChars = math.max(50, select(2, tabName(tab):gsub("[^\128-\191]", ""))), description = ReadText(PAGE_ID, 104), mouseOverText = ReadText(PAGE_ID, 118) }):setText(tabName(tab), { fontsize = fontSize })
     nameRow[3].handlers.onEditBoxActivated = function() usp.menuMap.noupdate = true end
     nameRow[3].handlers.onTextChanged = function(_, text) usp.typedName = { tab = tab, text = text } end
     nameRow[3].handlers.onEditBoxDeactivated = function(_, text, textchanged, isconfirmed, isClick)
