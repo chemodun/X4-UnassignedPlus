@@ -8,9 +8,10 @@ Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map,
 [*] [b]Several tabs[/b]: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
 [*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b], [b]Behaviours[/b], [b]Current orders[/b], [b]Sectors[/b], [b]Sector owners[/b] and [b]Owner relations[/b]. The settings are folded into one line that says what the tab shows.
 [*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Owner relation[/b], [b]Sector owner[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
+[*] [b]One button for all[/b]: The [b]+/-[/b] button in front of the tab name opens all groups, with a second click all ships with docked ships, and collapses everything again.
 [*] [b]Ships in construction[/b]: Optionally listed at the end of every tab whose filter they match.
 [*] [b]Nested groups[/b]: With two or three grouping levels, enable the [b]Nested groups[/b] checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
-[*] [b]Collapsible groups[/b]: Enable the [b]Collapsible[/b] checkbox to add +/- toggle buttons to group headers. A button in the first row collapses or expands all. Collapsed state is preserved when re-opening the tab.
+[*] [b]Collapsible groups[/b]: Enable the [b]Collapsible[/b] checkbox to add +/- toggle buttons to group headers. Collapsed state is preserved when re-opening the tab.
 [*] [b]Group ordering[/b]: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Ship class, Behaviour, Current order, Sector owner, Sector and Name prefix groups are sorted alphabetically.
 [*] [b]Save configuration[/b]: When the [b]Save Tab configuration on change[/b] option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 [*] [b]Hide vanilla tab[/b]: Optionally hide the original Unassigned Ships tab to reduce clutter.
@@ -73,10 +74,11 @@ Open the map, switch to the [b]Property Owned[/b] panel, and click the [b]Unassi
 The first row says in one line what the tab shows, for example "Fight, L, Hold Position | Group by: Name prefix, Sector". The settings behind it are folded:
 [list]
 [*] The arrow at the left shows or hides the settings of the tab.
-[*] The arrow at the right collapses or expands all groups, when they are collapsible.
 [*] [b]+[/b] copies this tab and opens the copy, up to nine tabs.
 [*] [b]X[/b] removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
 [/list]
+The [b]+/-[/b] button in front of the tab name works on all collapsible groups and all ships with docked ships. The first [b]+[/b] opens the groups, the next one the ships with docked ships, [b]-[/b] collapses everything. It is there only when the tab has something to expand.
+
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/tabs.png[/img]
 
 With the settings shown, the next row belongs to the tab itself:
@@ -135,7 +137,7 @@ Available options:
 
 [size=3][u][i]Collapsible[/i][/u][/size]
 
-Visible when any grouping is active. When checked, each group header gains a [b]+/-[/b] toggle button, and the arrow at the right of the first row collapses or expands all groups at once. Groups start expanded; collapsed state is remembered until the grouping changes.
+Visible when any grouping is active. When checked, each group header gains a [b]+/-[/b] toggle button. Groups start expanded; collapsed state is remembered until the grouping changes.
 
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/collapsible.png[/img]
 
@@ -189,6 +191,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [*] Filter by type, ship class, size, behaviour, current order, sector, sector owner and the relation of that owner to you
 [*] Filter for the sector selected on the map and for the sector you are in
 [*] Grouping by ship class, current order, sector owner, owner relation and name prefix
+[*] Button to expand or collapse all groups and docked ships at once
 [*] Option to show ships in construction
 [*] Star Wars Interworlds: filter and grouping by map symbol
 [*] Bulgarian translation
