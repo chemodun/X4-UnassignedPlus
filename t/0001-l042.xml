@@ -38,6 +38,7 @@
             <t id="121">Symbol na mapě</t>
             <t id="122">Kliknutím položku přidáte nebo odeberete.</t>
             <t id="123">Vztah mezi vámi a majitelem sektoru, ve kterém se loď nachází.</t>
+            <t id="124">Rozbalit skupiny</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Ostatní</t>

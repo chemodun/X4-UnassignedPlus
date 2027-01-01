@@ -38,6 +38,7 @@
             <t id="121">지도 기호</t>
             <t id="122">항목을 클릭하면 추가되고, 다시 클릭하면 제외됩니다.</t>
             <t id="123">함선이 있는 섹터의 소유자와 플레이어의 관계입니다.</t>
+            <t id="124">그룹 펼치기</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">기타</t>

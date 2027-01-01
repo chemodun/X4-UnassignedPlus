@@ -8,7 +8,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Several tabs**: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
 - **Filter**: Every tab can show only ships of one or more **Types**, **Ship classes**, **Sizes**, **Behaviours**, **Current orders**, **Sectors**, **Sector owners** and **Owner relations**. The settings are folded into one line that says what the tab shows.
 - **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Ship class**, **Size**, **Behaviour**, **Current order**, **Owner relation**, **Sector owner**, **Sector**, **Name prefix**. Every group shows the number of its ships.
-- **One button for all**: The **+/-** button in front of the tab name collapses or expands all groups and all ships with docked ships at once.
+- **One button for all**: The **+/-** button in front of the tab name opens all groups, with a second click all ships with docked ships, and collapses everything again.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. Collapsed state is preserved when re-opening the tab.
@@ -67,7 +67,7 @@ The first row says in one line what the tab shows, for example "Fight, L, Hold P
 - **+** copies this tab and opens the copy, up to nine tabs.
 - **X** removes this tab after a question, which goes away by itself after 15 seconds. The first tab stays.
 
-The **+/-** button in front of the tab name works on all collapsible groups and all ships with docked ships: **-** collapses everything, **+** expands everything. It is there only when the tab has something to expand.
+The **+/-** button in front of the tab name works on all collapsible groups and all ships with docked ships. The first **+** opens the groups, the next one the ships with docked ships, **-** collapses everything. It is there only when the tab has something to expand.
 
 ![Several tabs](docs/images/tabs.png)
 

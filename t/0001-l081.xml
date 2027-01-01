@@ -38,6 +38,7 @@
             <t id="121">マップ記号</t>
             <t id="122">項目をクリックすると選択、もう一度クリックすると解除されます。</t>
             <t id="123">艦船がいる宙域の所有者とあなたとの関係です。</t>
+            <t id="124">グループを展開</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">その他</t>

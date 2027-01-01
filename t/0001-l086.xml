@@ -38,6 +38,7 @@
             <t id="121">地图标记</t>
             <t id="122">点击条目即可添加，再次点击则取消。</t>
             <t id="123">你与飞船所在星区的所有者之间的关系。</t>
+            <t id="124">展开分组</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">其他</t>

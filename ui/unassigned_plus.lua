@@ -1532,34 +1532,52 @@ end
 
 -- *** display callback ***
 
---- What the button for all can fold: groups by header key and ships with a "+" of the game by component key. nil without any.
---- groups: only those that can be collapsed. Open is what can be seen: the headers of the top level, without any the ships.
+local UNFOLD_TEXTS = { groups = 124, ships = 114, collapse = 113 }
+
+--- What the button for all does next: "groups" opens the groups, then "ships" the ships with a "+" of the game, then "collapse" folds both.
+--- groups, groupKeys: only those that can be collapsed. Open ships count only where they can be seen. nil without anything to fold.
 local function readUnfold(tab, groups, groupKeys, ships, infoTableData)
-  local carriers, anyOpen = {}, false
-  for _, group in ipairs(groups) do
-    local topKey = table.concat(group.keyParts, KEY_SEPARATOR, 1, tab.hierarchical and 1 or #group.keyParts)
-    anyOpen = anyOpen or tab.groupExpandState[topKey] ~= false
-  end
-  for _, ship in ipairs(ships) do
-    local key = tostring(ship)
-    if (#(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0)) and isShownByMap(ship) then
-      table.insert(carriers, key)
-      anyOpen = anyOpen or #groups == 0 and usp.menuMap.isPropertyExtended(key)
+  local carriers, hasGroups = {}, #groups > 0
+  local anyGroupOpen, anyGroupClosed, anyShipOpen, anyShipClosed = false, false, false, false
+  for _, group in ipairs(hasGroups and groups or { { ships = ships, keyParts = {} } }) do
+    local isVisible = true
+    for level = tab.hierarchical and 1 or #group.keyParts, #group.keyParts do
+      isVisible = isVisible and tab.groupExpandState[table.concat(group.keyParts, KEY_SEPARATOR, 1, level)] ~= false
+      anyGroupOpen = anyGroupOpen or isVisible
+    end
+    anyGroupClosed = anyGroupClosed or not isVisible
+    for _, ship in ipairs(group.ships) do
+      local key = tostring(ship)
+      if (#(infoTableData.dockedships[key] or {}) > 0 or (usp.isV9 and #(infoTableData.constructions[key] or {}) > 0)) and isShownByMap(ship) then
+        table.insert(carriers, key)
+        local isOpen = usp.menuMap.isPropertyExtended(key)
+        anyShipOpen, anyShipClosed = anyShipOpen or isOpen and isVisible, anyShipClosed or not isOpen
+      end
     end
   end
-  if #carriers == 0 and #groups == 0 then return nil end
-  return { tab = tab, groupKeys = groupKeys, carriers = carriers, anyOpen = anyOpen }
+  if #carriers == 0 and not hasGroups then return nil end
+  local step = "collapse"
+  if not anyShipOpen then
+    if hasGroups and (not anyGroupOpen or anyGroupClosed and anyShipClosed) then
+      step = "groups"
+    elseif anyShipClosed or not hasGroups then
+      step = "ships"
+    end
+  end
+  return { tab = tab, groupKeys = groupKeys, carriers = carriers, step = step }
 end
 
 local function toggleUnfold(unfold)
-  local menu, open = usp.menuMap, not unfold.anyOpen
+  local menu, isCollapse = usp.menuMap, unfold.step == "collapse"
   -- Only the groups shown: those hidden by a filter or a search keep their state.
   for key in pairs(unfold.groupKeys) do
-    if open then unfold.tab.groupExpandState[key] = nil else unfold.tab.groupExpandState[key] = false end
+    if isCollapse then unfold.tab.groupExpandState[key] = false else unfold.tab.groupExpandState[key] = nil end
   end
-  for _, key in ipairs(unfold.carriers) do
-    menu.extendedproperty[key] = open or nil
-    if open then menu.extendeddockedships[key] = nil end
+  if unfold.step ~= "groups" then
+    for _, key in ipairs(unfold.carriers) do
+      menu.extendedproperty[key] = not isCollapse or nil
+      if not isCollapse then menu.extendeddockedships[key] = nil end
+    end
   end
   usp.shipToReveal = nil
   menu.refreshInfoFrame()
@@ -1574,8 +1592,8 @@ local function addUnfoldButton(titleTable, index)
   table.remove(titleTable.rows)
   titleTable.rows[index], row.index = row, index
   row[1]:createButton({ scaling = false, height = height, affectRowHeight = false, cellBGColor = text.cellBGColor,
-    x = usp.isV9 and Helper.standardContainerOffset or 0, mouseOverText = ReadText(PAGE_ID, unfold.anyOpen and 113 or 114) })
-    :setText(unfold.anyOpen and "-" or "+", { scaling = true, halign = "center" })
+    x = usp.isV9 and Helper.standardContainerOffset or 0, mouseOverText = ReadText(PAGE_ID, UNFOLD_TEXTS[unfold.step]) })
+    :setText(unfold.step == "collapse" and "-" or "+", { scaling = true, halign = "center" })
   row[1].handlers.onClick = function() toggleUnfold(unfold) end
   row[2]:setColSpan(last - 1):createText(text.text, text)
 end

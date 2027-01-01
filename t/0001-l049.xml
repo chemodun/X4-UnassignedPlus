@@ -38,6 +38,7 @@
             <t id="121">Kartensymbol</t>
             <t id="122">Klicke auf einen Eintrag, um ihn hinzuzufügen oder zu entfernen.</t>
             <t id="123">Die Beziehung zwischen dir und dem Besitzer des Sektors, in dem sich das Schiff befindet.</t>
+            <t id="124">Gruppen ausklappen</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Sonstige</t>

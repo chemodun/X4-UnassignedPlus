@@ -38,6 +38,7 @@
             <t id="121">Symbole sur la carte</t>
             <t id="122">Cliquez sur une entrée pour l'ajouter ou l'enlever.</t>
             <t id="123">La relation entre vous et le propriétaire du secteur où se trouve le vaisseau.</t>
+            <t id="124">Développer les groupes</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Autre</t>

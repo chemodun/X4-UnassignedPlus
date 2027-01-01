@@ -38,6 +38,7 @@
             <t id="121">Símbolo no mapa</t>
             <t id="122">Clique em uma entrada para adicioná-la ou removê-la.</t>
             <t id="123">A relação entre você e o proprietário do setor em que a nave está.</t>
+            <t id="124">Expandir grupos</t>
 
             <!-- purpose group label for "neutral" (125); all other type names come from vanilla page 20213 -->
             <t id="125">Outros</t>
