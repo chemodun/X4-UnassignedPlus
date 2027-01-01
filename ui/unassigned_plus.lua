@@ -1591,6 +1591,18 @@ local function toggleUnfold(unfold)
   menu.refreshInfoFrame()
 end
 
+--- Square button, centred in a cell of any shape. availableHeight and properties.x are scaled pixels;
+--- the column widths must be final. Text needs scaling = true in its own properties.
+function usp.createSquareButton(cell, availableHeight, properties)
+  local x = properties.x or 0
+  local availableWidth = cell:getColSpanWidth() - x
+  local side = math.floor(math.min(availableWidth, availableHeight))
+  properties.scaling, properties.width, properties.height = false, side, side
+  properties.x = x + math.floor((availableWidth - side) / 2)
+  properties.y = math.floor((availableHeight - side) / 2)
+  return cell:createButton(properties)
+end
+
 --- Puts the button for all in front of the title in the given row. A cell cannot change its kind: a new row takes its place.
 local function addUnfoldButton(titleTable, index)
   local unfold, title, last = usp.unfold, titleTable.rows[index], titleTable.numcolumns
@@ -1599,7 +1611,7 @@ local function addUnfoldButton(titleTable, index)
   local row = titleTable:addRow("usp_title_row", title.properties)
   table.remove(titleTable.rows)
   titleTable.rows[index], row.index = row, index
-  row[1]:createButton({ scaling = false, height = height, affectRowHeight = false, cellBGColor = text.cellBGColor,
+  usp.createSquareButton(row[1], height, { affectRowHeight = false, cellBGColor = text.cellBGColor,
     x = usp.isV9 and Helper.standardContainerOffset or 0, mouseOverText = ReadText(PAGE_ID, UNFOLD_TEXTS[unfold.step]) })
     :setText(unfold.step == "collapse" and "-" or "+", { scaling = true, halign = "center" })
   row[1].handlers.onClick = function() toggleUnfold(unfold) end
@@ -1682,9 +1694,10 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     row[col]:setColSpan(colSpan):createButton({ height = rowHeight, active = active, mouseOverText = mouseOverText }):setText(text, { halign = "center", fontsize = fontSize })
     row[col].handlers.onClick = onClick
   end
-  local function addIconButton(row, col, icon, mouseOverText, onClick)
-    row[col]:createButton({ height = rowHeight, mouseOverText = mouseOverText }):setIcon(icon)
+  local function addSquareButton(row, col, mouseOverText, active, onClick)
+    usp.createSquareButton(row[col], Helper.scaleY(rowHeight), { active = active, mouseOverText = mouseOverText })
     row[col].handlers.onClick = onClick
+    return row[col]
   end
 
   -- *** Head: always one row ***
@@ -1700,6 +1713,12 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addUnfoldButton(ftable, #ftable.rows)
   end
   local tabRow = ftable:addRow("usp_tab_row", { fixed = true })
+  if usp.isV9 and hierarchyLevels > 0 then
+    ftable.columndata[1].width = ftable.columndata[1].width + hierarchyLevels * Helper.standardContainerOffset
+    ftable.columndata[#ftable.columndata].width = ftable.columndata[#ftable.columndata].width + hierarchyLevels * Helper.standardContainerOffset
+    ftable.columndata[2].width = ftable.columndata[2].width - hierarchyLevels * Helper.standardContainerOffset
+    ftable.columndata[3].width = ftable.columndata[3].width - hierarchyLevels * Helper.standardContainerOffset
+  end
   if usp.removingTab then
     tabRow[1]:setColSpan(2):createText(ReadText(PAGE_ID, 111), { fontsize = fontSize, color = Color["text_warning"] })
     addButton(tabRow, 3, 2, ReadText(1001, 7937), "", true, removeTab)  -- "Remove"
@@ -1709,27 +1728,21 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     end)
   else
     local rule = ruleText(tab)
-    addIconButton(tabRow, 1, tab.folded and "widget_arrow_right_01" or "widget_arrow_down_01", ReadText(PAGE_ID, tab.folded and 109 or 112), function()
+    addSquareButton(tabRow, 1, ReadText(PAGE_ID, tab.folded and 109 or 112), true, function()
       tab.folded = not tab.folded
       applyChange()
-    end)
+    end):setIcon(tab.folded and "widget_arrow_right_01" or "widget_arrow_down_01")
     tabRow[2]:setColSpan(totalCols - 3):createText(rule, { fontsize = fontSize, mouseOverText = rule })
     local isFull = #usp.tabs >= MAX_TABS
-    addButton(tabRow, totalCols - 1, 1, "+", isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab)
-    addButton(tabRow, totalCols, 1, "X", ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
+    local centred = { scaling = true, halign = "center", fontsize = fontSize }
+    addSquareButton(tabRow, totalCols - 1, isFull and string.format(ReadText(PAGE_ID, 115), MAX_TABS) or ReadText(PAGE_ID, 105), not isFull, addTab):setText("+", centred)
+    addSquareButton(tabRow, totalCols, ReadText(PAGE_ID, (tab.id > 1) and 106 or 116), tab.id > 1, function()
       usp.removingTab = tab
       local untilTime = getElapsedTime() + QUESTION_TIME
       usp.removingUntil = untilTime
       redrawLater(QUESTION_TIME + 0.1, function() return usp.removingTab == tab and usp.removingUntil == untilTime end)
       usp.menuMap.refreshInfoFrame()
-    end)
-  end
-
-  if usp.isV9 and hierarchyLevels > 0 then
-    ftable.columndata[1].width = ftable.columndata[1].width + hierarchyLevels * Helper.standardContainerOffset
-    ftable.columndata[#ftable.columndata].width = ftable.columndata[#ftable.columndata].width + hierarchyLevels * Helper.standardContainerOffset
-    ftable.columndata[2].width = ftable.columndata[2].width - hierarchyLevels * Helper.standardContainerOffset
-    ftable.columndata[3].width = ftable.columndata[3].width - hierarchyLevels * Helper.standardContainerOffset
+    end):setText("X", centred)
   end
 
   if not tab.folded then
@@ -1922,7 +1935,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         -- Each level-N header is indented with (N-1) * 4 spaces, matching vanilla fleet depth.
         -- Collapsing a level-N header hides all deeper headers and ships below it.
         -- v9: each non-top level header is placed inside the parent level's rowGroup,
-        --     and ships are placed inside the deepest rowGroup.
+        --     and ships are placed in a rowGroup below the deepest one.
         local currentPartials = {}
         local rowGroups = {}  -- v9: [level] = the rowGroup that owns the most-recently-seen group at that level
         for _, group in ipairs(groups) do
@@ -1959,12 +1972,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
             end
           end
           -- Ship rows: visible only when the full ancestor chain is expanded.
-          -- v9: ships go into rowGroups[numDims] right after its header — no sub-groups
-          --     have been added to it yet, so previousRow == self.index → safe.
+          -- v9: a row group of their own below the header, as in createPropertySection: indents their buttons.
           -- v8: iteration=numDims prepends spaces to each ship name.
           local shipIteration = usp.isV9 and 0 or numDims
           if isChainVisible(group.keyParts, numDims) then
-            numDisplayed = renderShipRows(usp.isV9 and rowGroups[numDims] or nil,
+            numDisplayed = renderShipRows(usp.isV9 and rowGroups[numDims]:addRowGroup({}) or nil,
               group.ships, shipIteration)
           else
             hideShips(group.ships)

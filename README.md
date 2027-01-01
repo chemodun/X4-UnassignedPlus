@@ -191,6 +191,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
   - **Nexus Mods**: let the new version overwrite the old files, then check that the mod is not listed twice. If it is, remove the one whose id is not `ws_3715487702`
 - **Fixed**
   - Ships with repeat orders were listed under "Hold Position"
+  - Nested groups: the **+/-** button of a ship with docked ships was not indented with its ship (game version 9.00)
 
 ### [8.00.02] - 2026-06-27
 
