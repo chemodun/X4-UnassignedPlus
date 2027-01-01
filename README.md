@@ -101,7 +101,7 @@ The list **Sector** starts with two entries that move with you:
 
 **Owner relation** is what the owner of that sector is to you, in the levels the game itself shows for a faction: Ally, Friend, Neutral, Enemy or Hostile. Every ship is in exactly one of them. Your own sectors are an entry of their own. Sectors without an owner count as Neutral, or as "Ownerless" when you choose that in the options. For example, "Enemy + Hostile" shows every ship in dangerous space.
 
-The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of current orders follows these, and the lists of sector owners and sectors follow all the others. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order, sector, owner or relation stays, also while no ship has it.
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of current orders follows these, the list of sector owners follows all the others, and the list of sectors also follows the chosen owner. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order, sector, owner or relation stays, also while no ship has it.
 
 ### Grouping
 
@@ -127,13 +127,13 @@ Available options:
 
 ### Collapsible
 
-Visible when any grouping is active. When checked, each group header gains a **+/-** toggle button. Groups start expanded; collapsed state is remembered until the grouping changes.
+Visible when any grouping is active. When checked, each group header gains a **+/-** toggle button. Groups start expanded. Which groups are collapsed is remembered until the grouping changes or a save is loaded.
 
 ![Collapsible groups](docs/images/collapsible.png)
 
 ### Nested groups
 
-Visible with two or three grouping levels. When checked, the groups form a tree: the first level has the top headers, each of which contains headers of the second level, and so on. When unchecked, the combined label (e.g. "Fight / Small") is used as a single flat header.
+Visible with two or three grouping levels. When checked, the groups form a tree: the first level has the top headers, each of which contains headers of the second level, and so on. When unchecked, the combined label (e.g. "Fight / Small (S)") is used as a single flat header.
 
 ![Nested groups](docs/images/hierarchical.png)
 
@@ -180,13 +180,13 @@ But in addition the sorting by size and sector has also effect on groups itself.
   - Filter by type, ship class, size, behaviour, current order, sector, sector owner and the relation of that owner to you
   - Filter for the sector selected on the map and for the sector you are in
   - Grouping by ship class, current order, sector owner, owner relation and name prefix
-  - Button to expand or collapse all groups and docked ships at once
   - Option to show ships in construction
   - Star Wars Interworlds: filter and grouping by map symbol
   - Bulgarian translation
 - **Changed**
   - Up to three grouping levels instead of four
-  - "Order" is now "Behaviour"
+  - The button to expand or collapse all groups is now in front of the tab name and also opens docked ships
+  - "Order" is now "Behaviour", "Hierarchical" is now "Nested groups"
   - **New required mods**: `Print Extension List` and `Lua Log API`, and `Options Helper` 1.30 or higher
   - **Nexus Mods**: let the new version overwrite the old files, then check that the mod is not listed twice. If it is, remove the one whose id is not `ws_3715487702`
 - **Fixed**
