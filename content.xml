@@ -8,7 +8,7 @@
   save="false"
   sync="false"
   enabled="1"
-  lastupdate="1782555343"
+  lastupdate="1798831282"
   description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix.">
   <text language="7" description="Adds Unassigned Plus tabs to the Property Owned menu on the map. Each tab has its own filter by type, ship class, size, behaviour, current order, sector and sector owner, and groups the unassigned ships in up to three levels, also by name prefix." />
   <!--  French  -->
