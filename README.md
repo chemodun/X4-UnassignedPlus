@@ -173,7 +173,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 
 ## Changelog
 
-### [8.01.01] - 2027-01-??
+### [8.01.01] - 2027-01-01
 
 - **Added**
   - Several tabs, each with its own name, icon, filter and grouping
