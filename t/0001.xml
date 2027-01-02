@@ -64,6 +64,7 @@
             <t id="147">Current sector</t>
             <t id="148">Player's current sector</t>
             <t id="149">Current sector: the sector of the selected object or, if nothing is selected, the sector you clicked last on the map.</t>
+            <t id="150">Something the pilot carries.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">No unassigned ships</t>

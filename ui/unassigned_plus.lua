@@ -76,6 +76,7 @@ ffi.cdef[[
   UniverseID  GetPlayerID(void);
   BuildTaskInfo GetBuildTaskInfo(BuildTaskID id);
   RelationRangeInfo GetRelationRangeInfo(int32_t uirelation);
+  bool        HasControllableAnyOrderFailures(UniverseID controllableid);
   bool        IsFactionInRelationRangeToFaction(const char* factionid, const char* otherfactionid, const char* range);
 ]]
 
@@ -107,7 +108,7 @@ local RELATION_VALUES = { kill = -30, enemy = -15, neutral = 0, friend = 15, mem
 -- Entries of the sector filter that move: the sector of the selection, else the one clicked last, and where the player is.
 local CURRENT_SECTOR, PLAYER_SECTOR = "current", "player"
 -- Every filter list offers what fits the filters before it; type and size come first and always offer all.
-local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterCurrent", "filterRelation", "filterOwner", "filterSector" }
+local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterCurrent", "filterInventory", "filterDocked", "filterFailed", "filterRelation", "filterOwner", "filterSector" }
 
 local PURPOSE_ICONS = {
   fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
@@ -204,6 +205,9 @@ local function newTab(id, source)
     filterSymbol            = usp.hasSymbols() and source.filterSymbol or ALL,
     filterOrder             = source.filterOrder or ALL,
     filterCurrent           = source.filterCurrent or ALL,
+    filterInventory         = source.filterInventory or ALL,
+    filterDocked            = source.filterDocked or ALL,
+    filterFailed            = source.filterFailed or ALL,
     filterRelation          = source.filterRelation or ALL,
     filterOwner             = source.filterOwner or ALL,
     filterSector            = source.filterSector or ALL,
@@ -235,6 +239,9 @@ local function packTab(tab)
     filterSymbol = tab.filterSymbol,
     filterOrder  = tab.filterOrder,
     filterCurrent = tab.filterCurrent,
+    filterInventory = tab.filterInventory,
+    filterDocked = tab.filterDocked,
+    filterFailed = tab.filterFailed,
     filterRelation = tab.filterRelation,
     filterOwner  = tab.filterOwner,
     filterSector = tab.filterSector,
@@ -697,6 +704,31 @@ local function relationLabel(relation)
   return value and ffi.string(C.GetRelationRangeInfo(value).name) or "?"
 end
 
+-- *** yes or no: inventory, docked, failed orders ***
+
+--- As the tab "Ships with Inventory" of the game: something the pilot carries that is no upgrade of the player.
+local function hasInventory(ship)
+  local pilot = GetComponentData(ship, "assignedpilot")
+  local pilot64 = pilot and ConvertIDTo64Bit(pilot)
+  if not pilot64 or pilot64 == 0 or pilot64 == usp.playerId then return false end
+  usp.onlineItems = usp.onlineItems or OnlineGetUserItems()
+  for ware in pairs(GetInventory(pilot64) or {}) do
+    if not GetWareData(ware, "ispersonalupgrade") and not usp.onlineItems[ware] then return true end
+  end
+  return false
+end
+
+--- Read from the map entry of a ship.
+usp.yesNo = {
+  inventory = function(entry) return hasInventory(entry.id) end,
+  docked    = function(entry) return GetComponentData(entry.id, "isdocked") end,
+  failed    = function(entry) return C.HasControllableAnyOrderFailures(entry.data.id64) end,
+}
+
+function usp.yesNoLabel(value)
+  return ReadText(1001, (value == "yes") and 2617 or 2618)
+end
+
 -- *** tab name and icon ***
 
 local function dimensionLabel(dim)
@@ -706,6 +738,9 @@ local function dimensionLabel(dim)
   if dim == "symbol"  then return ReadText(PAGE_ID, 121) end -- "Map symbol"
   if dim == "order"   then return ReadText(1001, 8360) end   -- "Behaviour"
   if dim == "current" then return ReadText(1001, 8392) end   -- "Current Order"
+  if dim == "inventory" then return ReadText(1001, 2202) end -- "Inventory"
+  if dim == "docked"  then return ReadText(1001, 3249) end   -- "Docked"
+  if dim == "failed"  then return ReadText(1001, 11621) end  -- "Failed Orders"
   if dim == "sector"  then return ReadText(1001, 11284) end  -- "Sector"
   if dim == "owner"   then return ReadText(PAGE_ID, 142) end -- "Sector owner"
   if dim == "relation" then return ReadText(PAGE_ID, 144) end -- "Owner relation"
@@ -732,6 +767,9 @@ local function filterText(tab, forName)
   add(tab.filterSize, string.upper)
   add(tab.filterOrder, orderLabel)
   add(tab.filterCurrent, orderLabel, "current")  -- else it reads like a behaviour
+  add(tab.filterInventory, usp.yesNoLabel, "inventory")
+  add(tab.filterDocked, usp.yesNoLabel, "docked")
+  add(tab.filterFailed, usp.yesNoLabel, "failed")
   add(tab.filterRelation, relationLabel, "relation")
   add(tab.filterOwner, ownerLabel)
   add(tab.filterSector, forName and sectorLabel or sectorText)
@@ -771,6 +809,7 @@ local function automaticIcon(tab)
     or PURPOSE_ICONS[tab.filterType]
     or #getChoices(tab.filterCurrent).list == 1 and orderTabIcon(tab.filterCurrent)
     or #getChoices(tab.filterOrder).list == 1 and orderTabIcon(tab.filterOrder)
+    or tab.filterInventory == "yes" and "mapst_ol_inventory"
     or SIZE_ICONS[tab.filterSize]
     or TAB_ICON
 end
@@ -802,6 +841,7 @@ local function newShipData(entry)
       value = getQueueOrderId(data.id64) or orderAtWork(data.defaultOrderId, data.hasArrived)
       value = UnassignedPlusShips.orderAliases[value] or value
     end
+    if usp.yesNo[key] then value = usp.yesNo[key](entry) and "yes" or "no" end
     if key == "place" then value = getSectorData(entry.id) end
     if key == "prefix" then value = usp.prefixOf(entry.name or "") end
     data[key] = value
@@ -871,6 +911,9 @@ local function passesFilter(tab, data)
     and (tab.filterSymbol == ALL or getChoices(tab.filterSymbol).set[data.symbol])
     and (tab.filterOrder == ALL or getChoices(tab.filterOrder).set[data.orderId])
     and (tab.filterCurrent == ALL or getChoices(tab.filterCurrent).set[data.currentId])
+    and (tab.filterInventory == ALL or getChoices(tab.filterInventory).set[data.inventory])
+    and (tab.filterDocked == ALL or getChoices(tab.filterDocked).set[data.docked])
+    and (tab.filterFailed == ALL or getChoices(tab.filterFailed).set[data.failed])
     and (tab.filterSector == ALL or isInChosenSector(tab.filterSector, data.place.macro))
     and (tab.filterOwner == ALL or getChoices(tab.filterOwner).set[data.place.owner])
     and (tab.filterRelation == ALL or getChoices(tab.filterRelation).set[data.place.relation])
@@ -981,6 +1024,10 @@ local function getFilterOptions(values, labels, getText)
   return options
 end
 
+function usp.getYesNoOptions()
+  return getFilterOptions({ "yes", "no" }, { yes = usp.yesNoLabel("yes"), no = usp.yesNoLabel("no") })
+end
+
 --- The same filter without the given part of the chain and all after it.
 local function widerFilter(tab, first)
   local filter, isWider = { filterType = tab.filterType, filterSize = tab.filterSize }, false
@@ -1050,7 +1097,7 @@ local function getGroupingOptions(dims, level)
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "relation", "owner", "sector", "prefix" }) do
+  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "inventory", "docked", "failed", "relation", "owner", "sector", "prefix" }) do
     if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) and (dim ~= "prefix" or usp.hasPrefixes) then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
@@ -1154,6 +1201,11 @@ local function buildGroups(ships, dims)
         table.insert(labels, orderLabels[dimKey])
         table.insert(sorts,  orderLabels[dimKey])
         table.insert(sorts,  dimKey)  -- two orders can have the same name
+      elseif usp.yesNo[dim] then
+        local dimKey = data[dim]
+        table.insert(keys,   dimKey)
+        table.insert(labels, dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. usp.yesNoLabel(dimKey))
+        table.insert(sorts,  (dimKey == "yes") and 0 or 1)
       elseif dim == "sector" then
         local dimKey = data.sectorName
         table.insert(keys,   dimKey)
@@ -1775,10 +1827,11 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
     end
 
-    -- *** Filter: type, class and size; behaviour and current order; the sector; the symbol, if used ***
+    -- *** Filter: type, class and size; behaviour and current order; yes or no; the sector; the symbol, if used ***
     local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local orderRow = ftable:addRow("usp_order_row", { fixed = true })
+    local yesNoRow = ftable:addRow("usp_yesno_row", { fixed = true })
     local sectorRow = ftable:addRow("usp_sector_row", { fixed = true })
     -- A click on an item switches it on or off.
     local function addFilter(row, col, colSpan, dim, options, key, getLabel, mouseOverText)
@@ -1789,6 +1842,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
       local text = (filter == ALL) and (dimLabel .. ReadText(1001, 2963)) or choicesText(filter, getLabel)  -- "All"
       local mouseOver = dimLabel .. ((filter == ALL) and ReadText(1001, 2963) or text) .. "\n" .. ReadText(PAGE_ID, 122)
+      if usp.yesNo[dim] and filter ~= ALL then text = dimLabel .. text end
       addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
         local newFilter = toggleChoice(filter, id, options)
         if newFilter == filter then return false end
@@ -1814,6 +1868,9 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addFilter(filterRow, 5, totalCols - 4, "size", getFilterOptions(SIZE_ORDER, sizeLabels()), "filterSize", string.upper)
     addFilter(orderRow, 1, 2, "order", usedOptions("filterOrder", function(data) return data.orderId end, orderLabel), "filterOrder", orderLabel, ReadText(PAGE_ID, 119))
     addFilter(orderRow, 3, totalCols - 2, "current", usedOptions("filterCurrent", function(data) return data.currentId end, orderLabel), "filterCurrent", orderLabel)
+    addFilter(yesNoRow, 1, 2, "inventory", usp.getYesNoOptions(), "filterInventory", usp.yesNoLabel, ReadText(PAGE_ID, 150))
+    addFilter(yesNoRow, 3, 2, "failed", usp.getYesNoOptions(), "filterFailed", usp.yesNoLabel)
+    addFilter(yesNoRow, 5, totalCols - 4, "docked", usp.getYesNoOptions(), "filterDocked", usp.yesNoLabel)
     addFilter(sectorRow, 1, 2, "relation", getRelationOptions(tab), "filterRelation", relationLabel, ReadText(PAGE_ID, 123))
     addFilter(sectorRow, 3, 2, "owner", usedOptions("filterOwner", function(data) return data.place.owner end, ownerLabel), "filterOwner", ownerLabel)
     addFilter(sectorRow, 5, totalCols - 4, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorSortText, sectorText, { CURRENT_SECTOR, PLAYER_SECTOR }), "filterSector", sectorText, ReadText(PAGE_ID, 149))

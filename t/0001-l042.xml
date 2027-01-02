@@ -64,6 +64,7 @@
             <t id="147">Aktuální sektor</t>
             <t id="148">Aktuální sektor hráče</t>
             <t id="149">Aktuální sektor: sektor vybraného objektu, nebo není-li nic vybráno, sektor, na který jste na mapě klikli naposledy.</t>
+            <t id="150">Něco, co má pilot u sebe.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Žádné nepřidělené lodě</t>

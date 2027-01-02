@@ -64,6 +64,7 @@
             <t id="147">Settore corrente</t>
             <t id="148">Settore corrente del giocatore</t>
             <t id="149">Settore corrente: quello dell'oggetto selezionato o, se non c'è una selezione, l'ultimo settore cliccato sulla mappa.</t>
+            <t id="150">Qualcosa che il pilota porta con sé.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Nessuna nave non assegnata</t>

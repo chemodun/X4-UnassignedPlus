@@ -64,6 +64,7 @@
             <t id="147">Setor atual</t>
             <t id="148">Setor atual do jogador</t>
             <t id="149">Setor atual: o do objeto selecionado ou, se nada estiver selecionado, o último setor em que você clicou no mapa.</t>
+            <t id="150">Algo que o piloto carrega consigo.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Nenhuma nave sem função</t>

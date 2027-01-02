@@ -64,6 +64,7 @@
             <t id="147">Aktueller Sektor</t>
             <t id="148">Aktueller Sektor des Spielers</t>
             <t id="149">Aktueller Sektor: der Sektor des ausgewählten Objekts oder, wenn nichts ausgewählt ist, der auf der Karte zuletzt angeklickte Sektor.</t>
+            <t id="150">Etwas, das der Pilot bei sich trägt.</t>
 
             <!-- status messages (1000+) -->
             <t id="1000">Keine unzugewiesenen Schiffe</t>
