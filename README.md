@@ -12,7 +12,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Ship class, Behaviour, Current order, Sector owner, Sector and Name prefix groups are sorted alphabetically.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Pilot groups go from you over five stars to none; Hull groups start with 100%; all others are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -168,7 +168,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 - **Hide Original Unassigned Ships Tab**: When enabled, the vanilla Unassigned Ships tab is removed from the tab strip. Disabled automatically if the vanilla tab was already hidden by another mod.
 - **Save Tab configuration on change**: When enabled (default), all tabs with their settings are saved to the game save whenever they change and restored automatically on the next session.
 - **Keep the names of renamed tabs**: A tab you have renamed keeps its name when you change its filter (default: on). When disabled, the tab is then named after its new filter.
-- **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a filter for behaviour or current order does not show them. Their sector is that of the shipyard.
+- **Show ships in construction**: Lists your ships in construction at the end of every tab whose filter they match (default: off). They have no order yet, so a tab with a filter for behaviour or current order does not show them, and neither does one for pilot, hull or name prefix. Their sector is that of the shipyard.
 - **Owner relation of ownerless sectors**: **Neutral** (default) or **Ownerless**. Decides where ships in sectors without an owner are listed in the filter and the grouping by owner relation. The sector owner is "Ownerless" either way.
 - **Name prefix is found by**: **Length** (default) or **Separator**.
 - **Length**: The prefix is this number of characters at the beginning of the ship name, up to 20, in any alphabet. A shorter name is a prefix as a whole. Default: 0, which means no prefixes: the tab then does not offer them.

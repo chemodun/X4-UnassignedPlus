@@ -668,7 +668,7 @@ local function systemOf(cluster)
   return (systemId and systemId ~= 0) and tostring(systemId) or macro
 end
 
-local systemLabels = {}
+local systemLabels = { [UNKNOWN] = "?" }
 local function systemLabel(system)
   if not systemLabels[system] then
     for _, cluster in ipairs(GetClusters(true)) do systemLabels[systemOf(cluster)] = GetComponentData(cluster, "name") end
@@ -1253,7 +1253,7 @@ local function buildGroups(ships, dims)
   local orderLabels = {}
   local sorterType = usp.menuMap.propertySorterType
   local sectorInverse = (sorterType == "sectorinverse")
-  local sectorDimIdx  = nil  -- which sorts[] position holds the sector value
+  local placeSorts    = {}  -- the positions in sorts[] that follow the sector sort button
 
   local groups     = {}
   local groupIndex = {}
@@ -1311,14 +1311,14 @@ local function buildGroups(ships, dims)
         table.insert(keys,   dimKey)
         table.insert(labels, (fact.titled and (dimensionLabel(dim) .. ReadText(1001, 120) .. " ") or "") .. label)
         table.insert(sorts,  fact.order and indexOf(fact.order, dimKey) or label)
-        if dim == "system" then sectorDimIdx = sectorDimIdx or #sorts end
+        if dim == "system" then placeSorts[#sorts] = true end
         table.insert(sorts,  dimKey)
       elseif dim == "sector" then
         local dimKey = data.sectorName
         table.insert(keys,   dimKey)
         table.insert(labels, dimKey)
         table.insert(sorts,  dimKey)
-        sectorDimIdx = #sorts
+        placeSorts[#sorts] = true
       elseif dim == "owner" then
         local dimKey = data.place.owner
         local label = ownerLabel(dimKey)
@@ -1367,7 +1367,7 @@ local function buildGroups(ships, dims)
       if aValue ~= bValue then
         if type(aValue) == "number" and type(bValue) == "number" then
           return aValue < bValue
-        elseif sectorInverse and i == sectorDimIdx then
+        elseif sectorInverse and placeSorts[i] then
           return tostring(aValue) > tostring(bValue)
         else
           return tostring(aValue) < tostring(bValue)
