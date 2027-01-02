@@ -718,11 +718,10 @@ local function hasInventory(ship)
   return false
 end
 
---- Read from the map entry of a ship.
 usp.yesNo = {
-  inventory = function(entry) return hasInventory(entry.id) end,
-  docked    = function(entry) return GetComponentData(entry.id, "isdocked") end,
-  failed    = function(entry) return C.HasControllableAnyOrderFailures(entry.data.id64) end,
+  inventory = function(ship) return hasInventory(ship) end,
+  docked    = function(ship) return GetComponentData(ship, "isdocked") end,
+  failed    = function(_, ship64) return C.HasControllableAnyOrderFailures(ship64) end,
 }
 
 function usp.yesNoLabel(value)
@@ -841,7 +840,7 @@ local function newShipData(entry)
       value = getQueueOrderId(data.id64) or orderAtWork(data.defaultOrderId, data.hasArrived)
       value = UnassignedPlusShips.orderAliases[value] or value
     end
-    if usp.yesNo[key] then value = usp.yesNo[key](entry) and "yes" or "no" end
+    if usp.yesNo[key] then value = usp.yesNo[key](entry.id, data.id64) and "yes" or "no" end
     if key == "place" then value = getSectorData(entry.id) end
     if key == "prefix" then value = usp.prefixOf(entry.name or "") end
     data[key] = value
@@ -973,7 +972,7 @@ local function readConstruction(construction)
     local component = ConvertStringToLuaID(tostring(construction.component))
     macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
   end
-  local data = { place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer))) }
+  local data = { place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer))), inventory = "no", docked = "no", failed = "no" }
   if macro and macro ~= "" then
     local purpose = GetMacroData(macro, "primarypurpose")
     data.purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
@@ -1855,7 +1854,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         local font = Helper.standardFont
         local scaledSize = Helper.scaleFont(font, fontSize)
         if TruncateText(text, font, scaledSize, row[col]:getColSpanWidth() - 2 * Helper.scaleY(rowHeight)) ~= text then
-          text = getLabel(choices.list[1]) .. " +" .. (#choices.list - 1)
+          text = (usp.yesNo[dim] and dimLabel or "") .. getLabel(choices.list[1]) .. " +" .. (#choices.list - 1)
         end
       end
       row[col].properties.textOverride = text
