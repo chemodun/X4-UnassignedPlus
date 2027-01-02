@@ -84,7 +84,7 @@
             <t id="90911">Brak</t>
             <t id="90912">Debugowanie</t>
             <t id="90913">Śledzenie</t>
-            <t id="91003">Statki w budowie pojawiają się na końcu każdej zakładki, do której filtra pasują. Nie mają jeszcze rozkazu, więc zakładka z filtrem zachowania lub obecnego rozkazu ich nie pokazuje.</t>
+            <t id="91003">Statki w budowie pojawiają się na końcu każdej zakładki, do której filtra pasują.</t>
             <t id="91005">Prefiks to tekst nazwy statku przed pierwszym separatorem. Nazwa bez separatora nie ma prefiksu. Spacje się liczą.</t>
             <t id="91006">Prefiks to podana liczba znaków na początku nazwy statku. Przy wartości 0 nie ma prefiksów.</t>
             <t id="91007">Przemianowana zakładka zachowuje swoją nazwę, gdy zmienisz jej filtr. Bez tej opcji przyjmuje wtedy nazwę od nowego filtra.</t>

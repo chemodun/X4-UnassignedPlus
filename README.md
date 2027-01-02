@@ -12,7 +12,7 @@ Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, place
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
 - **Collapsible groups**: Enable the **Collapsible** checkbox to add +/- toggle buttons to group headers. Collapsed state is preserved when re-opening the tab.
-- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Pilot groups go from you over five stars to none; Hull groups start with 100%; all others are sorted alphabetically.
+- **Group ordering**: Purpose groups follow a logical role order (Fight, Auxiliary, Trade, Mine, Salvage, Dismantling, Build, Other, Space Suit); Size groups are sorted largest-first; Owner relation groups go from your own sectors over allies to hostile ones; Pilot groups go from you over five stars to none; Hull groups start with 100%; Inventory, Docked and Failed Orders groups start with "Yes"; all others are sorted alphabetically.
 - **Save configuration**: When the **Save Tab configuration on change** option is enabled (default: on), all tabs with their settings are kept in the save file and restored on the next session.
 - **Hide vanilla tab**: Optionally hide the original Unassigned Ships tab to reduce clutter.
 - **Tab positioning**: The tab is placed immediately after the vanilla Unassigned Ships tab.
@@ -191,7 +191,8 @@ But in addition the sorting by size and sector has also effect on groups itself.
 ### [8.01.02] - 2027-01-??
 
 - **Added**
-  - Filter and grouping by inventory, docked, failed orders, model, pilot, hull, system and name prefix
+  - Filter and grouping by inventory, docked, failed orders, model, pilot, hull and system
+  - Filter by name prefix
 
 ### [8.01.01] - 2027-01-01
 

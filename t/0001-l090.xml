@@ -84,7 +84,7 @@
             <t id="90911">Yok</t>
             <t id="90912">Hata Ayıklama</t>
             <t id="90913">İzleme</t>
-            <t id="91003">Yapım aşamasındaki gemiler, filtresine uydukları her sekmenin sonunda görünür. Henüz emirleri olmadığı için davranış veya mevcut emir filtresi olan bir sekme onları göstermez.</t>
+            <t id="91003">Yapım aşamasındaki gemiler, filtresine uydukları her sekmenin sonunda görünür.</t>
             <t id="91005">Ön ek, gemi adının ilk ayırıcıdan önceki kısmıdır. Ayırıcı içermeyen bir adın ön eki yoktur. Boşluklar da sayılır.</t>
             <t id="91006">Ön ek, gemi adının başındaki bu sayıda karakterdir. 0 değerinde ön ek kullanılmaz.</t>
             <t id="91007">Yeniden adlandırdığın bir sekme, filtresini değiştirdiğinde adını korur. Bu seçenek kapalıysa sekme adını yeni filtresinden alır.</t>

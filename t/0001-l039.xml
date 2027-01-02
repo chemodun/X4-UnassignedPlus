@@ -84,7 +84,7 @@
             <t id="90911">Nessuno</t>
             <t id="90912">Debug</t>
             <t id="90913">Traccia</t>
-            <t id="91003">Le navi in costruzione appaiono in fondo a ogni scheda al cui filtro corrispondono. Non hanno ancora ordini, quindi una scheda con un filtro sul comportamento o sull'ordine attuale non le mostra.</t>
+            <t id="91003">Le navi in costruzione appaiono in fondo a ogni scheda al cui filtro corrispondono.</t>
             <t id="91005">Il prefisso è il testo del nome della nave prima del primo separatore. Un nome senza separatore non ha prefisso. Gli spazi contano.</t>
             <t id="91006">Il prefisso è formato da questo numero di caratteri all'inizio del nome della nave. Con 0 non ci sono prefissi.</t>
             <t id="91007">Una scheda che hai rinominato mantiene il suo nome quando ne cambi il filtro. Senza questa opzione prende allora il nome del nuovo filtro.</t>

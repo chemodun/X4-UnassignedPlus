@@ -84,7 +84,7 @@
             <t id="90911">None</t>
             <t id="90912">Debug</t>
             <t id="90913">Trace</t>
-            <t id="91003">Ships in construction appear at the end of every tab whose filter they match. They have no order yet, so a tab with a filter for behaviour or current order does not show them.</t>
+            <t id="91003">Ships in construction appear at the end of every tab whose filter they match.</t>
             <t id="91005">The prefix is the text of the ship name before the first separator. A name without the separator has no prefix. Spaces count.</t>
             <t id="91006">The prefix is this number of characters at the beginning of the ship name. With 0 there are no prefixes.</t>
             <t id="91007">A tab you have renamed keeps its name when you change its filter. Without this option it is then named after the new filter.</t>

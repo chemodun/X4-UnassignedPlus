@@ -84,7 +84,7 @@
             <t id="90911">Aucun</t>
             <t id="90912">Débogage</t>
             <t id="90913">Trace</t>
-            <t id="91003">Les vaisseaux en construction apparaissent à la fin de chaque onglet dont le filtre leur correspond. Ils n'ont pas encore d'ordre : un onglet avec un filtre de comportement ou d'ordre actuel ne les affiche donc pas.</t>
+            <t id="91003">Les vaisseaux en construction apparaissent à la fin de chaque onglet dont le filtre leur correspond.</t>
             <t id="91005">Le préfixe est le texte du nom du vaisseau qui précède le premier séparateur. Un nom sans séparateur n'a pas de préfixe. Les espaces comptent.</t>
             <t id="91006">Le préfixe est formé de ce nombre de caractères au début du nom du vaisseau. Avec 0, il n'y a pas de préfixe.</t>
             <t id="91007">Un onglet que vous avez renommé conserve son nom lorsque vous modifiez son filtre. Sans cette option, il prend alors le nom du nouveau filtre.</t>

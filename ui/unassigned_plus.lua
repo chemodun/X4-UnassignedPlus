@@ -1672,8 +1672,8 @@ end
 function usp.selectTab(component64, newMode)
   if newMode ~= "unassignedships" then return nil end
   usp.sectors, usp.movingSectors = {}, nil  -- the watch of the current sector can have filled them
-  local purpose, classid = GetComponentData(component64, "primarypurpose", "classid")
-  local data = newShipData({ id = component64, id64 = component64, classid = classid, purpose = purpose })
+  local name, purpose, classid = GetComponentData(component64, "name", "primarypurpose", "classid")
+  local data = newShipData({ id = component64, id64 = component64, name = name, classid = classid, purpose = purpose })
   local tab = activeTab()
   -- The ship is selected after this call: its sector is the current one.
   getMovingSectors()[CURRENT_SECTOR] = { [data.place.macro] = true }

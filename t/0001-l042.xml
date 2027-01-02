@@ -84,7 +84,7 @@
             <t id="90911">Žádná</t>
             <t id="90912">Ladění</t>
             <t id="90913">Trasování</t>
-            <t id="91003">Lodě ve výstavbě se zobrazí na konci každé karty, jejímuž filtru odpovídají. Zatím nemají žádný příkaz, takže je karta s filtrem chování nebo aktuálního příkazu nezobrazí.</t>
+            <t id="91003">Lodě ve výstavbě se zobrazí na konci každé karty, jejímuž filtru odpovídají.</t>
             <t id="91005">Předponou je text názvu lodi před prvním oddělovačem. Název bez oddělovače předponu nemá. Mezery se počítají.</t>
             <t id="91006">Předponou je tento počet znaků na začátku názvu lodi. Při hodnotě 0 se předpony nepoužívají.</t>
             <t id="91007">Karta, kterou jste přejmenovali, si při změně filtru ponechá svůj název. Bez této možnosti se pak pojmenuje podle nového filtru.</t>

@@ -84,7 +84,7 @@
             <t id="90911">Keine</t>
             <t id="90912">Debug</t>
             <t id="90913">Ablaufverfolgung</t>
-            <t id="91003">Schiffe im Bau erscheinen am Ende jedes Reiters, dessen Filter sie entsprechen. Sie haben noch keinen Befehl, daher zeigt ein Reiter mit einem Filter für Verhalten oder aktuellen Befehl sie nicht an.</t>
+            <t id="91003">Schiffe im Bau erscheinen am Ende jedes Reiters, dessen Filter sie entsprechen.</t>
             <t id="91005">Das Präfix ist der Text des Schiffsnamens vor dem ersten Trennzeichen. Ein Name ohne das Trennzeichen hat kein Präfix. Leerzeichen zählen mit.</t>
             <t id="91006">Das Präfix ist diese Anzahl von Zeichen am Anfang des Schiffsnamens. Bei 0 gibt es keine Präfixe.</t>
             <t id="91007">Ein Reiter, den du umbenannt hast, behält seinen Namen, wenn du seinen Filter änderst. Ohne diese Option wird er dann nach dem neuen Filter benannt.</t>
