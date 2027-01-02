@@ -1,13 +1,13 @@
 # Unassigned Plus
 
-Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size, Behaviour, Current order, Inventory, Docked, Failed Orders, Sector, Sector owner and Owner relation and groups them by the same or, if you set it up, by Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an **Unassigned Plus** tab to the **Property Owned** menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Model, Size, Behaviour, Current order, Inventory, Docked, Failed Orders, Pilot, Hull, System, Sector, Sector owner, Owner relation and, if you set it up, Name prefix and groups them by the same, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 ## Features
 
 - **Unassigned Plus tab**: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 - **Several tabs**: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-- **Filter**: Every tab can show only ships of one or more **Types**, **Ship classes**, **Sizes**, **Behaviours**, **Current orders**, **Sectors**, **Sector owners** and **Owner relations**, or only those with or without **Inventory**, **Docked** or **Failed Orders**. The settings are folded into one line that says what the tab shows.
-- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Ship class**, **Size**, **Behaviour**, **Current order**, **Inventory**, **Docked**, **Failed Orders**, **Owner relation**, **Sector owner**, **Sector**, **Name prefix**. Every group shows the number of its ships.
+- **Filter**: Every tab can show only ships of one or more **Types**, **Ship classes**, **Models**, **Sizes**, **Behaviours**, **Current orders**, **Pilots**, **Hull** levels, **Systems**, **Sectors**, **Sector owners** and **Owner relations**, or only those with or without **Inventory**, **Docked** or **Failed Orders**. The settings are folded into one line that says what the tab shows.
+- **Flexible grouping**: Ships can be grouped by up to three levels in any sequence: **Type** (Purpose), **Ship class**, **Model**, **Size**, **Behaviour**, **Current order**, **Inventory**, **Docked**, **Failed Orders**, **Pilot**, **Hull**, **Owner relation**, **Sector owner**, **System**, **Sector**, **Name prefix**. Every group shows the number of its ships.
 - **One button for all**: The **+/-** button in front of the tab name opens all groups, with a second click all ships with docked ships, and collapses everything again.
 - **Ships in construction**: Optionally listed at the end of every tab whose filter they match.
 - **Nested groups**: With two or three grouping levels, enable the **Nested groups** checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
@@ -80,13 +80,15 @@ With the settings shown, the next row belongs to the tab itself:
 
 ### Filter
 
-The filter has eleven lists: **Type**, **Ship class**, **Size**, **Behaviour**, **Current order**, **Inventory**, **Docked**, **Failed Orders**, **Owner relation**, **Sector owner** and **Sector**. In each list you can choose **several entries**: a click adds an entry and gives it a tick, another click takes it out, and **All** clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+The filter has fifteen lists: **Type**, **Ship class**, **Size**, **Behaviour**, **Current order**, **Inventory**, **Failed Orders**, **Docked**, **Model**, **Pilot**, **Hull**, **Owner relation**, **Sector owner**, **System** and **Sector**. In each list you can choose **several entries**: a click adds an entry and gives it a tick, another click takes it out, and **All** clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
 
 ![Several entries in one list](docs/images/filter.png)
 
 **Ship class** is what the game calls "Ship Type" in the information of a ship, for example Corvette, Frigate or Destroyer.
 
-**Map symbol** is one more list, only with **Star Wars Interworlds**: that mod has about 100 symbols for its ships, while the game calls very different ones just "Carrier". The list and the group headers show each symbol as a picture with the name it has in the files of that mod, for example "ship_l_sw_interdictor" or "ship_sw_x_wing". Some symbols look the same, only the names differ. In the plain game type, class and size already tell the same.
+**Name prefix** is one more list, for example "TL" for "TL - Barbarossa". It is there only after you have set a length or a separator in the options; hold the mouse over the list to see the rule.
+
+**Map symbol** is another one, only with **Star Wars Interworlds**: that mod has about 100 symbols for its ships, while the game calls very different ones just "Carrier". The list and the group headers show each symbol as a picture with the name it has in the files of that mod, for example "ship_l_sw_interdictor" or "ship_sw_x_wing". Some symbols look the same, only the names differ. In the plain game type, class and size already tell the same.
 
 **Behaviour** is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
 
@@ -94,7 +96,13 @@ The filter has eleven lists: **Type**, **Ship class**, **Size**, **Behaviour**, 
 
 **Inventory**, **Docked** and **Failed Orders** offer Yes and No: whether the pilot carries something, as in the tab "Ships with Inventory" of the game, whether the ship is docked right now, and whether an order of the ship has failed, as the orange order icon in the lists of the game.
 
-**Sector** is where the ship is now, and **Sector owner** the faction that owns that sector, or "Ownerless". If the story renames a sector, its old name can still be shown in the filter.
+**Model** is the model of the ship, for example Nova Vanguard.
+
+**Pilot** is who flies the ship right now: you (Player), nobody (None) or an AI pilot with 0 to 5 full stars.
+
+**Hull** has three levels: 100%, 50-99% and 0-49%.
+
+**System** is the star system the ship is in, known also while it is in a superhighway. **Sector** is where the ship is now, and **Sector owner** the faction that owns that sector, or "Ownerless". If the story renames a sector, its old name can still be shown in the filter.
 
 The list **Sector** starts with two entries that move with you:
 
@@ -103,7 +111,7 @@ The list **Sector** starts with two entries that move with you:
 
 **Owner relation** is what the owner of that sector is to you, in the levels the game itself shows for a faction: Ally, Friend, Neutral, Enemy or Hostile. Every ship is in exactly one of them. Your own sectors are an entry of their own. Sectors without an owner count as Neutral, or as "Ownerless" when you choose that in the options. For example, "Enemy + Hostile" shows every ship in dangerous space.
 
-The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of current orders follows these, the list of sector owners follows all the others, and the list of sectors also follows the chosen owner. When you change the filter and no ship has any of the chosen classes, symbols or behaviours any more, that list returns to All. A chosen current order, sector, owner or relation stays, also while no ship has it.
+The list of ship classes offers what your unassigned ships of the chosen type and size have, the list of map symbols also follows the chosen ship class, the list of behaviours follows all of these, the list of models follows these, the list of current orders follows these, the list of sector owners follows all the others, the list of systems also follows the chosen owner, the list of sectors also the chosen system, and the list of name prefixes follows all the others. When you change the filter and no ship has any of the chosen classes, symbols, behaviours or models any more, that list returns to All. Any other choice stays, also while no ship has it.
 
 ### Grouping
 
@@ -116,13 +124,17 @@ Available options:
 - **None** - no grouping; ships listed flat, same as vanilla.
 - **Type** - group by ship role: Fight, Trade, Mine, Salvage, Dismantling, Build, Auxiliary, Other, and Space Suit for your people in space.
 - **Ship class** - group by Corvette, Frigate, Destroyer and so on.
+- **Model** - group by the model of the ship.
 - **Map symbol** - group by the symbol on the map, only with Star Wars Interworlds.
 - **Size** - group by hull class: XL, L, M, S, XS.
 - **Behaviour** - group by the ship's default behaviour, or by its repeat orders.
 - **Current order** - group by what the ship is doing right now.
 - **Inventory**, **Docked**, **Failed Orders** - two groups each, Yes and No.
+- **Pilot** - group by who flies the ship: you, an AI pilot by stars, or nobody.
+- **Hull** - group by 100%, 50-99% and 0-49%.
 - **Owner relation** - group by what the owner of the ship's current sector is to you.
 - **Sector owner** - group by the faction that owns the ship's current sector.
+- **System** - group by the star system the ship is in.
 - **Sector** - group by the ship's current sector.
 - **Name prefix** - group by the beginning of the ship name, for example "TL" for "TL - Barbarossa". Ships without one are listed last under "No prefix". The options below set how the prefix is found; hold the mouse over the list to see the rule. Offered only after you have set a length or a separator there.
 
@@ -179,7 +191,7 @@ But in addition the sorting by size and sector has also effect on groups itself.
 ### [8.01.02] - 2027-01-??
 
 - **Added**
-  - Filter and grouping by inventory, docked and failed orders
+  - Filter and grouping by inventory, docked, failed orders, model, pilot, hull, system and name prefix
 
 ### [8.01.01] - 2027-01-01
 

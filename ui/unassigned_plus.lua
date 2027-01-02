@@ -77,6 +77,7 @@ ffi.cdef[[
   BuildTaskInfo GetBuildTaskInfo(BuildTaskID id);
   RelationRangeInfo GetRelationRangeInfo(int32_t uirelation);
   bool        HasControllableAnyOrderFailures(UniverseID controllableid);
+  int32_t     GetEntityCombinedSkill(UniverseID entityid, const char* role, const char* postid);
   bool        IsFactionInRelationRangeToFaction(const char* factionid, const char* otherfactionid, const char* range);
 ]]
 
@@ -108,7 +109,7 @@ local RELATION_VALUES = { kill = -30, enemy = -15, neutral = 0, friend = 15, mem
 -- Entries of the sector filter that move: the sector of the selection, else the one clicked last, and where the player is.
 local CURRENT_SECTOR, PLAYER_SECTOR = "current", "player"
 -- Every filter list offers what fits the filters before it; type and size come first and always offer all.
-local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterCurrent", "filterInventory", "filterDocked", "filterFailed", "filterRelation", "filterOwner", "filterSector" }
+local FILTER_CHAIN = { "filterClass", "filterSymbol", "filterOrder", "filterModel", "filterCurrent", "filterInventory", "filterDocked", "filterFailed", "filterPilot", "filterHull", "filterRelation", "filterOwner", "filterSystem", "filterSector", "filterPrefix" }
 
 local PURPOSE_ICONS = {
   fight = "mapst_fs_fight", auxiliary = "mapst_usp_xl_neutral", trade = "mapst_fs_trade", mine = "mapst_fs_mining",
@@ -208,6 +209,11 @@ local function newTab(id, source)
     filterInventory         = source.filterInventory or ALL,
     filterDocked            = source.filterDocked or ALL,
     filterFailed            = source.filterFailed or ALL,
+    filterModel             = source.filterModel or ALL,
+    filterPilot             = source.filterPilot or ALL,
+    filterHull              = source.filterHull or ALL,
+    filterSystem            = source.filterSystem or ALL,
+    filterPrefix            = source.filterPrefix or ALL,
     filterRelation          = source.filterRelation or ALL,
     filterOwner             = source.filterOwner or ALL,
     filterSector            = source.filterSector or ALL,
@@ -242,6 +248,11 @@ local function packTab(tab)
     filterInventory = tab.filterInventory,
     filterDocked = tab.filterDocked,
     filterFailed = tab.filterFailed,
+    filterModel  = tab.filterModel,
+    filterPilot  = tab.filterPilot,
+    filterHull   = tab.filterHull,
+    filterSystem = tab.filterSystem,
+    filterPrefix = tab.filterPrefix,
     filterRelation = tab.filterRelation,
     filterOwner  = tab.filterOwner,
     filterSector = tab.filterSector,
@@ -588,6 +599,22 @@ local function setPrefixRule(options)
   end
 end
 
+--- A prefix as a choice of the filter: "=" keeps it apart from the other entries, and no character breaks the saved list.
+function usp.prefixChoice(prefix)
+  if prefix == NO_PREFIX then return "none" end
+  return "=" .. string.gsub(prefix, "[%%;=!|%c]", function(char) return string.format("%%%02X", string.byte(char)) end)
+end
+
+function usp.prefixText(choice)
+  if choice == "none" then return ReadText(PAGE_ID, 141) end
+  return (string.gsub(string.sub(choice, 2), "%%(%x%x)", function(code) return string.char(tonumber(code, 16)) end))
+end
+
+--- The ships without a prefix last.
+function usp.prefixSortText(choice)
+  return (choice == "none") and "\255" or usp.prefixText(choice)
+end
+
 local function prefixRuleText()
   local bySeparator = usp.options.prefixMode == "separator"
   return ReadText(PAGE_ID, bySeparator and 90005 or 90006) .. ReadText(1001, 120) .. " " .. (bySeparator and ("\"" .. usp.options.prefixSeparator .. "\"") or usp.options.prefixLength) .. "\n" .. ReadText(PAGE_ID, 143)
@@ -635,6 +662,20 @@ local function getSectorData(object)
 end
 
 local sectorLabels = { [UNKNOWN] = "?" }
+--- Several clusters of the map can be one system, e.g. Sol; 0 is a cluster of its own.
+local function systemOf(cluster)
+  local systemId, macro = GetComponentData(cluster, "systemid", "macro")
+  return (systemId and systemId ~= 0) and tostring(systemId) or macro
+end
+
+local systemLabels = {}
+local function systemLabel(system)
+  if not systemLabels[system] then
+    for _, cluster in ipairs(GetClusters(true)) do systemLabels[systemOf(cluster)] = GetComponentData(cluster, "name") end
+  end
+  return systemLabels[system] or system
+end
+
 local function sectorLabel(macro)
   if macro == CURRENT_SECTOR then return ReadText(PAGE_ID, 147) end
   if macro == PLAYER_SECTOR then return ReadText(PAGE_ID, 148) end
@@ -728,9 +769,49 @@ function usp.yesNoLabel(value)
   return ReadText(1001, (value == "yes") and 2617 or 2618)
 end
 
+-- *** model, system, pilot, hull ***
+
+--- By dimension: text on page 1001, the value of a ship as a string, its label, and all values in their order when they are few.
+--- nameText: for the name field, which cannot show pictures. titled: the name stands in front of the value.
+usp.facts = {
+  model = { text = 94, read = function(ship) return GetComponentData(ship, "macro") end, label = sectorLabel },
+  system = {  -- known also in a superhighway, where there is no sector
+    text = 60, label = systemLabel,
+    read = function(ship)
+      local cluster = GetComponentData(ship, "clusterid")
+      return cluster and systemOf(cluster) or UNKNOWN
+    end,
+  },
+  pilot = {  -- who flies the ship right now, an AI pilot by full stars
+    text = 4847, titled = true, order = { "player", "5", "4", "3", "2", "1", "0", "none" },
+    read = function(ship)
+      local pilot = GetComponentData(ship, "assignedpilot")
+      local pilot64 = pilot and ConvertIDTo64Bit(pilot)
+      if not pilot64 or pilot64 == 0 then return "none" end
+      if pilot64 == usp.playerId then return "player" end
+      return tostring(math.floor(math.floor(C.GetEntityCombinedSkill(pilot64, nil, "aipilot") * 15 / 100) / 3))
+    end,
+    label = function(value) return tonumber(value) and Helper.displaySkill(tonumber(value) * 3) or usp.facts.pilot.nameText(value) end,
+    nameText = function(value)
+      if value == "player" then return ReadText(20203, 101) end
+      if value == "none" then return ReadText(1042, 10011) end
+      return value .. "/5"
+    end,
+  },
+  hull = {
+    text = 1, titled = true, order = { "full", "damaged", "low" },
+    read = function(ship)
+      local hull = GetComponentData(ship, "hullpercent") or 0
+      return hull >= 100 and "full" or hull >= 50 and "damaged" or "low"
+    end,
+    label = function(value) return ({ full = "100%", damaged = "50-99%", low = "0-49%" })[value] or value end,
+  },
+}
+
 -- *** tab name and icon ***
 
 local function dimensionLabel(dim)
+  if usp.facts[dim] then return ReadText(1001, usp.facts[dim].text) end
   if dim == "purpose" then return ReadText(1001, 6400) end   -- "Type"
   if dim == "size"    then return ReadText(1001, 8026) end   -- "Size"
   if dim == "class"   then return ReadText(PAGE_ID, 120) end -- "Ship class"
@@ -762,6 +843,7 @@ local function filterText(tab, forName)
   end
   add(tab.filterType, purposeLabel)
   add(tab.filterClass, classLabel)
+  add(tab.filterModel, usp.facts.model.label)
   add(tab.filterSymbol, forName and symbolName or symbolText)
   add(tab.filterSize, string.upper)
   add(tab.filterOrder, orderLabel)
@@ -769,8 +851,12 @@ local function filterText(tab, forName)
   add(tab.filterInventory, usp.yesNoLabel, "inventory")
   add(tab.filterDocked, usp.yesNoLabel, "docked")
   add(tab.filterFailed, usp.yesNoLabel, "failed")
+  add(tab.filterPilot, forName and usp.facts.pilot.nameText or usp.facts.pilot.label, "pilot")
+  add(tab.filterHull, usp.facts.hull.label, "hull")
   add(tab.filterRelation, relationLabel, "relation")
   add(tab.filterOwner, ownerLabel)
+  add(tab.filterSystem, usp.facts.system.label)
+  if usp.hasPrefixes then add(tab.filterPrefix, usp.prefixText, "prefix") end
   add(tab.filterSector, forName and sectorLabel or sectorText)
   return (#parts > 0) and table.concat(parts, ", ") or nil
 end
@@ -841,8 +927,10 @@ local function newShipData(entry)
       value = UnassignedPlusShips.orderAliases[value] or value
     end
     if usp.yesNo[key] then value = usp.yesNo[key](entry.id, data.id64) and "yes" or "no" end
+    if usp.facts[key] then value = usp.facts[key].read(entry.id) end
     if key == "place" then value = getSectorData(entry.id) end
     if key == "prefix" then value = usp.prefixOf(entry.name or "") end
+    if key == "prefixChoice" then value = usp.prefixChoice(data.prefix) end
     data[key] = value
     return value
   end })
@@ -913,6 +1001,11 @@ local function passesFilter(tab, data)
     and (tab.filterInventory == ALL or getChoices(tab.filterInventory).set[data.inventory])
     and (tab.filterDocked == ALL or getChoices(tab.filterDocked).set[data.docked])
     and (tab.filterFailed == ALL or getChoices(tab.filterFailed).set[data.failed])
+    and (tab.filterModel == ALL or getChoices(tab.filterModel).set[data.model])
+    and (tab.filterPilot == ALL or getChoices(tab.filterPilot).set[data.pilot])
+    and (tab.filterHull == ALL or getChoices(tab.filterHull).set[data.hull])
+    and (tab.filterPrefix == ALL or not usp.hasPrefixes or getChoices(tab.filterPrefix).set[data.prefixChoice])
+    and (tab.filterSystem == ALL or getChoices(tab.filterSystem).set[data.system])
     and (tab.filterSector == ALL or isInChosenSector(tab.filterSector, data.place.macro))
     and (tab.filterOwner == ALL or getChoices(tab.filterOwner).set[data.place.owner])
     and (tab.filterRelation == ALL or getChoices(tab.filterRelation).set[data.place.relation])
@@ -965,15 +1058,17 @@ local function splitByShipyard(construction)
   return entries
 end
 
---- For the filters. Unknown type, class, symbol and size pass only without these filters; there is no order yet.
+--- For the filters. Unknown type, class, model, symbol and size pass only without these filters; there is no order, pilot or hull yet.
 local function readConstruction(construction)
   local macro = construction.macro
   if (not macro or macro == "") and construction.component ~= 0 then
     local component = ConvertStringToLuaID(tostring(construction.component))
     macro = IsValidComponent(component) and GetComponentData(component, "macro") or nil
   end
-  local data = { place = getSectorData(ConvertStringToLuaID(tostring(construction.buildingcontainer))), inventory = "no", docked = "no", failed = "no" }
+  local yard = ConvertStringToLuaID(tostring(construction.buildingcontainer))
+  local data = { place = getSectorData(yard), system = usp.facts.system.read(yard), inventory = "no", docked = "no", failed = "no" }
   if macro and macro ~= "" then
+    data.model = macro
     local purpose = GetMacroData(macro, "primarypurpose")
     data.purpose = PURPOSE_ICONS[purpose] and purpose or "neutral"
     for _, candidate in ipairs(SIZE_ORDER) do
@@ -1025,6 +1120,11 @@ end
 
 function usp.getYesNoOptions()
   return getFilterOptions({ "yes", "no" }, { yes = usp.yesNoLabel("yes"), no = usp.yesNoLabel("no") })
+end
+
+--- All values of a dimension with a fixed order.
+function usp.getFactOptions(dim)
+  return getFilterOptions(usp.facts[dim].order, {}, usp.facts[dim].label)
 end
 
 --- The same filter without the given part of the chain and all after it.
@@ -1096,7 +1196,7 @@ local function getGroupingOptions(dims, level)
   local taken = {}
   for i = 1, math.min(level - 1, #dims) do taken[dims[i]] = true end
   local options = { { id = "none", text = ReadText(1042, 10011), icon = "", displayremoveoption = false } }
-  for _, dim in ipairs({ "purpose", "class", "symbol", "size", "order", "current", "inventory", "docked", "failed", "relation", "owner", "sector", "prefix" }) do
+  for _, dim in ipairs({ "purpose", "class", "model", "symbol", "size", "order", "current", "inventory", "docked", "failed", "pilot", "hull", "relation", "owner", "system", "sector", "prefix" }) do
     if not taken[dim] and (dim ~= "symbol" or usp.hasSymbols()) and (dim ~= "prefix" or usp.hasPrefixes) then
       table.insert(options, { id = dim, text = dimensionLabel(dim), icon = "", displayremoveoption = false })
     end
@@ -1119,7 +1219,7 @@ end
 --- Not the current orders and the sectors: no ship at work on them or there just now is normal.
 local function dropUnusedFilters(tab, ships, constructions)
   local changed = false
-  for i, key in ipairs({ "filterClass", "filterSymbol", "filterOrder" }) do
+  for i, key in ipairs({ "filterClass", "filterSymbol", "filterOrder", "filterModel" }) do
     if tab[key] ~= ALL and not hasShip(widerFilter(tab, FILTER_CHAIN[i + 1]), ships, constructions) then
       tab[key], changed = ALL, true
     end
@@ -1205,6 +1305,14 @@ local function buildGroups(ships, dims)
         table.insert(keys,   dimKey)
         table.insert(labels, dimensionLabel(dim) .. ReadText(1001, 120) .. " " .. usp.yesNoLabel(dimKey))
         table.insert(sorts,  (dimKey == "yes") and 0 or 1)
+      elseif usp.facts[dim] then
+        local fact, dimKey = usp.facts[dim], data[dim]
+        local label = fact.label(dimKey)
+        table.insert(keys,   dimKey)
+        table.insert(labels, (fact.titled and (dimensionLabel(dim) .. ReadText(1001, 120) .. " ") or "") .. label)
+        table.insert(sorts,  fact.order and indexOf(fact.order, dimKey) or label)
+        if dim == "system" then sectorDimIdx = sectorDimIdx or #sorts end
+        table.insert(sorts,  dimKey)
       elseif dim == "sector" then
         local dimKey = data.sectorName
         table.insert(keys,   dimKey)
@@ -1678,6 +1786,15 @@ function usp.onTabStripDrawn(_, _, tabtable)
   end
 end
 
+--- The lists of model, pilot, hull and system. addFilter, usedOptions: as in displayTabData, which has no room for more names.
+function usp.addFactFilters(factsRow, sectorRow, totalCols, addFilter, usedOptions)
+  local facts = usp.facts
+  addFilter(factsRow, 1, 2, "model", usedOptions("filterModel", function(data) return data.model end, facts.model.label), "filterModel", facts.model.label)
+  addFilter(factsRow, 3, 2, "pilot", usp.getFactOptions("pilot"), "filterPilot", facts.pilot.label)
+  addFilter(factsRow, 5, totalCols - 4, "hull", usp.getFactOptions("hull"), "filterHull", facts.hull.label)
+  addFilter(sectorRow, 1, 2, "system", usedOptions("filterSystem", function(data) return data.system end, facts.system.label), "filterSystem", facts.system.label)
+end
+
 --- Fired at the end of createPropertyOwned, after the vanilla unassigned-ships
 --- section. For a tab of ours: its settings, then the ships that pass its filter.
 function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
@@ -1826,11 +1943,13 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
     end
 
-    -- *** Filter: type, class and size; behaviour and current order; yes or no; the sector; the symbol, if used ***
+    -- *** Filter: type, class and size; behaviour and current order; yes or no; model, pilot and hull; owner; system and sector; name prefix and symbol, if used ***
     local unassigned = infoTableData.unassignedShips
     local filterRow = ftable:addRow("usp_filter_row", { fixed = true })
     local orderRow = ftable:addRow("usp_order_row", { fixed = true })
     local yesNoRow = ftable:addRow("usp_yesno_row", { fixed = true })
+    local factsRow = ftable:addRow("usp_facts_row", { fixed = true })
+    local ownerRow = ftable:addRow("usp_owner_row", { fixed = true })
     local sectorRow = ftable:addRow("usp_sector_row", { fixed = true })
     -- A click on an item switches it on or off.
     local function addFilter(row, col, colSpan, dim, options, key, getLabel, mouseOverText)
@@ -1841,7 +1960,8 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
       end
       local text = (filter == ALL) and (dimLabel .. ReadText(1001, 2963)) or choicesText(filter, getLabel)  -- "All"
       local mouseOver = dimLabel .. ((filter == ALL) and ReadText(1001, 2963) or text) .. "\n" .. ReadText(PAGE_ID, 122)
-      if usp.yesNo[dim] and filter ~= ALL then text = dimLabel .. text end
+      local isTitled = usp.yesNo[dim] or dim == "prefix" or usp.facts[dim] and usp.facts[dim].titled
+      if isTitled and filter ~= ALL then text = dimLabel .. text end
       addDropDown(row, col, colSpan, options, choices.list[1] or ALL, { mouseOverText = mouseOver .. (mouseOverText and ("\n" .. mouseOverText) or "") }, function(id)
         local newFilter = toggleChoice(filter, id, options)
         if newFilter == filter then return false end
@@ -1854,7 +1974,7 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
         local font = Helper.standardFont
         local scaledSize = Helper.scaleFont(font, fontSize)
         if TruncateText(text, font, scaledSize, row[col]:getColSpanWidth() - 2 * Helper.scaleY(rowHeight)) ~= text then
-          text = (usp.yesNo[dim] and dimLabel or "") .. getLabel(choices.list[1]) .. " +" .. (#choices.list - 1)
+          text = (isTitled and dimLabel or "") .. getLabel(choices.list[1]) .. " +" .. (#choices.list - 1)
         end
       end
       row[col].properties.textOverride = text
@@ -1870,9 +1990,14 @@ function usp.displayTabData(numDisplayed, instance, ftable, infoTableData)
     addFilter(yesNoRow, 1, 2, "inventory", usp.getYesNoOptions(), "filterInventory", usp.yesNoLabel, ReadText(PAGE_ID, 150))
     addFilter(yesNoRow, 3, 2, "failed", usp.getYesNoOptions(), "filterFailed", usp.yesNoLabel)
     addFilter(yesNoRow, 5, totalCols - 4, "docked", usp.getYesNoOptions(), "filterDocked", usp.yesNoLabel)
-    addFilter(sectorRow, 1, 2, "relation", getRelationOptions(tab), "filterRelation", relationLabel, ReadText(PAGE_ID, 123))
-    addFilter(sectorRow, 3, 2, "owner", usedOptions("filterOwner", function(data) return data.place.owner end, ownerLabel), "filterOwner", ownerLabel)
-    addFilter(sectorRow, 5, totalCols - 4, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorSortText, sectorText, { CURRENT_SECTOR, PLAYER_SECTOR }), "filterSector", sectorText, ReadText(PAGE_ID, 149))
+    usp.addFactFilters(factsRow, sectorRow, totalCols, addFilter, usedOptions)
+    addFilter(ownerRow, 1, 2, "relation", getRelationOptions(tab), "filterRelation", relationLabel, ReadText(PAGE_ID, 123))
+    addFilter(ownerRow, 3, totalCols - 2, "owner", usedOptions("filterOwner", function(data) return data.place.owner end, ownerLabel), "filterOwner", ownerLabel)
+    addFilter(sectorRow, 3, totalCols - 2, "sector", usedOptions("filterSector", function(data) return data.place.macro end, sectorSortText, sectorText, { CURRENT_SECTOR, PLAYER_SECTOR }), "filterSector", sectorText, ReadText(PAGE_ID, 149))
+    if usp.hasPrefixes then
+      local prefixRow = ftable:addRow("usp_prefix_row", { fixed = true })
+      addFilter(prefixRow, 1, totalCols, "prefix", usedOptions("filterPrefix", function(data) return data.prefixChoice end, usp.prefixSortText, usp.prefixText), "filterPrefix", usp.prefixText, prefixRuleText())
+    end
     if usp.hasSymbols() then
       local symbolRow = ftable:addRow("usp_symbol_row", { fixed = true })
       addFilter(symbolRow, 1, totalCols, "symbol", usedOptions("filterSymbol", function(data) return data.symbol end, symbolSortText, symbolText), "filterSymbol", symbolText)
