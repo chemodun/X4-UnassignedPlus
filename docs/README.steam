@@ -1,13 +1,13 @@
 [h1]Unassigned Plus[/h1]
 
-Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size, Behaviour, Current order, Sector, Sector owner and Owner relation and groups them by the same or, if you set it up, by Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
+Adds an [b]Unassigned Plus[/b] tab to the [b]Property Owned[/b] menu in the map, placed next to the vanilla Unassigned Ships tab. It filters your unassigned ships by Type, Ship class, Size, Behaviour, Current order, Inventory, Docked, Failed Orders, Sector, Sector owner and Owner relation and groups them by the same or, if you set it up, by Name prefix, with optional collapsible and nested groups. You can add more such tabs in the game, each with its own name, icon, filter and grouping.
 
 [h2][b]Features[/b][/h2]
 [list]
 [*] [b]Unassigned Plus tab[/b]: A dedicated tab in the Property Owned menu lists all unassigned ships with the same ship rows as the vanilla view - hull bars, action buttons, and sub-expansion all work exactly as in the vanilla tab.
 [*] [b]Several tabs[/b]: Add up to nine tabs on the fly, for example one for miners and one for large fighters. Each tab has its own name, icon, filter and grouping.
-[*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b], [b]Behaviours[/b], [b]Current orders[/b], [b]Sectors[/b], [b]Sector owners[/b] and [b]Owner relations[/b]. The settings are folded into one line that says what the tab shows.
-[*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Owner relation[/b], [b]Sector owner[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
+[*] [b]Filter[/b]: Every tab can show only ships of one or more [b]Types[/b], [b]Ship classes[/b], [b]Sizes[/b], [b]Behaviours[/b], [b]Current orders[/b], [b]Sectors[/b], [b]Sector owners[/b] and [b]Owner relations[/b], or only those with or without [b]Inventory[/b], [b]Docked[/b] or [b]Failed Orders[/b]. The settings are folded into one line that says what the tab shows.
+[*] [b]Flexible grouping[/b]: Ships can be grouped by up to three levels in any sequence: [b]Type[/b] (Purpose), [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Inventory[/b], [b]Docked[/b], [b]Failed Orders[/b], [b]Owner relation[/b], [b]Sector owner[/b], [b]Sector[/b], [b]Name prefix[/b]. Every group shows the number of its ships.
 [*] [b]One button for all[/b]: The [b]+/-[/b] button in front of the tab name opens all groups, with a second click all ships with docked ships, and collapses everything again.
 [*] [b]Ships in construction[/b]: Optionally listed at the end of every tab whose filter they match.
 [*] [b]Nested groups[/b]: With two or three grouping levels, enable the [b]Nested groups[/b] checkbox to render groups as a nested tree of headers rather than flat concatenated labels.
@@ -83,14 +83,14 @@ The [b]+/-[/b] button in front of the tab name works on all collapsible groups a
 
 With the settings shown, the next row belongs to the tab itself:
 [list]
-[*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the current order or the behaviour, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier, and one for almost every order of the game, for example a patrol, AutoMine or a dock. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
+[*] The icon list sets the icon of the tab. [b]Automatic[/b] follows the filter: the icon of the chosen map symbol or ship class, else of the type, else of the current order or the behaviour, else of the inventory, else of the size, each only when a single entry is chosen. All icons are in the round style of the game's own tabs, and the list also has some neutral ones and one for every ship symbol of the map, for example a scout, a frigate or a carrier, and one for almost every order of the game, for example a patrol, AutoMine or a dock. With [b]Star Wars Interworlds[/b] it also offers the symbols of the ships you have in the list, for example an X-wing or a YT-1300.
 [*] The name field renames the tab. Without a name of its own a tab is named after its filter, for example "Mine, L". Clear the field to return to that. A tab you have renamed keeps its name when you change its filter; the option [b]Keep the names of renamed tabs[/b] can switch that off.
 [/list]
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/icons.png[/img]
 
 [h2]Filter[/h2]
 
-The filter has eight lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Owner relation[/b], [b]Sector owner[/b] and [b]Sector[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
+The filter has eleven lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b], [b]Behaviour[/b], [b]Current order[/b], [b]Inventory[/b], [b]Docked[/b], [b]Failed Orders[/b], [b]Owner relation[/b], [b]Sector owner[/b] and [b]Sector[/b]. In each list you can choose [b]several entries[/b]: a click adds an entry and gives it a tick, another click takes it out, and [b]All[/b] clears the list. A ship is shown when it matches one of the chosen entries in every list, for example "Corvette + Frigate, M"; ships docked at it appear below it as in the original tab, whatever their own type, class or size.
 
 [img]https://raw.githubusercontent.com/chemodun/X4-UnassignedPlus/refs/heads/main/docs/images/filter.png[/img]
 
@@ -101,6 +101,8 @@ The filter has eight lists: [b]Type[/b], [b]Ship class[/b], [b]Size[/b], [b]Beha
 [b]Behaviour[/b] is the default behaviour of a ship, or its repeat orders. The ship may be doing something else right now.
 
 [b]Current order[/b] is what the ship is doing right now, for example Attack or Dock, also when that belongs to its behaviour. It changes all the time, so ships come and go in such a tab.
+
+[b]Inventory[/b], [b]Docked[/b] and [b]Failed Orders[/b] offer Yes and No: whether the pilot carries something, as in the tab "Ships with Inventory" of the game, whether the ship is docked right now, and whether an order of the ship has failed, as the orange order icon in the lists of the game.
 
 [b]Sector[/b] is where the ship is now, and [b]Sector owner[/b] the faction that owns that sector, or "Ownerless". If the story renames a sector, its old name can still be shown in the filter.
 
@@ -128,6 +130,7 @@ Available options:
 [*] [b]Size[/b] - group by hull class: XL, L, M, S, XS.
 [*] [b]Behaviour[/b] - group by the ship's default behaviour, or by its repeat orders.
 [*] [b]Current order[/b] - group by what the ship is doing right now.
+[*] [b]Inventory[/b], [b]Docked[/b], [b]Failed Orders[/b] - two groups each, Yes and No.
 [*] [b]Owner relation[/b] - group by what the owner of the ship's current sector is to you.
 [*] [b]Sector owner[/b] - group by the faction that owns the ship's current sector.
 [*] [b]Sector[/b] - group by the ship's current sector.
@@ -183,6 +186,13 @@ But in addition the sorting by size and sector has also effect on groups itself.
 [/list]
 [h2][b]Changelog[/b][/h2]
 
+[h2][8.01.02] - 2027-01-??[/h2]
+[list]
+[*] [b]Added[/b]
+[list]
+[*] Filter and grouping by inventory, docked and failed orders
+[/list]
+[/list]
 [h2][8.01.01] - 2027-01-01[/h2]
 [list]
 [*] [b]Added[/b]
